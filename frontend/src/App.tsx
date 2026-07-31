@@ -1,10 +1,10 @@
 import { AppShell } from "@/components/layout/AppShell"
-import { EmptyWorkspaceState } from "@/components/workspace/EmptyWorkspaceState"
+import { WorkspaceHome } from "@/components/workspace/WorkspaceHome"
 
 export default function App() {
   return (
     <AppShell>
-      <EmptyWorkspaceState />
+      <WorkspaceHome />
     </AppShell>
   )
 }
