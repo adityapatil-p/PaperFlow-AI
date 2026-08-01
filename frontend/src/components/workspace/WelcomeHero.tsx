@@ -17,13 +17,18 @@ function getToday() {
 
 export function WelcomeHero() {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-[13px] font-medium text-primary">{getToday()}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          {getGreeting()}
+    <div className="flex flex-col gap-10 sm:gap-12">
+      <div className="pt-2 sm:pt-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          {getToday()}
+        </p>
+        <h1 className="mt-4 text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+          <span className="bg-gradient-to-r from-foreground via-foreground to-primary/70 bg-clip-text text-transparent">
+            {getGreeting()}
+          </span>{" "}
+          <span aria-hidden="true">👋</span>
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+        <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg sm:leading-[1.7]">
           Ready to create your next question paper?
         </p>
       </div>

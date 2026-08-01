@@ -10,21 +10,21 @@ import { Button } from "@/components/ui/button"
 
 export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-4 lg:px-6">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 sm:px-6 lg:px-8">
       <Button
         variant="ghost"
         size="icon"
-        className="md:hidden"
+        className="rounded-full md:hidden"
         aria-label="Open menu"
         onClick={onOpenMenu}
       >
-        <Menu className="size-4" aria-hidden="true" />
+        <Menu className="size-[18px]" aria-hidden="true" />
       </Button>
 
       <WorkspaceSwitcher />
       <Breadcrumb />
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-2">
         <GlobalSearch />
         <NotificationButton />
         <CommandPaletteTrigger />

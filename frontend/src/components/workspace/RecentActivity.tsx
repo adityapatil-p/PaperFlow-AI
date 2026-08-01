@@ -1,5 +1,6 @@
 import { Activity } from "lucide-react"
 
+import activity from "@/assets/images/illustrations/activity.svg"
 import { EmptyState } from "@/components/workspace/EmptyState"
 import { SectionCard } from "@/components/workspace/SectionCard"
 
@@ -12,10 +13,12 @@ export interface ActivityItem {
 
 export function RecentActivity({ items = [] }: { items?: ActivityItem[] }) {
   return (
-    <SectionCard title="Recent Activity">
+    <SectionCard icon={Activity} title="Recent Activity">
       {items.length === 0 ? (
         <EmptyState
-          icon={Activity}
+          illustration={
+            <img src={activity} alt="" className="size-32 sm:size-36" aria-hidden="true" />
+          }
           title="No activity yet"
           description="Your recent actions will appear here."
         />
@@ -24,7 +27,10 @@ export function RecentActivity({ items = [] }: { items?: ActivityItem[] }) {
           {items.map((item, index) => (
             <li key={item.id} className="relative flex gap-4 pb-6 last:pb-0">
               <div className="flex flex-col items-center">
-                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                <span
+                  className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary ring-[3px] ring-primary/15"
+                  aria-hidden="true"
+                />
                 {index < items.length - 1 && (
                   <span className="mt-2 w-px flex-1 bg-border" aria-hidden="true" />
                 )}

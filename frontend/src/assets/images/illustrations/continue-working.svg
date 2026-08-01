@@ -1,0 +1,72 @@
+<svg width="320" height="260" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cw-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B7DF9"/>
+      <stop offset="1" stop-color="#5B4BE0"/>
+    </linearGradient>
+    <linearGradient id="cw-brand-soft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A69BFB"/>
+      <stop offset="1" stop-color="#7C6BF0"/>
+    </linearGradient>
+    <radialGradient id="cw-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6D5DF6" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#6D5DF6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="cw-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#241B57" flood-opacity="0.14"/>
+    </filter>
+    <filter id="cw-soft-sm" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#241B57" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="160" cy="138" rx="150" ry="106" fill="url(#cw-halo)"/>
+
+  <circle cx="256" cy="42" r="5" fill="#C9C4F8"/>
+  <circle cx="60" cy="40" r="4" fill="#E4E1FB"/>
+  <circle cx="268" cy="200" r="4" fill="#D9D4F9"/>
+  <path d="M52 128c2.2 4.9 3.6 6.5 8.6 8.7-5 2.2-6.4 3.8-8.6 8.7-2.2-4.9-3.6-6.5-8.6-8.7 5-2.2 6.4-3.8 8.6-8.7z" fill="#8B7DF9" opacity="0.5"/>
+  <path d="M274 120c1.6 3.6 2.6 4.7 6.2 6.3-3.6 1.6-4.6 2.7-6.2 6.3-1.6-3.6-2.6-4.7-6.2-6.3 3.6-1.6 4.6-2.7 6.2-6.3z" fill="#8B7DF9" opacity="0.45"/>
+
+  <g transform="rotate(-8 208 150)">
+    <g filter="url(#cw-soft-sm)">
+      <rect x="150" y="96" width="92" height="104" rx="14" fill="#ECEAFD"/>
+    </g>
+    <rect x="168" y="118" width="44" height="8" rx="4" fill="#B7ADFB"/>
+    <rect x="168" y="138" width="56" height="6" rx="3" fill="#E4E1FB"/>
+    <rect x="168" y="152" width="44" height="6" rx="3" fill="#E4E1FB"/>
+  </g>
+
+  <g transform="rotate(10 112 150)">
+    <g filter="url(#cw-soft-sm)">
+      <rect x="66" y="92" width="92" height="108" rx="14" fill="#ECEAFD"/>
+    </g>
+    <rect x="84" y="112" width="50" height="8" rx="4" fill="#B7ADFB"/>
+    <rect x="84" y="132" width="58" height="6" rx="3" fill="#E4E1FB"/>
+  </g>
+
+  <g transform="rotate(4 168 120)">
+    <g filter="url(#cw-soft)">
+      <rect x="112" y="60" width="116" height="126" rx="16" fill="#FFFFFF" stroke="#E7E7EE"/>
+    </g>
+  </g>
+
+  <rect x="128" y="84" width="66" height="12" rx="6" fill="url(#cw-brand)"/>
+
+  <rect x="128" y="108" width="84" height="7" rx="3.5" fill="#ECECF4"/>
+  <rect x="128" y="124" width="68" height="7" rx="3.5" fill="#ECECF4"/>
+  <rect x="128" y="140" width="84" height="7" rx="3.5" fill="#ECECF4"/>
+
+  <g>
+    <rect x="128" y="158" width="34" height="10" rx="5" fill="#ECEAFD"/>
+    <path d="M128 163h10l4-6 4 6 6-9 4 9h6" stroke="#6D5DF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <circle cx="212" cy="172" r="16" fill="url(#cw-brand-soft)"/>
+  <circle cx="212" cy="172" r="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M204.5 172l5 5 9-10" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <circle cx="200" cy="48" r="7" fill="#B7ADFB"/>
+  <rect x="197" y="45" width="6" height="6" rx="3" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="120" cy="44" r="5" fill="#D9D4F9"/>
+</svg>

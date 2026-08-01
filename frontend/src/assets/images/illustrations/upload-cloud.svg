@@ -1,0 +1,40 @@
+<svg width="200" height="160" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="uc-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7EB8FF"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    <radialGradient id="uc-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="uc-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#1E3A8A" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="100" cy="86" rx="88" ry="64" fill="url(#uc-halo)"/>
+
+  <circle cx="164" cy="40" r="4" fill="#BFDBFE"/>
+  <circle cx="34" cy="30" r="3" fill="#DBEAFE"/>
+  <path d="M172 108c1.4 3.2 2.3 4.2 5.6 5.6-3.3 1.4-4.2 2.4-5.6 5.6-1.4-3.2-2.3-4.2-5.6-5.6 3.3-1.4 4.2-2.4 5.6-5.6z" fill="#60A5FA" opacity="0.5"/>
+
+  <g transform="rotate(-8 96 64)">
+    <g filter="url(#uc-soft)">
+      <rect x="58" y="40" width="48" height="60" rx="12" fill="#FFFFFF" stroke="#DBEAFE"/>
+    </g>
+    <rect x="72" y="54" width="22" height="6" rx="3" fill="#93C5FD"/>
+    <rect x="72" y="68" width="22" height="5" rx="2.5" fill="#DBEAFE"/>
+    <rect x="72" y="79" width="22" height="5" rx="2.5" fill="#DBEAFE"/>
+    <path d="M82 62l-7 7m0 0h6m-6 0v-6" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <g fill="url(#uc-brand)">
+    <circle cx="62" cy="118" r="14"/>
+    <circle cx="92" cy="112" r="18"/>
+    <circle cx="124" cy="118" r="14"/>
+    <rect x="62" y="114" width="62" height="18" rx="9"/>
+  </g>
+  <circle cx="70" cy="104" r="3" fill="#FFFFFF" opacity="0.5"/>
+  <circle cx="118" cy="102" r="2.5" fill="#FFFFFF" opacity="0.45"/>
+</svg>

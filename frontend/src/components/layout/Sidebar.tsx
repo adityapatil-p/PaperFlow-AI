@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { X } from "lucide-react"
+import { GraduationCap, X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 
 import { Logo } from "@/components/common/Logo"
@@ -10,7 +10,7 @@ import { useMediaQuery } from "@/hooks/use-media-query"
 
 function SidebarBrand({ rail }: { rail: boolean }) {
   return (
-    <div className={cn("flex items-center gap-3 px-2 py-1.5", rail && "justify-center px-0")}>
+    <div className={cn("flex items-center gap-3 px-2 py-2.5", rail && "justify-center px-0")}>
       <Logo />
       {!rail && (
         <div className="leading-tight">
@@ -24,26 +24,37 @@ function SidebarBrand({ rail }: { rail: boolean }) {
 
 function SidebarNav({ rail }: { rail: boolean }) {
   return (
-    <nav aria-label="Primary" className="mt-6 flex-1 space-y-1">
+    <nav aria-label="Primary" className="mt-7 flex-1 space-y-1.5">
       {NAV_ITEMS.map((item) => {
         const button = (
           <button
             type="button"
             aria-current={item.isActive ? "page" : undefined}
             className={cn(
-              "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
-              rail ? "justify-center px-0" : "justify-start",
+              "group relative flex w-full items-center gap-3.5 rounded-xl text-[13px] font-medium outline-none transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98]",
+              rail ? "justify-center px-0 py-3" : "px-3.5 py-2.5",
               item.isActive
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-primary/10 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.7)]"
+                : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
             )}
           >
-            <item.icon className="size-4 shrink-0" strokeWidth={item.isActive ? 2.2 : 2} aria-hidden="true" />
-            {!rail && <span>{item.label}</span>}
+            <item.icon
+              className={cn("size-[22px] shrink-0 transition-transform duration-200 group-hover:scale-110", item.isActive && "text-primary")}
+              strokeWidth={item.isActive ? 2.25 : 1.9}
+              aria-hidden="true"
+            />
+            {!rail && (
+              <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+                {item.label}
+              </span>
+            )}
             {item.isActive && (
               <span
                 aria-hidden="true"
-                className={cn("absolute size-1.5 rounded-full bg-primary", rail ? "right-1.5 top-1.5" : "right-3")}
+                className={cn(
+                  "absolute size-1.5 rounded-full bg-primary",
+                  rail ? "right-2.5 top-2.5" : "right-3.5",
+                )}
               />
             )}
           </button>
@@ -70,10 +81,18 @@ function SidebarFooter({ rail }: { rail: boolean }) {
   if (rail) return null
 
   return (
-    <div className="mt-4 border-t border-border/70 pt-3">
-      <p className="px-2 text-[11px] leading-relaxed text-muted-foreground">
-        Final Year Major Project · Foundation build
-      </p>
+    <div className="mt-6 border-t border-border/70 pt-4">
+      <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2.5 transition-colors duration-200 hover:bg-muted/60">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+          <GraduationCap className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-[13px] font-semibold tracking-tight text-foreground">
+            Final Year Project
+          </p>
+          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">Foundation build</p>
+        </div>
+      </div>
     </div>
   )
 }
@@ -87,7 +106,7 @@ export function Sidebar() {
       <div
         className={cn(
           "flex h-full flex-col rounded-2xl border border-border bg-card p-3 shadow-clay transition-[width] duration-300",
-          rail ? "w-19" : "w-64",
+          rail ? "w-21" : "w-64",
         )}
       >
         <SidebarBrand rail={rail} />

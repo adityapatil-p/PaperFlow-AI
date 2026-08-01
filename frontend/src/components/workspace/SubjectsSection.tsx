@@ -1,5 +1,6 @@
-import { BookOpen, Plus } from "lucide-react"
+import { BookOpen, ChevronRight, Plus } from "lucide-react"
 
+import subjectsIllustration from "@/assets/images/illustrations/subjects.svg"
 import { EmptyState } from "@/components/workspace/EmptyState"
 import { SectionCard } from "@/components/workspace/SectionCard"
 import { Button } from "@/components/ui/button"
@@ -12,10 +13,27 @@ export interface Subject {
 
 export function SubjectsSection({ subjects = [] }: { subjects?: Subject[] }) {
   return (
-    <SectionCard title="Subjects">
+    <SectionCard
+      icon={BookOpen}
+      title="Subjects"
+      tone="warning"
+      action={
+        subjects.length > 0 ? (
+          <button
+            type="button"
+            className="inline-flex items-center gap-0.5 rounded-lg px-1.5 py-1 text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            View all
+            <ChevronRight className="size-3.5" aria-hidden="true" />
+          </button>
+        ) : undefined
+      }
+    >
       {subjects.length === 0 ? (
         <EmptyState
-          icon={BookOpen}
+          illustration={
+            <img src={subjectsIllustration} alt="" className="size-32 sm:size-36" aria-hidden="true" />
+          }
           title="No subjects yet"
           description="Add your first subject to organize syllabus, papers and question banks."
           action={
@@ -30,7 +48,7 @@ export function SubjectsSection({ subjects = [] }: { subjects?: Subject[] }) {
           {subjects.map((subject) => (
             <li
               key={subject.id}
-              className="rounded-xl border border-border/70 bg-background/50 p-4 transition-colors hover:border-border hover:bg-muted/50"
+              className="rounded-xl border border-border/70 bg-background/50 p-4 transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border hover:bg-muted/60"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

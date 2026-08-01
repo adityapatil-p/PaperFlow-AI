@@ -1,26 +1,42 @@
-import { Database, FolderOpen, Plus, Upload } from "lucide-react"
+import paperStack from "@/assets/images/illustrations/paper-stack.svg"
+import uploadCloud from "@/assets/images/illustrations/upload-cloud.svg"
+import questionBank from "@/assets/images/illustrations/question-bank.svg"
+import subjects from "@/assets/images/illustrations/subjects.svg"
+import { QuickActionCard } from "@/components/workspace/QuickActionCard"
 
-import { Button } from "@/components/ui/button"
+const ACTIONS = [
+  {
+    label: "New Question Paper",
+    description: "Create manually",
+    src: paperStack,
+    tone: "bg-primary/10",
+  },
+  {
+    label: "Upload Documents",
+    description: "PDF / DOCX",
+    src: uploadCloud,
+    tone: "bg-blue-500/10",
+  },
+  {
+    label: "Question Bank",
+    description: "Manage questions",
+    src: questionBank,
+    tone: "bg-success/10",
+  },
+  {
+    label: "Subjects",
+    description: "Manage subjects",
+    src: subjects,
+    tone: "bg-warning/10",
+  },
+]
 
 export function QuickActions() {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <Button size="lg" className="w-full gap-2 sm:w-auto">
-        <Plus className="size-4" aria-hidden="true" />
-        New Question Paper
-      </Button>
-      <Button size="lg" variant="secondary" className="w-full gap-2 sm:w-auto">
-        <Upload className="size-4" aria-hidden="true" />
-        Upload Documents
-      </Button>
-      <Button size="lg" variant="ghost" className="w-full gap-2 sm:w-auto">
-        <Database className="size-4" aria-hidden="true" />
-        Question Bank
-      </Button>
-      <Button size="lg" variant="ghost" className="w-full gap-2 sm:w-auto">
-        <FolderOpen className="size-4" aria-hidden="true" />
-        Manage Subjects
-      </Button>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {ACTIONS.map((action) => (
+        <QuickActionCard key={action.label} {...action} />
+      ))}
     </div>
   )
 }

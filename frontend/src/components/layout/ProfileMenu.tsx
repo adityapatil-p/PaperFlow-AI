@@ -15,10 +15,15 @@ export function ProfileMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="ml-1 rounded-full" aria-label="Profile menu">
-          <Avatar className="size-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full transition-all hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring/40"
+          aria-label="Profile menu"
+        >
+          <Avatar className="size-9 ring-1 ring-border/60 transition-shadow hover:ring-primary/40">
             <AvatarFallback className="bg-primary/10 text-primary">
-              <User className="size-4" aria-hidden="true" />
+              <User className="size-[18px]" aria-hidden="true" />
             </AvatarFallback>
           </Avatar>
         </Button>

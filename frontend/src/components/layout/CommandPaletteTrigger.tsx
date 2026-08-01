@@ -8,8 +8,8 @@ export function CommandPaletteTrigger() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" aria-label="Open command palette" className="gap-2 px-2.5">
-          <Command className="size-4" aria-hidden="true" />
+        <Button variant="ghost" aria-label="Open command palette" className="gap-2 rounded-full px-3">
+          <Command className="size-[18px]" aria-hidden="true" />
           <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
         </Button>
       </TooltipTrigger>
