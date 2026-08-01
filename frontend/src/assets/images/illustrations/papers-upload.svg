@@ -1,0 +1,50 @@
+<svg width="200" height="160" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pu-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7EB8FF"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="pu-brand-soft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9CC8FF"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+    <radialGradient id="pu-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="pu-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#1E3A8A" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="100" cy="88" rx="88" ry="62" fill="url(#pu-halo)"/>
+
+  <circle cx="164" cy="38" r="4" fill="#BFDBFE"/>
+  <circle cx="36" cy="126" r="3.5" fill="#DBEAFE"/>
+  <path d="M170 118c1.4 3.2 2.3 4.2 5.6 5.6-3.3 1.4-4.2 2.4-5.6 5.6-1.4-3.2-2.3-4.2-5.6-5.6 3.3-1.4 4.2-2.4 5.6-5.6z" fill="#60A5FA" opacity="0.5"/>
+
+  <g transform="rotate(-12 96 88)">
+    <g filter="url(#pu-soft)">
+      <rect x="48" y="40" width="84" height="98" rx="13" fill="#EAF3FF"/>
+    </g>
+  </g>
+  <g transform="rotate(-4 96 88)">
+    <g filter="url(#pu-soft)">
+      <rect x="54" y="36" width="84" height="98" rx="13" fill="#D6E7FF"/>
+    </g>
+  </g>
+
+  <g transform="rotate(4 112 84)">
+    <g filter="url(#pu-soft)">
+      <rect x="62" y="34" width="88" height="100" rx="13" fill="#FFFFFF" stroke="#DBEAFE"/>
+    </g>
+    <rect x="78" y="54" width="46" height="8" rx="4" fill="url(#pu-brand)"/>
+    <rect x="78" y="70" width="56" height="6" rx="3" fill="#DBEAFE"/>
+    <rect x="78" y="82" width="44" height="6" rx="3" fill="#DBEAFE"/>
+    <rect x="78" y="94" width="56" height="6" rx="3" fill="#DBEAFE"/>
+  </g>
+
+  <circle cx="142" cy="132" r="15" fill="url(#pu-brand-soft)"/>
+  <circle cx="142" cy="132" r="15" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M135.5 128l6.5-6.5 6.5 6.5M142 121.5v12" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
