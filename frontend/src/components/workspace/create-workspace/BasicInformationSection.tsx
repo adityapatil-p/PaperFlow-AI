@@ -1,4 +1,13 @@
-import { ClipboardList } from "lucide-react"
+import {
+  BookOpen,
+  Building2,
+  Calendar,
+  ClipboardCheck,
+  ClipboardList,
+  GraduationCap,
+  Hash,
+  type LucideIcon,
+} from "lucide-react"
 
 import {
   ACADEMIC_YEAR_OPTIONS,
@@ -12,6 +21,21 @@ import { Select } from "@/components/ui/select"
 import { FormField } from "@/components/workspace/create-workspace/FormField"
 import { FormSection } from "@/components/workspace/create-workspace/FormSection"
 
+function IconInput({
+  icon: Icon,
+  ...props
+}: React.ComponentProps<typeof Input> & { icon: LucideIcon }) {
+  return (
+    <div className="relative">
+      <Icon
+        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <Input className="pl-9" {...props} />
+    </div>
+  )
+}
+
 export function BasicInformationSection({
   value,
   onChange,
@@ -22,6 +46,7 @@ export function BasicInformationSection({
   return (
     <FormSection
       icon={ClipboardList}
+      step="01"
       title="Basic Information"
       description="Tell us about the subject. You can edit these details later."
     >
@@ -32,8 +57,9 @@ export function BasicInformationSection({
           htmlFor="subject-name"
           className="sm:col-span-2"
         >
-          <Input
+          <IconInput
             id="subject-name"
+            icon={BookOpen}
             value={value.subjectName}
             placeholder="e.g. Data Structures"
             autoComplete="off"
@@ -46,8 +72,9 @@ export function BasicInformationSection({
           htmlFor="course-code"
           hint="Optional — the code used in your university records."
         >
-          <Input
+          <IconInput
             id="course-code"
+            icon={Hash}
             value={value.courseCode}
             placeholder="e.g. CS 301"
             autoComplete="off"
@@ -58,6 +85,7 @@ export function BasicInformationSection({
         <FormField label="Department" htmlFor="department">
           <Select
             id="department"
+            icon={Building2}
             value={value.department}
             onValueChange={(next) => onChange("department", next)}
             options={DEPARTMENT_OPTIONS}
@@ -68,6 +96,7 @@ export function BasicInformationSection({
         <FormField label="Semester" htmlFor="semester">
           <Select
             id="semester"
+            icon={GraduationCap}
             value={value.semester}
             onValueChange={(next) => onChange("semester", next)}
             options={SEMESTER_OPTIONS}
@@ -78,6 +107,7 @@ export function BasicInformationSection({
         <FormField label="Academic Year" htmlFor="academic-year">
           <Select
             id="academic-year"
+            icon={Calendar}
             value={value.academicYear}
             onValueChange={(next) => onChange("academicYear", next)}
             options={ACADEMIC_YEAR_OPTIONS}
@@ -93,6 +123,7 @@ export function BasicInformationSection({
         >
           <Select
             id="exam-pattern"
+            icon={ClipboardCheck}
             value={value.examPattern}
             onValueChange={(next) => onChange("examPattern", next)}
             options={EXAM_PATTERN_OPTIONS}

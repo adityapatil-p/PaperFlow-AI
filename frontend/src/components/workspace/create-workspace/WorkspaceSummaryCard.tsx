@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
-import { CheckCircle2, ListChecks } from "lucide-react"
+import { CheckCircle2, Info, ListChecks } from "lucide-react"
 
+import workspaceSummary from "@/assets/images/workspace/workspace-summary.svg"
 import {
   DEPARTMENT_OPTIONS,
   SEMESTER_OPTIONS,
@@ -58,11 +59,25 @@ export function WorkspaceSummaryCard({
   return (
     <section
       className={cn(
-        "rounded-[20px] border border-border bg-gradient-to-br from-primary/[0.04] via-card to-card shadow-clay-sm",
+        "overflow-hidden rounded-[20px] border border-border bg-gradient-to-br from-primary/[0.04] via-card to-card shadow-clay-sm",
         className,
       )}
     >
-      <header className="flex items-start gap-3.5 px-6 py-5 sm:px-7">
+      <div className="relative px-6 pt-5 sm:px-7">
+        <span
+          aria-hidden="true"
+          className="absolute -right-10 -top-12 size-40 rounded-full bg-[radial-gradient(circle,rgb(109_93_246/0.12),transparent_70%)] blur-2xl"
+        />
+        <div className="relative flex justify-center">
+          <img
+            src={workspaceSummary}
+            alt=""
+            aria-hidden="true"
+            className="w-56"
+          />
+        </div>
+      </div>
+      <header className="flex items-start gap-3.5 px-6 pb-4 sm:px-7">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
           <ListChecks className="size-5" aria-hidden="true" />
         </span>
@@ -123,6 +138,18 @@ export function WorkspaceSummaryCard({
             )}
           </SummaryRow>
         </dl>
+      </div>
+      <div className="px-6 pb-6 sm:px-7">
+        <div className="flex items-start gap-2.5 rounded-xl border border-primary/15 bg-primary/[0.06] px-3.5 py-3">
+          <Info
+            className="mt-0.5 size-4 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            You can edit these details later. Uploaded files stay tied to this
+            workspace.
+          </p>
+        </div>
       </div>
     </section>
   )

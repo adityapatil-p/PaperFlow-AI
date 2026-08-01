@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import { ChevronRight, FilePlus2, FileText, Files } from "lucide-react"
 
 import paperStack from "@/assets/images/illustrations/paper-stack.svg"
@@ -39,6 +40,8 @@ function StatusBadge({ status }: { status: PaperStatus }) {
 }
 
 export function RecentPapersSection({ papers = [] }: { papers?: Paper[] }) {
+  const navigate = useNavigate()
+
   return (
     <SectionCard
       icon={Files}
@@ -63,7 +66,12 @@ export function RecentPapersSection({ papers = [] }: { papers?: Paper[] }) {
           title="No papers yet"
           description="Papers you generate will appear here."
           action={
-            <Button variant="outline" size="sm" className="gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => navigate("/workspace/create")}
+            >
               <FilePlus2 className="size-3.5" aria-hidden="true" />
               Create Paper
             </Button>

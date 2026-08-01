@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import { BookOpen, ChevronRight, Plus } from "lucide-react"
 
 import subjectsIllustration from "@/assets/images/illustrations/subjects.svg"
@@ -12,6 +13,8 @@ export interface Subject {
 }
 
 export function SubjectsSection({ subjects = [] }: { subjects?: Subject[] }) {
+  const navigate = useNavigate()
+
   return (
     <SectionCard
       icon={BookOpen}
@@ -37,7 +40,12 @@ export function SubjectsSection({ subjects = [] }: { subjects?: Subject[] }) {
           title="No subjects yet"
           description="Add your first subject to organize syllabus, papers and question banks."
           action={
-            <Button variant="outline" size="sm" className="gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => navigate("/workspace/create")}
+            >
               <Plus className="size-3.5" aria-hidden="true" />
               Add Subject
             </Button>

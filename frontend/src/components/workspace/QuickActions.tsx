@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import paperStack from "@/assets/images/illustrations/paper-stack.svg"
 import uploadCloud from "@/assets/images/illustrations/upload-cloud.svg"
 import questionBank from "@/assets/images/illustrations/question-bank.svg"
@@ -10,12 +11,14 @@ const ACTIONS = [
     description: "Create manually",
     src: paperStack,
     tone: "bg-primary/10",
+    to: "/workspace/create",
   },
   {
     label: "Upload Documents",
     description: "PDF / DOCX",
     src: uploadCloud,
     tone: "bg-blue-500/10",
+    to: "/workspace/upload-documents",
   },
   {
     label: "Question Bank",
@@ -32,10 +35,16 @@ const ACTIONS = [
 ]
 
 export function QuickActions() {
+  const navigate = useNavigate()
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {ACTIONS.map((action) => (
-        <QuickActionCard key={action.label} {...action} />
+      {ACTIONS.map(({ to, ...action }) => (
+        <QuickActionCard
+          key={action.label}
+          {...action}
+          onClick={to ? () => navigate(to) : undefined}
+        />
       ))}
     </div>
   )

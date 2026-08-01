@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { Link, useLocation } from "react-router-dom"
 import { GraduationCap, X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 
@@ -23,24 +24,28 @@ function SidebarBrand({ rail }: { rail: boolean }) {
 }
 
 function SidebarNav({ rail }: { rail: boolean }) {
+  const { pathname } = useLocation()
+
   return (
     <nav aria-label="Primary" className="mt-7 flex-1 space-y-1.5">
       {NAV_ITEMS.map((item) => {
-        const button = (
-          <button
-            type="button"
-            aria-current={item.isActive ? "page" : undefined}
-            className={cn(
-              "group relative flex w-full items-center gap-3.5 rounded-xl text-[13px] font-medium outline-none transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98]",
-              rail ? "justify-center px-0 py-3" : "px-3.5 py-2.5",
-              item.isActive
-                ? "bg-primary/10 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.7)]"
-                : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
-            )}
-          >
+        const isActive = item.to
+          ? pathname === item.to || (item.to !== "/workspace" && pathname.startsWith(`${item.to}/`))
+          : item.isActive
+
+        const className = cn(
+          "group relative flex w-full items-center gap-3.5 rounded-xl text-[13px] font-medium outline-none transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98]",
+          rail ? "justify-center px-0 py-3" : "px-3.5 py-2.5",
+          isActive
+            ? "bg-primary/10 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.7)]"
+            : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
+        )
+
+        const content = (
+          <>
             <item.icon
-              className={cn("size-[22px] shrink-0 transition-transform duration-200 group-hover:scale-110", item.isActive && "text-primary")}
-              strokeWidth={item.isActive ? 2.25 : 1.9}
+              className={cn("size-[22px] shrink-0 transition-transform duration-200 group-hover:scale-110", isActive && "text-primary")}
+              strokeWidth={isActive ? 2.25 : 1.9}
               aria-hidden="true"
             />
             {!rail && (
@@ -48,7 +53,7 @@ function SidebarNav({ rail }: { rail: boolean }) {
                 {item.label}
               </span>
             )}
-            {item.isActive && (
+            {isActive && (
               <span
                 aria-hidden="true"
                 className={cn(
@@ -57,13 +62,27 @@ function SidebarNav({ rail }: { rail: boolean }) {
                 )}
               />
             )}
+          </>
+        )
+
+        const element = item.to ? (
+          <Link to={item.to} aria-current={isActive ? "page" : undefined} className={className}>
+            {content}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            aria-current={isActive ? "page" : undefined}
+            className={className}
+          >
+            {content}
           </button>
         )
 
         if (rail) {
           return (
             <Tooltip key={item.label}>
-              <TooltipTrigger asChild>{button}</TooltipTrigger>
+              <TooltipTrigger asChild>{element}</TooltipTrigger>
               <TooltipContent side="right" sideOffset={10}>
                 {item.label}
               </TooltipContent>
@@ -71,7 +90,7 @@ function SidebarNav({ rail }: { rail: boolean }) {
           )
         }
 
-        return <div key={item.label}>{button}</div>
+        return <div key={item.label}>{element}</div>
       })}
     </nav>
   )

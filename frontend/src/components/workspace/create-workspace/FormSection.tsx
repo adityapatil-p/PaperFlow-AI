@@ -7,12 +7,14 @@ export function FormSection({
   icon: Icon,
   title,
   description,
+  step,
   children,
   className,
 }: {
   icon?: LucideIcon
   title: string
   description?: string
+  step?: string
   children: ReactNode
   className?: string
 }) {
@@ -39,6 +41,11 @@ export function FormSection({
             </p>
           ) : null}
         </div>
+        {step ? (
+          <span className="ml-auto inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-secondary px-2 text-[11px] font-semibold tabular-nums text-muted-foreground">
+            {step}
+          </span>
+        ) : null}
       </header>
       <div className="p-6 sm:p-7">{children}</div>
     </section>

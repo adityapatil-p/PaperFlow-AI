@@ -1,8 +1,8 @@
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Loader2, Sparkles } from "lucide-react"
 
 import { INITIAL_BASIC_INFO, type BasicInfo } from "@/lib/create-workspace"
-import { useAppView } from "@/lib/app-view"
 import { useSimulatedUploads } from "@/hooks/use-simulated-upload"
 import { Button } from "@/components/ui/button"
 import { BasicInformationSection } from "@/components/workspace/create-workspace/BasicInformationSection"
@@ -14,7 +14,7 @@ import { WorkspaceSummaryCard } from "@/components/workspace/create-workspace/Wo
 type Phase = "editing" | "creating" | "success"
 
 export function CreateWorkspaceForm() {
-  const { navigate } = useAppView()
+  const navigate = useNavigate()
   const [basicInfo, setBasicInfo] = useState<BasicInfo>(INITIAL_BASIC_INFO)
   const [phase, setPhase] = useState<Phase>("editing")
   const syllabusUpload = useSimulatedUploads()
@@ -38,48 +38,52 @@ export function CreateWorkspaceForm() {
     return (
       <WorkspaceCreated
         workspaceName={basicInfo.subjectName.trim()}
-        onContinue={() => navigate("upload-documents")}
+        onContinue={() => navigate("/workspace/upload-documents")}
       />
     )
   }
 
   return (
-    <div className="mt-8 space-y-6 sm:mt-10">
-      <BasicInformationSection value={basicInfo} onChange={updateBasic} />
-      <SyllabusUploadSection upload={syllabusUpload} />
-      <PapersUploadSection upload={papersUpload} />
+    <div className="mt-10 grid items-start gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
+      <div className="min-w-0 space-y-6 sm:space-y-7">
+        <BasicInformationSection value={basicInfo} onChange={updateBasic} />
+        <SyllabusUploadSection upload={syllabusUpload} />
+        <PapersUploadSection upload={papersUpload} />
+
+        <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            disabled={isCreating}
+            onClick={() => navigate("/workspace")}
+            className="order-first w-full px-8 sm:order-none sm:w-auto"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            size="lg"
+            disabled={!isValid || isCreating}
+            onClick={handleCreate}
+            className="w-full gap-2 px-8 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35 disabled:shadow-none sm:w-auto"
+          >
+            {isCreating ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles className="size-4" aria-hidden="true" />
+            )}
+            {isCreating ? "Creating workspace…" : "Create Workspace"}
+          </Button>
+        </div>
+      </div>
+
       <WorkspaceSummaryCard
         basicInfo={basicInfo}
         syllabus={syllabusUpload.files[0] ?? null}
         papers={papersUpload.files}
+        className="lg:sticky lg:top-6"
       />
-
-      <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
-        <Button
-          type="button"
-          variant="secondary"
-          size="lg"
-          disabled={isCreating}
-          onClick={() => navigate("home")}
-          className="order-first sm:order-none"
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          size="lg"
-          disabled={!isValid || isCreating}
-          onClick={handleCreate}
-          className="gap-2 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35 disabled:shadow-none"
-        >
-          {isCreating ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Sparkles className="size-4" aria-hidden="true" />
-          )}
-          {isCreating ? "Creating workspace…" : "Create Workspace"}
-        </Button>
-      </div>
     </div>
   )
 }

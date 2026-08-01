@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import { CircleAlert, FileStack, Plus } from "lucide-react"
 
-import papersUploadIllustration from "@/assets/images/illustrations/papers-upload.svg"
+import paperStack from "@/assets/images/workspace/paper-stack.svg"
 import {
   PAPERS_ACCEPT,
   PAPERS_MAX_MB,
@@ -65,6 +65,7 @@ export function PapersUploadSection({
   return (
     <FormSection
       icon={FileStack}
+      step="03"
       title="Upload Previous Year Papers"
       description="Previous papers help us learn the exam pattern and generate better questions."
     >
@@ -131,7 +132,7 @@ export function PapersUploadSection({
           </>
         ) : (
           <DropZone
-            illustration={papersUploadIllustration}
+            illustration={paperStack}
             heading="Drag & drop previous year papers here"
             fileTypesText="PDF only · up to 25 MB each"
             accept={PAPERS_ACCEPT}

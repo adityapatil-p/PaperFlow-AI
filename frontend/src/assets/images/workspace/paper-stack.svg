@@ -1,0 +1,51 @@
+<svg width="220" height="180" viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ps-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7EB8FF"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="ps-brand-soft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9CC8FF"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+    <radialGradient id="ps-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ps-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#1E3A8A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="110" cy="92" rx="100" ry="70" fill="url(#ps-halo)"/>
+
+  <path d="M176 36l1.5 3.4 3.4 1.5-3.4 1.5-1.5 3.4-1.5-3.4-3.4-1.5 3.4-1.5z" fill="#60A5FA" opacity="0.6"/>
+  <circle cx="38" cy="40" r="3" fill="#DBEAFE"/>
+  <path d="M40 132c1.4 3.2 2.3 4.2 5.6 5.6-3.3 1.4-4.2 2.4-5.6 5.6-1.4-3.2-2.3-4.2-5.6-5.6 3.3-1.4 4.2-2.4 5.6-5.6z" fill="#93C5FD" opacity="0.5"/>
+
+  <g transform="rotate(-10 100 90)">
+    <g filter="url(#ps-soft)">
+      <rect x="52" y="44" width="86" height="104" rx="14" fill="#EAF3FF"/>
+    </g>
+  </g>
+  <g transform="rotate(-3 110 90)">
+    <g filter="url(#ps-soft)">
+      <rect x="60" y="40" width="86" height="104" rx="14" fill="#D6E7FF"/>
+    </g>
+  </g>
+
+  <g transform="rotate(4 118 86)">
+    <g filter="url(#ps-soft)">
+      <rect x="66" y="36" width="96" height="110" rx="14" fill="#FFFFFF" stroke="#DBEAFE"/>
+    </g>
+    <rect x="82" y="56" width="52" height="9" rx="4.5" fill="url(#ps-brand)"/>
+    <rect x="82" y="74" width="64" height="6" rx="3" fill="#DBEAFE"/>
+    <rect x="82" y="87" width="50" height="6" rx="3" fill="#DBEAFE"/>
+    <rect x="82" y="100" width="64" height="6" rx="3" fill="#DBEAFE"/>
+    <rect x="82" y="113" width="40" height="6" rx="3" fill="#DBEAFE"/>
+  </g>
+
+  <circle cx="142" cy="136" r="17" fill="url(#ps-brand-soft)"/>
+  <circle cx="142" cy="136" r="17" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M136 131l6-6 6 6M142 125v11" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

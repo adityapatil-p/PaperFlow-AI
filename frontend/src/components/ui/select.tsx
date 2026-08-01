@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
-import { Check, ChevronDown } from "lucide-react"
+import { Check, ChevronDown, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -14,6 +14,7 @@ export function Select({
   onValueChange,
   options,
   placeholder = "Select an option",
+  icon: Icon,
   disabled,
   className,
   id,
@@ -23,6 +24,7 @@ export function Select({
   onValueChange: (value: string) => void
   options: SelectOption[]
   placeholder?: string
+  icon?: LucideIcon
   disabled?: boolean
   className?: string
   id?: string
@@ -114,6 +116,12 @@ export function Select({
 
   return (
     <div ref={rootRef} className={cn("relative", className)}>
+      {Icon ? (
+        <Icon
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+      ) : null}
       <button
         ref={buttonRef}
         type="button"
@@ -126,6 +134,7 @@ export function Select({
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           "flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+          Icon && "pl-9",
           open && "border-ring ring-2 ring-ring/50",
           !selected && "text-muted-foreground",
         )}

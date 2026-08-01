@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import { Clock, Plus } from "lucide-react"
 
@@ -5,6 +6,8 @@ import continueWorking from "@/assets/images/illustrations/continue-working.svg"
 import { Button } from "@/components/ui/button"
 
 export function ContinueWorkingCard() {
+  const navigate = useNavigate()
+
   return (
     <section className="relative overflow-hidden rounded-[20px] border border-border bg-card shadow-clay-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-clay">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -58,7 +61,11 @@ export function ContinueWorkingCard() {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground sm:text-base">
             Create your first paper to continue here.
           </p>
-          <Button size="lg" className="mt-9 gap-2 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35">
+          <Button
+            size="lg"
+            className="mt-9 gap-2 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35"
+            onClick={() => navigate("/workspace/create")}
+          >
             <Plus className="size-4" aria-hidden="true" />
             Create Paper
           </Button>

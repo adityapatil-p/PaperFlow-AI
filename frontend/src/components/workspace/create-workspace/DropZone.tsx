@@ -74,7 +74,7 @@ export function DropZone({
           emitFiles(event.dataTransfer.files)
         }}
         className={cn(
-          "group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-muted/30 px-6 py-10 text-center outline-none transition-all duration-300 select-none",
+          "group flex cursor-pointer flex-col items-center justify-center gap-3.5 rounded-2xl border-2 border-dashed border-border bg-muted/30 px-6 py-12 text-center outline-none transition-all duration-300 select-none",
           "hover:border-primary/30 hover:bg-primary/[0.03] focus-visible:ring-2 focus-visible:ring-ring/50",
           isDragging && "scale-[0.99] border-primary/50 bg-primary/[0.05]",
           disabled && "pointer-events-none cursor-not-allowed opacity-60",
@@ -85,15 +85,15 @@ export function DropZone({
           alt=""
           aria-hidden="true"
           className={cn(
-            "size-24 transition-transform duration-300 group-hover:scale-105",
+            "size-28 transition-transform duration-300 group-hover:scale-105",
             isDragging && "scale-110",
           )}
         />
-        <p className="mt-1 text-sm font-semibold tracking-tight text-foreground">
+        <p className="mt-1 text-[15px] font-semibold tracking-tight text-foreground">
           {heading}
         </p>
         <p className="text-xs text-muted-foreground">or</p>
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-secondary px-3 text-sm font-medium text-secondary-foreground transition-colors group-hover:bg-secondary/80">
+        <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-secondary px-4 text-sm font-medium text-secondary-foreground shadow-sm transition-colors group-hover:bg-secondary/80">
           <FileUp className="size-3.5" aria-hidden="true" />
           Browse files
         </span>
