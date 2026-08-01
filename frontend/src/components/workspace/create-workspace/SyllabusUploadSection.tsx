@@ -1,8 +1,8 @@
-import { useRef } from "react"
-import { BookOpenCheck } from "lucide-react"
+import { useRef, useState } from "react"
+import { BookOpenCheck, CircleAlert } from "lucide-react"
 
-import uploadCloud from "@/assets/images/workspace/upload-cloud.svg"
-import uploadSuccess from "@/assets/images/workspace/upload-success.svg"
+import syllabusUpload from "@/assets/images/illustrations/syllabus-upload.svg"
+import uploadSuccess from "@/assets/images/illustrations/upload-success.svg"
 import {
   SYLLABUS_ACCEPT,
   SYLLABUS_MAX_MB,
@@ -20,13 +20,21 @@ export function SyllabusUploadSection({
 }) {
   const file = upload.files[0] ?? null
   const replaceInputRef = useRef<HTMLInputElement>(null)
+  const [replaceError, setReplaceError] = useState<string | null>(null)
 
   function handleReplace(event: React.ChangeEvent<HTMLInputElement>) {
     const picked = event.target.files?.[0]
     event.target.value = ""
     if (!picked || !file) return
     const result = validateFiles([picked], SYLLABUS_ACCEPT, SYLLABUS_MAX_MB)
-    if (result.error || result.valid.length === 0) return
+    if (result.error || result.valid.length === 0) {
+      setReplaceError(
+        result.error ??
+          `Only ${SYLLABUS_ACCEPT.join(", ")} files up to ${SYLLABUS_MAX_MB} MB are supported.`,
+      )
+      return
+    }
+    setReplaceError(null)
     upload.replace(file.id, result.valid[0])
   }
 
@@ -39,7 +47,7 @@ export function SyllabusUploadSection({
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <DropZone
-          illustration={uploadCloud}
+          illustration={syllabusUpload}
           heading="Drag & drop your syllabus here"
           fileTypesText="PDF or DOCX · up to 25 MB"
           accept={SYLLABUS_ACCEPT}
@@ -58,11 +66,19 @@ export function SyllabusUploadSection({
 
         <div className="flex min-h-[260px] flex-col justify-center rounded-2xl border border-dashed border-border bg-muted/30 p-5">
           {file ? (
-            <FileUploadCard
-              file={file}
-              onRemove={upload.remove}
-              onReplace={() => replaceInputRef.current?.click()}
-            />
+            <>
+              <FileUploadCard
+                file={file}
+                onRemove={upload.remove}
+                onReplace={() => replaceInputRef.current?.click()}
+              />
+              {replaceError ? (
+                <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-destructive">
+                  <CircleAlert className="size-3.5 shrink-0" aria-hidden="true" />
+                  {replaceError}
+                </p>
+              ) : null}
+            </>
           ) : (
             <div className="flex flex-col items-center gap-3 py-6 text-center">
               <img

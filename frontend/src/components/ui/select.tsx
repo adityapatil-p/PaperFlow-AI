@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { Check, ChevronDown, type LucideIcon } from "lucide-react"
 
@@ -36,8 +36,12 @@ export function Select({
   const rootRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const listboxId = useId()
+  const optionBaseId = useId()
 
   const selected = options.find((option) => option.value === value)
+  const activeDescendant =
+    open && highlightedIndex >= 0 ? `${optionBaseId}-${highlightedIndex}` : undefined
 
   useEffect(() => {
     if (!open) return
@@ -126,8 +130,11 @@ export function Select({
         ref={buttonRef}
         type="button"
         id={id}
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={listboxId}
+        aria-activedescendant={activeDescendant}
         aria-label={ariaLabel}
         disabled={disabled}
         onClick={toggle}
@@ -154,6 +161,7 @@ export function Select({
       {open ? (
         <motion.ul
           ref={listRef}
+          id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
           initial={{ opacity: 0, y: openUp ? 4 : -4, scale: 0.98 }}
@@ -172,6 +180,7 @@ export function Select({
             return (
               <li
                 key={option.value}
+                id={`${optionBaseId}-${index}`}
                 role="option"
                 aria-selected={isSelected}
                 data-highlighted={isHighlighted}

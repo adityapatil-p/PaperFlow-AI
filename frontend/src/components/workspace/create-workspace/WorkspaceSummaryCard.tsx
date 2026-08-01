@@ -1,9 +1,11 @@
 import type { ReactNode } from "react"
 import { CheckCircle2, Info, ListChecks } from "lucide-react"
 
-import workspaceSummary from "@/assets/images/workspace/workspace-summary.svg"
+import workspaceSummary from "@/assets/images/illustrations/workspace-summary.svg"
 import {
+  ACADEMIC_YEAR_OPTIONS,
   DEPARTMENT_OPTIONS,
+  EXAM_PATTERN_OPTIONS,
   SEMESTER_OPTIONS,
   formatFileSize,
   resolveOptionLabel,
@@ -115,6 +117,34 @@ export function WorkspaceSummaryCard({
               </span>
             ) : (
               <PendingValue>Not selected</PendingValue>
+            )}
+          </SummaryRow>
+          <SummaryRow label="Academic Year">
+            {basicInfo.academicYear ? (
+              <span className="block truncate">
+                {resolveOptionLabel(
+                  ACADEMIC_YEAR_OPTIONS,
+                  basicInfo.academicYear,
+                )}
+              </span>
+            ) : (
+              <PendingValue>Not selected</PendingValue>
+            )}
+          </SummaryRow>
+          <SummaryRow label="Exam Pattern">
+            {basicInfo.examPattern ? (
+              <span className="block truncate">
+                {resolveOptionLabel(EXAM_PATTERN_OPTIONS, basicInfo.examPattern)}
+              </span>
+            ) : (
+              <PendingValue>Not selected</PendingValue>
+            )}
+          </SummaryRow>
+          <SummaryRow label="Maximum Marks">
+            {basicInfo.maximumMarks.trim() ? (
+              basicInfo.maximumMarks.trim()
+            ) : (
+              <PendingValue>Not specified</PendingValue>
             )}
           </SummaryRow>
           <SummaryRow label="Syllabus">

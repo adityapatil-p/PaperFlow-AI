@@ -1,4 +1,5 @@
 import {
+  Award,
   BookOpen,
   Building2,
   Calendar,
@@ -119,7 +120,6 @@ export function BasicInformationSection({
           label="Exam Pattern"
           htmlFor="exam-pattern"
           hint="The marks scheme used for the final exam."
-          className="sm:col-span-2"
         >
           <Select
             id="exam-pattern"
@@ -128,6 +128,25 @@ export function BasicInformationSection({
             onValueChange={(next) => onChange("examPattern", next)}
             options={EXAM_PATTERN_OPTIONS}
             placeholder="Select marks scheme"
+          />
+        </FormField>
+
+        <FormField
+          label="Maximum Marks"
+          htmlFor="maximum-marks"
+          hint="The total marks for this subject."
+        >
+          <IconInput
+            id="maximum-marks"
+            icon={Award}
+            value={value.maximumMarks}
+            placeholder="e.g. 100"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            onChange={(event) =>
+              onChange("maximumMarks", event.target.value.replace(/\D/g, ""))
+            }
           />
         </FormField>
       </div>

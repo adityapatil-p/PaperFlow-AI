@@ -22,7 +22,7 @@ export function QuickActionCard({
       type="button"
       onClick={onClick}
       className={cn(
-        "group relative flex h-full flex-col items-start gap-6 overflow-hidden rounded-2xl border border-border bg-card p-6 text-left shadow-clay-sm outline-none transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary/25 hover:shadow-clay focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[0.98]",
+        "group relative flex h-full flex-col items-start gap-6 overflow-hidden rounded-2xl border border-border bg-card p-6 text-left shadow-clay-sm outline-none transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary/25 hover:shadow-clay focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[0.98] cursor-pointer",
         className,
       )}
     >

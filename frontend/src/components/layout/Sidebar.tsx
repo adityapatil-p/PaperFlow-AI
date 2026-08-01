@@ -34,7 +34,7 @@ function SidebarNav({ rail }: { rail: boolean }) {
           : item.isActive
 
         const className = cn(
-          "group relative flex w-full items-center gap-3.5 rounded-xl text-[13px] font-medium outline-none transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98]",
+          "group relative flex w-full items-center gap-3.5 rounded-xl text-[13px] font-medium outline-none transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98] cursor-pointer",
           rail ? "justify-center px-0 py-3" : "px-3.5 py-2.5",
           isActive
             ? "bg-primary/10 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.7)]"
@@ -138,19 +138,60 @@ export function Sidebar() {
 
 export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const lastActiveRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (!open) return
 
+    lastActiveRef.current = document.activeElement as HTMLElement | null
     closeButtonRef.current?.focus()
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose()
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose()
+        return
+      }
+
+      if (event.key !== "Tab") return
+
+      const panel = panelRef.current
+      if (!panel) return
+
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [role="button"], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null)
+
+      if (focusable.length === 0) {
+        event.preventDefault()
+        closeButtonRef.current?.focus()
+        return
+      }
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement as HTMLElement | null
+
+      if (event.shiftKey && (active === first || active === panel)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
 
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
   }, [open, onClose])
+
+  useEffect(() => {
+    if (open) return
+    lastActiveRef.current?.focus()
+    lastActiveRef.current = null
+  }, [open])
 
   return (
     <AnimatePresence>
@@ -165,6 +206,10 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
             aria-hidden="true"
           />
           <motion.aside
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
             className="fixed inset-y-0 left-0 z-50 w-72 p-3"
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}

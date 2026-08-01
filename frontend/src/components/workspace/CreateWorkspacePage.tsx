@@ -1,4 +1,4 @@
-import workspaceFolder from "@/assets/images/workspace/workspace-folder.svg"
+import workspaceFolder from "@/assets/images/illustrations/workspace-folder.svg"
 import { CreateWorkspaceForm } from "@/components/workspace/create-workspace/CreateWorkspaceForm"
 
 export function CreateWorkspacePage() {

@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 
-import workspaceSuccessIllustration from "@/assets/images/workspace/workspace-success.svg"
+import workspaceSuccessIllustration from "@/assets/images/illustrations/workspace-success.svg"
 import { Button } from "@/components/ui/button"
 
 export function WorkspaceCreated({

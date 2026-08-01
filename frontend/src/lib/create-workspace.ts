@@ -5,6 +5,7 @@ export interface BasicInfo {
   semester: string
   academicYear: string
   examPattern: string
+  maximumMarks: string
 }
 
 export const INITIAL_BASIC_INFO: BasicInfo = {
@@ -14,6 +15,7 @@ export const INITIAL_BASIC_INFO: BasicInfo = {
   semester: "",
   academicYear: "",
   examPattern: "",
+  maximumMarks: "",
 }
 
 export const SYLLABUS_ACCEPT = [".pdf", ".docx"]
