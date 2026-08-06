@@ -1,0 +1,670 @@
+{
+  "papers": [
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-ds-winter-2023",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "3",
+      "subject": "data-structures",
+      "year": "2023",
+      "title": "Data Structures — Winter 2023 End Semester Examination",
+      "pages": 4,
+      "questionCount": 8,
+      "preview": [
+        "Write an algorithm to insert a node at the end of a singly linked list. (4 marks)",
+        "Trace the output of a pre-order traversal on the given binary tree. (6 marks)",
+        "Explain hashing and the collision resolution techniques used to handle overflow. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-ds-summer-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "3",
+      "subject": "data-structures",
+      "year": "2024",
+      "title": "Data Structures — Summer 2024 End Semester Examination",
+      "pages": 4,
+      "questionCount": 8,
+      "preview": [
+        "Write an algorithm to insert a node at the end of a singly linked list. (4 marks)",
+        "Trace the output of a pre-order traversal on the given binary tree. (6 marks)",
+        "Explain hashing and the collision resolution techniques used to handle overflow. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-ds-winter-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "3",
+      "subject": "data-structures",
+      "year": "2024",
+      "title": "Data Structures — Winter 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 9,
+      "preview": [
+        "Write an algorithm to insert a node at the end of a singly linked list. (4 marks)",
+        "Trace the output of a pre-order traversal on the given binary tree. (6 marks)",
+        "Explain hashing and the collision resolution techniques used to handle overflow. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-ds-summer-2025",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "3",
+      "subject": "data-structures",
+      "year": "2025",
+      "title": "Data Structures — Summer 2025 End Semester Examination",
+      "pages": 4,
+      "questionCount": 8,
+      "preview": [
+        "Write an algorithm to insert a node at the end of a singly linked list. (4 marks)",
+        "Trace the output of a pre-order traversal on the given binary tree. (6 marks)",
+        "Explain hashing and the collision resolution techniques used to handle overflow. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-dbms-winter-2023",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "4",
+      "subject": "dbms",
+      "year": "2023",
+      "title": "Database Management Systems — Winter 2023 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Write an SQL query to find the second highest salary from a table. (2 marks)",
+        "Normalize the given relation up to 3NF and justify each step. (8 marks)",
+        "Explain the ACID properties of transactions with a banking example. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-dbms-summer-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "4",
+      "subject": "dbms",
+      "year": "2024",
+      "title": "Database Management Systems — Summer 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Write an SQL query to find the second highest salary from a table. (2 marks)",
+        "Normalize the given relation up to 3NF and justify each step. (8 marks)",
+        "Explain the ACID properties of transactions with a banking example. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-dbms-winter-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "4",
+      "subject": "dbms",
+      "year": "2024",
+      "title": "Database Management Systems — Winter 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 9,
+      "preview": [
+        "Write an SQL query to find the second highest salary from a table. (2 marks)",
+        "Normalize the given relation up to 3NF and justify each step. (8 marks)",
+        "Explain the ACID properties of transactions with a banking example. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-dbms-summer-2025",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "4",
+      "subject": "dbms",
+      "year": "2025",
+      "title": "Database Management Systems — Summer 2025 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Write an SQL query to find the second highest salary from a table. (2 marks)",
+        "Normalize the given relation up to 3NF and justify each step. (8 marks)",
+        "Explain the ACID properties of transactions with a banking example. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-os-winter-2023",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2023",
+      "title": "Operating Systems — Winter 2023 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-os-summer-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2024",
+      "title": "Operating Systems — Summer 2024 End Semester Examination",
+      "pages": 6,
+      "questionCount": 9,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-os-winter-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2024",
+      "title": "Operating Systems — Winter 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-os-summer-2025",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2025",
+      "title": "Operating Systems — Summer 2025 End Semester Examination",
+      "pages": 6,
+      "questionCount": 9,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-se-winter-2023",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "software-engineering",
+      "year": "2023",
+      "title": "Software Engineering — Winter 2023 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Compare the waterfall and agile software process models. (6 marks)",
+        "Explain the importance of requirement engineering with a case study. (6 marks)",
+        "Differentiate black-box and white-box testing with examples. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-se-summer-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "software-engineering",
+      "year": "2024",
+      "title": "Software Engineering — Summer 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Compare the waterfall and agile software process models. (6 marks)",
+        "Explain the importance of requirement engineering with a case study. (6 marks)",
+        "Differentiate black-box and white-box testing with examples. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-se-winter-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "software-engineering",
+      "year": "2024",
+      "title": "Software Engineering — Winter 2024 End Semester Examination",
+      "pages": 6,
+      "questionCount": 9,
+      "preview": [
+        "Compare the waterfall and agile software process models. (6 marks)",
+        "Explain the importance of requirement engineering with a case study. (6 marks)",
+        "Differentiate black-box and white-box testing with examples. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-se-summer-2025",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "software-engineering",
+      "year": "2025",
+      "title": "Software Engineering — Summer 2025 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Compare the waterfall and agile software process models. (6 marks)",
+        "Explain the importance of requirement engineering with a case study. (6 marks)",
+        "Differentiate black-box and white-box testing with examples. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cn-winter-2023",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "computer-networks",
+      "year": "2023",
+      "title": "Computer Networks — Winter 2023 End Semester Examination",
+      "pages": 4,
+      "questionCount": 7,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cn-summer-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "computer-networks",
+      "year": "2024",
+      "title": "Computer Networks — Summer 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cn-winter-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "computer-networks",
+      "year": "2024",
+      "title": "Computer Networks — Winter 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cn-summer-2025",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "computer-networks",
+      "year": "2025",
+      "title": "Computer Networks — Summer 2025 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cns-winter-2023",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "cryptography-network-security",
+      "year": "2023",
+      "title": "Cryptography & Network Security — Winter 2023 End Semester Examination",
+      "pages": 4,
+      "questionCount": 7,
+      "preview": [
+        "Explain the working of the RSA public key cryptosystem with an example. (6 marks)",
+        "Differentiate between symmetric and asymmetric key cryptography. (4 marks)",
+        "Describe the round transformation steps used in AES. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cns-summer-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "cryptography-network-security",
+      "year": "2024",
+      "title": "Cryptography & Network Security — Summer 2024 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Explain the working of the RSA public key cryptosystem with an example. (6 marks)",
+        "Differentiate between symmetric and asymmetric key cryptography. (4 marks)",
+        "Describe the round transformation steps used in AES. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cns-winter-2024",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "cryptography-network-security",
+      "year": "2024",
+      "title": "Cryptography & Network Security — Winter 2024 End Semester Examination",
+      "pages": 4,
+      "questionCount": 7,
+      "preview": [
+        "Explain the working of the RSA public key cryptosystem with an example. (6 marks)",
+        "Differentiate between symmetric and asymmetric key cryptography. (4 marks)",
+        "Describe the round transformation steps used in AES. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-cse-cns-summer-2025",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "cryptography-network-security",
+      "year": "2025",
+      "title": "Cryptography & Network Security — Summer 2025 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Explain the working of the RSA public key cryptosystem with an example. (6 marks)",
+        "Differentiate between symmetric and asymmetric key cryptography. (4 marks)",
+        "Describe the round transformation steps used in AES. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-rtmnu-btech-ece-cn-2023",
+      "universityId": "rtmnu",
+      "course": "B.Tech",
+      "branch": "Electronics & Communication Engineering",
+      "semester": "5",
+      "subject": "computer-networks",
+      "year": "2023",
+      "title": "Computer Networks — End Semester Examination",
+      "pages": 4,
+      "questionCount": 7,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-pune-be-cse-os-2024",
+      "universityId": "pune",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2024",
+      "title": "Operating Systems — End Semester Examination",
+      "pages": 6,
+      "questionCount": 8,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-pune-btech-it-dbms-2023",
+      "universityId": "pune",
+      "course": "B.Tech",
+      "branch": "Information Technology",
+      "semester": "4",
+      "subject": "dbms",
+      "year": "2023",
+      "title": "Database Management Systems — End Semester Examination",
+      "pages": 5,
+      "questionCount": 7,
+      "preview": [
+        "Write an SQL query to find the second highest salary from a table. (2 marks)",
+        "Normalize the given relation up to 3NF and justify each step. (8 marks)",
+        "Explain the ACID properties of transactions with a banking example. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-pune-be-cse-cn-summer-2025",
+      "universityId": "pune",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "computer-networks",
+      "year": "2025",
+      "title": "Computer Networks — Summer 2025 End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-mumbai-be-cse-cn-2024",
+      "universityId": "mumbai",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "6",
+      "subject": "computer-networks",
+      "year": "2024",
+      "title": "Computer Networks — End Semester Examination",
+      "pages": 5,
+      "questionCount": 8,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain the working of distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-mumbai-be-it-ds-2023",
+      "universityId": "mumbai",
+      "course": "B.E.",
+      "branch": "Information Technology",
+      "semester": "3",
+      "subject": "data-structures",
+      "year": "2023",
+      "title": "Data Structures — End Semester Examination",
+      "pages": 4,
+      "questionCount": 7,
+      "preview": [
+        "Write an algorithm to insert a node at the end of a singly linked list. (4 marks)",
+        "Trace the output of a pre-order traversal on the given binary tree. (6 marks)",
+        "Explain hashing and the collision resolution techniques used to handle overflow. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-mumbai-be-cse-os-summer-2025",
+      "universityId": "mumbai",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2025",
+      "title": "Operating Systems — Summer 2025 End Semester Examination",
+      "pages": 6,
+      "questionCount": 8,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-anna-be-cse-os-2024",
+      "universityId": "anna",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2024",
+      "title": "Operating Systems — End Semester Examination",
+      "pages": 6,
+      "questionCount": 8,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-anna-be-ece-cn-2023",
+      "universityId": "anna",
+      "course": "B.E.",
+      "branch": "Electronics & Communication Engineering",
+      "semester": "6",
+      "subject": "computer-networks",
+      "year": "2023",
+      "title": "Computer Networks — End Semester Examination",
+      "pages": 5,
+      "questionCount": 7,
+      "preview": [
+        "Differentiate TCP and UDP with a suitable example. (4 marks)",
+        "Explain distance vector routing with an example. (6 marks)",
+        "Describe the functions performed at each layer of the OSI model. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-anna-be-cse-os-summer-2025",
+      "universityId": "anna",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "operating-systems",
+      "year": "2025",
+      "title": "Operating Systems — Summer 2025 End Semester Examination",
+      "pages": 6,
+      "questionCount": 9,
+      "preview": [
+        "Compare pre-emptive and non-pre-emptive CPU scheduling with examples. (4 marks)",
+        "Explain the four necessary conditions for deadlock. (4 marks)",
+        "Describe demand paging and page replacement with an example. (6 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-vtu-be-cse-dbms-2024",
+      "universityId": "vtu",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "dbms",
+      "year": "2024",
+      "title": "Database Management Systems — End Semester Examination",
+      "pages": 6,
+      "questionCount": 8,
+      "preview": [
+        "Write an SQL query to find the second highest salary from a table. (2 marks)",
+        "Normalize the given relation up to 3NF and justify each step. (8 marks)",
+        "Explain the ACID properties of transactions with a banking example. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-vtu-be-it-ds-2023",
+      "universityId": "vtu",
+      "course": "B.E.",
+      "branch": "Information Technology",
+      "semester": "3",
+      "subject": "data-structures",
+      "year": "2023",
+      "title": "Data Structures — End Semester Examination",
+      "pages": 4,
+      "questionCount": 7,
+      "preview": [
+        "Write an algorithm to insert a node at the end of a singly linked list. (4 marks)",
+        "Trace the output of a pre-order traversal on the given binary tree. (6 marks)",
+        "Explain hashing and the collision resolution techniques used to handle overflow. (4 marks)"
+      ]
+    },
+    {
+      "isDemo": true,
+      "id": "demo-vtu-be-cse-dbms-summer-2025",
+      "universityId": "vtu",
+      "course": "B.E.",
+      "branch": "Computer Science & Engineering",
+      "semester": "5",
+      "subject": "dbms",
+      "year": "2025",
+      "title": "Database Management Systems — Summer 2025 End Semester Examination",
+      "pages": 6,
+      "questionCount": 9,
+      "preview": [
+        "Write an SQL query to find the second highest salary from a table. (2 marks)",
+        "Normalize the given relation up to 3NF and justify each step. (8 marks)",
+        "Explain the ACID properties of transactions with a banking example. (4 marks)"
+      ]
+    }
+  ]
+}

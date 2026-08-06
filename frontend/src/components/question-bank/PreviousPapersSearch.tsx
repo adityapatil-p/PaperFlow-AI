@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   CheckCircle2,
   Download,
@@ -10,61 +10,24 @@ import {
 
 import {
   EMPTY_PAPER_SEARCH,
-  MOCK_PREVIOUS_PAPERS,
-  PAPER_SEARCH_BRANCHES,
-  PAPER_SEARCH_SEMESTERS,
-  PAPER_SEARCH_UNIVERSITIES,
-  PAPER_SEARCH_YEARS,
-  SUBJECT_OPTIONS,
   buildPaperQuestion,
-  filterPreviousPapers,
-  subjectLabel,
+  searchPreviousPapers,
   type PaperSearchCriteria,
   type PreviousPaper,
-  type Question,
-} from "@/lib/question-bank"
+} from "@/lib/previous-papers"
+import {
+  getBranchOptions,
+  getCourseOptions,
+  getSemesterOptions,
+  getUniversityOptions,
+  getYearOptions,
+} from "@/data/universities"
+import { SUBJECT_OPTIONS, subjectLabel, type Question } from "@/lib/question-bank"
 import { Button } from "@/components/ui/button"
 import { Modal } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
 import { QuestionEmptyState } from "@/components/question-bank/QuestionEmptyState"
 import { FormField } from "@/components/workspace/create-workspace/FormField"
-
-const PREVIEW_LINES: Record<string, string[]> = {
-  "data-structures": [
-    "Define a linked list and compare it with an array. (4 marks)",
-    "Trace the output of an in-order traversal on the given binary tree. (6 marks)",
-    "Explain collision resolution using linear probing. (4 marks)",
-  ],
-  "operating-systems": [
-    "Compare pre-emptive and non-pre-emptive scheduling. (4 marks)",
-    "Explain the four necessary conditions for deadlock. (4 marks)",
-    "Describe demand paging with an example. (6 marks)",
-  ],
-  dbms: [
-    "Write an SQL query to find the second highest salary. (2 marks)",
-    "Normalize the given relation to 3NF. (8 marks)",
-    "Explain the ACID properties of transactions. (4 marks)",
-  ],
-  "computer-networks": [
-    "Differentiate TCP and UDP with examples. (4 marks)",
-    "Explain distance vector routing with an example. (6 marks)",
-    "Describe the OSI model layers briefly. (4 marks)",
-  ],
-}
-
-function previewLines(subject: string) {
-  return PREVIEW_LINES[subject] ?? [
-    "Explain the core concepts from this unit. (4 marks)",
-    "Solve the given problem step by step. (6 marks)",
-  ]
-}
-
-function optionLabel(
-  options: { value: string; label: string }[],
-  value: string,
-) {
-  return options.find((option) => option.value === value)?.label ?? value
-}
 
 function Field({
   icon: Icon,
@@ -99,18 +62,42 @@ export function PreviousPapersSearch({
 }) {
   const [criteria, setCriteria] = useState<PaperSearchCriteria>(EMPTY_PAPER_SEARCH)
   const [searched, setSearched] = useState(false)
+  const [searching, setSearching] = useState(false)
   const [results, setResults] = useState<PreviousPaper[]>([])
   const [importedIds, setImportedIds] = useState<string[]>([])
   const [previewId, setPreviewId] = useState<string | null>(null)
+  const searchTokenRef = useRef(0)
+
+  const courseOptions = getCourseOptions(criteria.university)
+  const branchOptions = getBranchOptions(criteria.university)
+  const semesterOptions = getSemesterOptions(criteria.university)
+  const yearOptions = getYearOptions(criteria.university)
 
   function update(key: keyof PaperSearchCriteria, next: string) {
     setCriteria((current) => ({ ...current, [key]: next }))
   }
 
-  function handleSearch() {
-    setResults(filterPreviousPapers(MOCK_PREVIOUS_PAPERS, criteria))
+  function handleUniversityChange(next: string) {
+    setCriteria((current) => ({
+      ...current,
+      university: next,
+      course: "",
+      branch: "",
+      semester: "",
+      year: "",
+    }))
+  }
+
+  async function handleSearch() {
+    if (searching) return
+    const token = ++searchTokenRef.current
+    setSearching(true)
     setSearched(true)
     setPreviewId(null)
+    const result = await searchPreviousPapers(criteria)
+    if (token !== searchTokenRef.current) return
+    setResults(result.papers)
+    setSearching(false)
   }
 
   function handleImportPaper(paper: PreviousPaper) {
@@ -120,6 +107,8 @@ export function PreviousPapersSearch({
   }
 
   function closeSearch() {
+    searchTokenRef.current++
+    setSearching(false)
     setCriteria(EMPTY_PAPER_SEARCH)
     setSearched(false)
     setResults([])
@@ -148,25 +137,36 @@ export function PreviousPapersSearch({
           <Field icon={Library} label="University">
             <Select
               value={criteria.university}
-              onValueChange={(next) => update("university", next)}
-              options={PAPER_SEARCH_UNIVERSITIES}
+              onValueChange={handleUniversityChange}
+              options={getUniversityOptions()}
               placeholder="Select university"
+            />
+          </Field>
+          <Field icon={Library} label="Course">
+            <Select
+              value={criteria.course}
+              onValueChange={(next) => update("course", next)}
+              options={courseOptions}
+              placeholder="Select course"
+              disabled={!criteria.university}
             />
           </Field>
           <Field icon={Library} label="Branch">
             <Select
               value={criteria.branch}
               onValueChange={(next) => update("branch", next)}
-              options={PAPER_SEARCH_BRANCHES}
+              options={branchOptions}
               placeholder="Select branch"
+              disabled={!criteria.university}
             />
           </Field>
           <Field icon={Library} label="Semester">
             <Select
               value={criteria.semester}
               onValueChange={(next) => update("semester", next)}
-              options={PAPER_SEARCH_SEMESTERS}
+              options={semesterOptions}
               placeholder="Select semester"
+              disabled={!criteria.university}
             />
           </Field>
           <Field icon={Library} label="Subject">
@@ -181,8 +181,9 @@ export function PreviousPapersSearch({
             <Select
               value={criteria.year}
               onValueChange={(next) => update("year", next)}
-              options={PAPER_SEARCH_YEARS}
+              options={yearOptions}
               placeholder="Select year"
+              disabled={!criteria.university}
             />
           </Field>
         </div>
@@ -190,6 +191,7 @@ export function PreviousPapersSearch({
         <Button
           type="button"
           onClick={handleSearch}
+          disabled={searching}
           className="w-full gap-2"
         >
           <Search className="size-4" aria-hidden="true" />
@@ -215,7 +217,11 @@ export function PreviousPapersSearch({
               </p>
             </div>
           ) : results.length === 0 ? (
-            <QuestionEmptyState variant="search" />
+            <QuestionEmptyState
+              variant="search"
+              title="No Papers Found"
+              description="No publicly available papers were found."
+            />
           ) : (
             <ul className="space-y-3">
               {results.map((paper) => {
@@ -232,8 +238,7 @@ export function PreviousPapersSearch({
                           {paper.title}
                         </p>
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                          {optionLabel(PAPER_SEARCH_UNIVERSITIES, paper.university)} ·{" "}
-                          {optionLabel(PAPER_SEARCH_BRANCHES, paper.branch)} ·{" "}
+                          {paper.universityName} · {paper.branch} ·{" "}
                           {subjectLabel(paper.subject)}
                         </p>
                       </div>
@@ -244,7 +249,7 @@ export function PreviousPapersSearch({
 
                     <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3.5">
                       <span className="text-[11px] text-muted-foreground">
-                        {paper.semester} · {paper.year}
+                        Semester {paper.semester} · {paper.year}
                       </span>
                       <div className="flex items-center gap-2">
                         <Button
@@ -284,7 +289,7 @@ export function PreviousPapersSearch({
                           Preview
                         </p>
                         <ul className="mt-2.5 space-y-2">
-                          {previewLines(paper.subject).map((line) => (
+                          {paper.preview.map((line) => (
                             <li
                               key={line}
                               className="flex items-start gap-2 text-xs leading-relaxed text-foreground"

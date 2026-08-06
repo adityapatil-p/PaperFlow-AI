@@ -47,10 +47,14 @@ const VARIANTS: Record<
 
 export function QuestionEmptyState({
   variant = "all",
+  title,
+  description,
   onAction,
   className,
 }: {
   variant?: QuestionEmptyVariant
+  title?: string
+  description?: string
   onAction?: () => void
   className?: string
 }) {
@@ -80,10 +84,10 @@ export function QuestionEmptyState({
         </motion.div>
       </div>
       <h3 className="mt-8 text-lg font-semibold tracking-tight text-foreground">
-        {content.title}
+        {title ?? content.title}
       </h3>
       <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-        {content.description}
+        {description ?? content.description}
       </p>
       {content.actionLabel && onAction && ActionIcon ? (
         <Button

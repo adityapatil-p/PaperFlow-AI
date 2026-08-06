@@ -130,6 +130,30 @@ export const SUBJECTS: SubjectOption[] = [
       "Network Security",
     ],
   },
+  {
+    value: "software-engineering",
+    label: "Software Engineering",
+    units: [
+      "Software Process Models",
+      "Requirements Engineering",
+      "Design & Architecture",
+      "Implementation & Refactoring",
+      "Software Testing",
+      "Project Management & DevOps",
+    ],
+  },
+  {
+    value: "cryptography-network-security",
+    label: "Cryptography & Network Security",
+    units: [
+      "Classical & Modern Ciphers",
+      "Block & Stream Ciphers",
+      "Public Key Cryptography",
+      "Hash Functions & Signatures",
+      "Authentication & Key Management",
+      "Network Security Protocols",
+    ],
+  },
 ]
 
 export const SUBJECT_OPTIONS = SUBJECTS.map((subject) => ({
@@ -311,167 +335,6 @@ export function exportQuestionsCsv(questions: Question[]) {
 
 export const QUESTION_IMPORT_ACCEPT = [".csv", ".xlsx", ".xls", ".pdf", ".docx"]
 export const QUESTION_IMPORT_MAX_MB = 25
-
-export interface PreviousPaper {
-  id: string
-  title: string
-  university: string
-  branch: string
-  subject: string
-  semester: string
-  year: string
-  pages: number
-  updatedAt: string
-}
-
-export interface PaperSearchCriteria {
-  university: string
-  branch: string
-  semester: string
-  subject: string
-  year: string
-}
-
-export const EMPTY_PAPER_SEARCH: PaperSearchCriteria = {
-  university: "",
-  branch: "",
-  semester: "",
-  subject: "",
-  year: "",
-}
-
-export const PAPER_SEARCH_UNIVERSITIES = [
-  { value: "anna-university", label: "Anna University" },
-  { value: "vit", label: "VIT Vellore" },
-  { value: "srm", label: "SRM Institute" },
-  { value: "iit-madras", label: "IIT Madras" },
-  { value: "delhi-university", label: "Delhi University" },
-]
-
-export const PAPER_SEARCH_BRANCHES = [
-  { value: "computer-science", label: "Computer Science" },
-  { value: "information-technology", label: "Information Technology" },
-  { value: "electronics-communication", label: "Electronics & Communication" },
-  { value: "mechanical-engineering", label: "Mechanical Engineering" },
-  { value: "electrical-engineering", label: "Electrical Engineering" },
-]
-
-export const PAPER_SEARCH_SEMESTERS = Array.from({ length: 8 }, (_, index) => ({
-  value: `Semester ${index + 1}`,
-  label: `Semester ${index + 1}`,
-}))
-
-export const PAPER_SEARCH_YEARS = ["2022", "2023", "2024", "2025", "2026"].map((year) => ({
-  value: year,
-  label: year,
-}))
-
-export const MOCK_PREVIOUS_PAPERS: PreviousPaper[] = [
-  {
-    id: "pp-1",
-    title: "Data Structures – Mid Semester I",
-    university: "anna-university",
-    branch: "computer-science",
-    subject: "data-structures",
-    semester: "Semester 3",
-    year: "2024",
-    pages: 4,
-    updatedAt: "2026-05-14",
-  },
-  {
-    id: "pp-2",
-    title: "Data Structures – End Semester",
-    university: "vit",
-    branch: "computer-science",
-    subject: "data-structures",
-    semester: "Semester 3",
-    year: "2023",
-    pages: 8,
-    updatedAt: "2026-04-02",
-  },
-  {
-    id: "pp-3",
-    title: "Operating Systems – End Semester",
-    university: "srm",
-    branch: "information-technology",
-    subject: "operating-systems",
-    semester: "Semester 4",
-    year: "2023",
-    pages: 7,
-    updatedAt: "2026-03-18",
-  },
-  {
-    id: "pp-4",
-    title: "DBMS – Mid Semester I",
-    university: "anna-university",
-    branch: "computer-science",
-    subject: "dbms",
-    semester: "Semester 4",
-    year: "2025",
-    pages: 5,
-    updatedAt: "2026-05-20",
-  },
-  {
-    id: "pp-5",
-    title: "Computer Networks – Mid Semester II",
-    university: "vit",
-    branch: "electronics-communication",
-    subject: "computer-networks",
-    semester: "Semester 5",
-    year: "2024",
-    pages: 6,
-    updatedAt: "2026-04-25",
-  },
-  {
-    id: "pp-6",
-    title: "Operating Systems – Mid Semester I",
-    university: "anna-university",
-    branch: "information-technology",
-    subject: "operating-systems",
-    semester: "Semester 4",
-    year: "2025",
-    pages: 4,
-    updatedAt: "2026-05-10",
-  },
-]
-
-export function filterPreviousPapers(papers: PreviousPaper[], criteria: PaperSearchCriteria) {
-  return papers.filter((paper) => {
-    if (criteria.university && paper.university !== criteria.university) return false
-    if (criteria.branch && paper.branch !== criteria.branch) return false
-    if (criteria.semester && paper.semester !== criteria.semester) return false
-    if (criteria.subject && paper.subject !== criteria.subject) return false
-    if (criteria.year && paper.year !== criteria.year) return false
-    return true
-  })
-}
-
-export function buildPaperQuestion(paper: PreviousPaper): Question {
-  const date = new Date().toISOString().slice(0, 10)
-  const units = getUnitsForSubject(paper.subject)
-  return {
-    id: crypto.randomUUID(),
-    text: `Imported question · ${paper.title}`,
-    modelAnswer: "",
-    subject: paper.subject,
-    unit: units[0] ?? "",
-    bloomLevel: "understand",
-    difficulty: "medium",
-    marks: 2,
-    type: "short-answer",
-    status: "draft",
-    verificationStatus: "pending",
-    co: "",
-    keywords: ["imported", "previous-paper"],
-    source: paper.title,
-    createdAt: date,
-    updatedAt: date,
-    usageCount: 0,
-    teacherNotes: "",
-    usageHistory: [],
-    recentEdits: [{ id: crypto.randomUUID(), action: "Imported from previous year paper", date }],
-  }
-}
 
 export const SEED_QUESTIONS: Question[] = [
   {
