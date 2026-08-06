@@ -1,0 +1,269 @@
+import { useMemo, useState } from "react"
+import { motion, type Variants } from "framer-motion"
+import { TriangleAlert } from "lucide-react"
+
+import {
+  EMPTY_FILTERS,
+  SEED_QUESTIONS,
+  exportQuestionsCsv,
+  filterQuestions,
+  type Question,
+  type QuestionFiltersState,
+} from "@/lib/question-bank"
+import { useMediaQuery } from "@/hooks/use-media-query"
+import { Button } from "@/components/ui/button"
+import { Modal } from "@/components/ui/modal"
+import { QuestionAnalytics } from "@/components/question-bank/QuestionAnalytics"
+import { QuestionBankHero } from "@/components/question-bank/QuestionBankHero"
+import { QuestionDetails } from "@/components/question-bank/QuestionDetails"
+import { QuestionFilters } from "@/components/question-bank/QuestionFilters"
+import { QuestionImport } from "@/components/question-bank/QuestionImport"
+import { QuestionList } from "@/components/question-bank/QuestionList"
+import { QuestionModal } from "@/components/question-bank/QuestionModal"
+import { QuestionToolbar } from "@/components/question-bank/QuestionToolbar"
+import { PreviousPapersSearch } from "@/components/question-bank/PreviousPapersSearch"
+
+const container: Variants = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
+  },
+}
+
+const item: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10)
+}
+
+export function QuestionBankPage() {
+  const isMobile = useMediaQuery("(max-width: 767px)")
+
+  const [questions, setQuestions] = useState<Question[]>(SEED_QUESTIONS)
+  const [filters, setFilters] = useState<QuestionFiltersState>(EMPTY_FILTERS)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState<Question | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
+  const [papersOpen, setPapersOpen] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState<Question | null>(null)
+
+  const filtered = useMemo(
+    () => filterQuestions(questions, filters),
+    [questions, filters],
+  )
+  const selected = useMemo(
+    () => questions.find((question) => question.id === selectedId) ?? null,
+    [questions, selectedId],
+  )
+  const isFiltering = Object.values(filters).some(Boolean)
+
+  const emptyVariant: "all" | "search" | "filters" =
+    questions.length === 0 ? "all" : filters.search ? "search" : isFiltering ? "filters" : "all"
+
+  const emptyAction =
+    emptyVariant === "all"
+      ? handleAdd
+      : emptyVariant === "search"
+        ? () => setFilters((current) => ({ ...current, search: "" }))
+        : () => setFilters(EMPTY_FILTERS)
+
+  function handleAdd() {
+    setEditing(null)
+    setModalOpen(true)
+  }
+
+  function handleEdit(question: Question) {
+    setEditing(question)
+    setModalOpen(true)
+  }
+
+  function handleSave(question: Question) {
+    setQuestions((current) =>
+      current.some((entry) => entry.id === question.id)
+        ? current.map((entry) => (entry.id === question.id ? question : entry))
+        : [question, ...current],
+    )
+    setSelectedId(question.id)
+  }
+
+  function handleDuplicate(question: Question) {
+    const date = today()
+    const copy: Question = {
+      ...question,
+      id: crypto.randomUUID(),
+      status: "draft",
+      createdAt: date,
+      updatedAt: date,
+      usageCount: 0,
+      usageHistory: [],
+      recentEdits: [{ id: crypto.randomUUID(), action: "Duplicated from question", date }],
+    }
+    setQuestions((current) => [copy, ...current])
+  }
+
+  function handleArchive(question: Question) {
+    const date = today()
+    const archiving = question.status !== "archived"
+    setQuestions((current) =>
+      current.map((entry) =>
+        entry.id === question.id
+          ? {
+              ...entry,
+              status: archiving ? "archived" : "ready",
+              updatedAt: date,
+              recentEdits: [
+                {
+                  id: crypto.randomUUID(),
+                  action: archiving ? "Question archived" : "Question restored",
+                  date,
+                },
+                ...entry.recentEdits,
+              ].slice(0, 5),
+            }
+          : entry,
+      ),
+    )
+  }
+
+  function handleDelete(question: Question) {
+    setConfirmDelete(question)
+  }
+
+  function handleConfirmDelete() {
+    if (!confirmDelete) return
+    setQuestions((current) => current.filter((entry) => entry.id !== confirmDelete.id))
+    setSelectedId((current) => (current === confirmDelete.id ? null : current))
+    setConfirmDelete(null)
+  }
+
+  function handleImport(imported: Question[]) {
+    setQuestions((current) => [...imported, ...current])
+  }
+
+  function handleExport() {
+    exportQuestionsCsv(filtered)
+  }
+
+  return (
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="mx-auto w-full max-w-[1120px] space-y-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14"
+    >
+      <motion.div variants={item}>
+        <QuestionBankHero
+          totalQuestions={questions.length}
+          readyQuestions={questions.filter((question) => question.status === "ready").length}
+        />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <QuestionToolbar
+          onAdd={handleAdd}
+          onImport={() => setImportOpen(true)}
+          onExport={handleExport}
+          onSearchPapers={() => setPapersOpen(true)}
+          canExport={filtered.length > 0}
+        />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <QuestionAnalytics questions={questions} />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <QuestionFilters
+          filters={filters}
+          onChange={setFilters}
+          resultCount={filtered.length}
+          totalCount={questions.length}
+          isFiltering={isFiltering}
+        />
+      </motion.div>
+
+      <motion.div
+        variants={item}
+        className="grid items-start gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]"
+      >
+        {!isMobile || !selected ? (
+          <div className="min-w-0">
+            <QuestionList
+              questions={filtered}
+              selectedId={selectedId}
+              emptyVariant={emptyVariant}
+              onEmptyAction={emptyAction}
+              onSelect={setSelectedId}
+              onEdit={handleEdit}
+              onDuplicate={handleDuplicate}
+              onArchive={handleArchive}
+              onDelete={handleDelete}
+              onAdd={handleAdd}
+            />
+          </div>
+        ) : null}
+
+        {!isMobile || selected ? (
+          <QuestionDetails
+            question={selected}
+            onClose={isMobile && selected ? () => setSelectedId(null) : undefined}
+            className={isMobile ? undefined : "md:sticky md:top-6"}
+          />
+        ) : null}
+      </motion.div>
+
+      <QuestionModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        initial={editing}
+        onSave={handleSave}
+      />
+
+      <QuestionImport
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImport={handleImport}
+      />
+
+      <PreviousPapersSearch
+        open={papersOpen}
+        onOpenChange={setPapersOpen}
+        onImport={handleImport}
+      />
+
+      <Modal
+        open={confirmDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDelete(null)
+        }}
+        title="Delete Question"
+        description="This will permanently remove the question from your repository."
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setConfirmDelete(null)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" onClick={handleConfirmDelete}>
+              Delete Question
+            </Button>
+          </>
+        }
+      >
+        <div className="flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/[0.04] px-4 py-3.5">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
+            Are you sure you want to delete{" "}
+            <span className="font-medium text-foreground">
+              “{confirmDelete ? confirmDelete.text : ""}”
+            </span>
+            ? This action cannot be undone.
+          </p>
+        </div>
+      </Modal>
+    </motion.div>
+  )
+}
