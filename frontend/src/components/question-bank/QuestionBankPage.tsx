@@ -153,7 +153,7 @@ export function QuestionBankPage() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="mx-auto w-full max-w-[1120px] space-y-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14"
+      className="mx-auto w-full max-w-[1120px] space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8 lg:py-9"
     >
       <motion.div variants={item}>
         <QuestionBankHero
@@ -170,10 +170,6 @@ export function QuestionBankPage() {
           onSearchPapers={() => setPapersOpen(true)}
           canExport={filtered.length > 0}
         />
-      </motion.div>
-
-      <motion.div variants={item}>
-        <QuestionAnalytics questions={questions} />
       </motion.div>
 
       <motion.div variants={item}>
@@ -214,6 +210,10 @@ export function QuestionBankPage() {
             className={isMobile ? undefined : "md:sticky md:top-6"}
           />
         ) : null}
+      </motion.div>
+
+      <motion.div variants={item}>
+        <QuestionAnalytics questions={questions} />
       </motion.div>
 
       <QuestionModal

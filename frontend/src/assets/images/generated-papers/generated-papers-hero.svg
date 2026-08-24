@@ -1,0 +1,74 @@
+<svg width="320" height="260" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pp-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B7DF9"/>
+      <stop offset="1" stop-color="#5B4BE0"/>
+    </linearGradient>
+    <linearGradient id="pp-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1EFFF"/>
+    </linearGradient>
+    <radialGradient id="pp-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6D5DF6" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#6D5DF6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="pp-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#241B57" flood-opacity="0.22"/>
+    </filter>
+    <filter id="pp-soft-sm" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#241B57" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="160" cy="205" rx="140" ry="72" fill="url(#pp-halo)"/>
+
+  <path d="M46 42l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#8B7DF9" opacity="0.7"/>
+  <circle cx="282" cy="58" r="4" fill="#C9C4F8"/>
+  <circle cx="40" cy="196" r="3" fill="#E4E1FB"/>
+  <path d="M286 168c1.6 3.6 2.5 4.7 6.2 6.2-3.7 1.5-4.6 2.6-6.2 6.2-1.6-3.6-2.5-4.7-6.2-6.2 3.7-1.5 4.6-2.6 6.2-6.2z" fill="#A69BFB" opacity="0.6"/>
+
+  <g filter="url(#pp-soft-sm)">
+    <rect x="84" y="64" width="156" height="150" rx="14" fill="#E7E3FB"/>
+  </g>
+  <g filter="url(#pp-soft-sm)">
+    <rect x="74" y="48" width="156" height="150" rx="14" fill="#F3F1FD"/>
+  </g>
+
+  <g filter="url(#pp-soft)">
+    <rect x="64" y="32" width="156" height="150" rx="14" fill="url(#pp-paper)" stroke="#E7E3FB" stroke-width="1.5"/>
+  </g>
+
+  <rect x="80" y="54" width="56" height="7" rx="3.5" fill="#6D5DF6" opacity="0.9"/>
+  <rect x="80" y="70" width="38" height="5" rx="2.5" fill="#C9C4F8"/>
+
+  <g>
+    <rect x="80" y="88" width="124" height="18" rx="5" fill="#EEEDFC"/>
+    <rect x="87" y="94" width="80" height="4" rx="2" fill="#A79CF8"/>
+    <rect x="87" y="101" width="50" height="4" rx="2" fill="#D7D2FB"/>
+  </g>
+  <g>
+    <rect x="80" y="110" width="124" height="18" rx="5" fill="#FDE9F5"/>
+    <rect x="87" y="116" width="80" height="4" rx="2" fill="#F9A8D4"/>
+    <rect x="87" y="123" width="50" height="4" rx="2" fill="#FBD4EA"/>
+  </g>
+  <g>
+    <rect x="80" y="132" width="124" height="18" rx="5" fill="#DCFCE7"/>
+    <rect x="87" y="138" width="80" height="4" rx="2" fill="#86EFAC"/>
+    <rect x="87" y="145" width="50" height="4" rx="2" fill="#C6F7D9"/>
+  </g>
+
+  <circle cx="196" cy="152" r="9" fill="url(#pp-brand)"/>
+  <path d="M192.5 152l2.5 2.5 4.5-5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g filter="url(#pp-soft-sm)">
+    <rect x="226" y="84" width="64" height="32" rx="10" fill="#FFFFFF"/>
+  </g>
+  <text x="234" y="103" fill="#6D5DF6" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">100</text>
+  <text x="302" y="101" text-anchor="end" fill="#9CA3AF" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="500">max</text>
+  <text x="302" y="111" text-anchor="end" fill="#9CA3AF" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="500">marks</text>
+
+  <g filter="url(#pp-soft-sm)">
+    <rect x="96" y="192" width="88" height="28" rx="10" fill="#FFFFFF"/>
+  </g>
+  <text x="108" y="210" fill="#5B4BE0" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700">8 papers</text>
+</svg>

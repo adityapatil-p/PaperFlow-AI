@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { CheckCircle2, Info, ListChecks } from "lucide-react"
 
-import workspaceSummary from "@/assets/images/illustrations/workspace-summary.svg"
+import workspaceSummary from "@/assets/images/workspace/workspace-summary.svg"
 import {
   ACADEMIC_YEAR_OPTIONS,
   DEPARTMENT_OPTIONS,

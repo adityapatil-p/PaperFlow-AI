@@ -1,8 +1,11 @@
 import {
+  Brain,
   Database,
+  FileCheck2,
   FilePlus2,
   Files,
   FileText,
+  GraduationCap,
   LayoutGrid,
   Settings,
   type LucideIcon,
@@ -19,8 +22,11 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Workspace", description: "Subject workspace home", icon: LayoutGrid, to: "/workspace" },
   { label: "Question Bank", description: "Browse and manage questions", icon: Database, to: "/workspace/question-bank" },
-  { label: "Generate Paper", description: "Create a new question paper", icon: FilePlus2, to: "/workspace/create" },
-  { label: "Generated Papers", description: "Review and export papers", icon: Files },
+  { label: "Bloom Mapping", description: "Classify questions by Bloom level", icon: Brain, to: "/workspace/bloom-mapping" },
+  { label: "Blueprint", description: "Structure sections and marks", icon: FileCheck2, to: "/workspace/blueprint" },
+  { label: "Generate Paper", description: "Create a new question paper", icon: FilePlus2, to: "/workspace/generate-paper" },
+  { label: "Generated Papers", description: "Review and export papers", icon: Files, to: "/workspace/generated-papers" },
+  { label: "OBE Reports", description: "Outcome-based analytics", icon: GraduationCap, to: "/workspace/obe-reports" },
   { label: "Templates", description: "Reusable paper formats", icon: FileText },
   { label: "Settings", description: "Account and preferences", icon: Settings },
 ]

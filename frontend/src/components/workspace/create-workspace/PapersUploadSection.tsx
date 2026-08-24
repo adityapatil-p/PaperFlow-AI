@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import { CircleAlert, FileStack, Plus } from "lucide-react"
 
-import papersUpload from "@/assets/images/illustrations/papers-upload.svg"
+import papersUpload from "@/assets/images/uploads/papers-upload.svg"
 import {
   PAPERS_ACCEPT,
   PAPERS_MAX_MB,

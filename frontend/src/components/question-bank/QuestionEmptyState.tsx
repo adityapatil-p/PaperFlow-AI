@@ -1,10 +1,10 @@
 import { motion } from "framer-motion"
 import { Plus, RotateCcw, SearchX } from "lucide-react"
 
-import allIllustration from "@/assets/images/illustrations/question-bank-empty.svg"
-import filterIllustration from "@/assets/images/illustrations/question-filter-empty.svg"
-import importIllustration from "@/assets/images/illustrations/question-import-empty.svg"
-import searchIllustration from "@/assets/images/illustrations/question-search-empty.svg"
+import allIllustration from "@/assets/images/question-bank/question-bank-empty.svg"
+import filterIllustration from "@/assets/images/question-bank/question-filter-empty.svg"
+import importIllustration from "@/assets/images/question-bank/question-import-empty.svg"
+import searchIllustration from "@/assets/images/question-bank/question-search-empty.svg"
 import { Button } from "@/components/ui/button"
 import type { LucideIcon } from "lucide-react"
 

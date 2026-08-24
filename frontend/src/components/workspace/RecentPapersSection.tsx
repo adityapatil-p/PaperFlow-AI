@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom"
 import { ChevronRight, FilePlus2, FileText, Files } from "lucide-react"
 
-import paperStack from "@/assets/images/illustrations/paper-stack.svg"
+import paperStack from "@/assets/images/shared/paper-stack.svg"
 import { EmptyState } from "@/components/workspace/EmptyState"
 import { SectionCard } from "@/components/workspace/SectionCard"
 import { Button } from "@/components/ui/button"

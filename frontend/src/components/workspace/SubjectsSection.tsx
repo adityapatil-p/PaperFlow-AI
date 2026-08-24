@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom"
 import { BookOpen, ChevronRight, Plus } from "lucide-react"
 
-import subjectsIllustration from "@/assets/images/illustrations/subjects.svg"
+import subjectsIllustration from "@/assets/images/shared/subjects.svg"
 import { EmptyState } from "@/components/workspace/EmptyState"
 import { SectionCard } from "@/components/workspace/SectionCard"
 import { Button } from "@/components/ui/button"

@@ -1,6 +1,6 @@
 import { Activity } from "lucide-react"
 
-import activity from "@/assets/images/illustrations/activity.svg"
+import activity from "@/assets/images/shared/activity.svg"
 import { EmptyState } from "@/components/workspace/EmptyState"
 import { SectionCard } from "@/components/workspace/SectionCard"
 

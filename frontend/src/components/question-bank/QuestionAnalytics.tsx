@@ -33,15 +33,15 @@ function StatCard({
   children?: ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-clay">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-clay-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-clay">
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
         <Icon className="size-4" aria-hidden="true" />
       </span>
-      <p className="mt-4 text-2xl font-bold tracking-tight text-foreground">{value}</p>
+      <p className="mt-3 text-2xl font-bold tracking-tight text-foreground">{value}</p>
       <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         {label}
       </p>
-      {children ? <div className="mt-4">{children}</div> : null}
+      {children ? <div className="mt-3">{children}</div> : null}
     </div>
   )
 }

@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react"
 
-import questionBankIllustration from "@/assets/images/illustrations/question-bank.svg"
+import questionBankIllustration from "@/assets/images/question-bank/question-bank.svg"
 import { cn } from "@/lib/utils"
 import {
   BLOOM_TONE,

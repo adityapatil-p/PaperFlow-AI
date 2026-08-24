@@ -1,0 +1,66 @@
+<svg width="320" height="260" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bm-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B7DF9"/>
+      <stop offset="1" stop-color="#5B4BE0"/>
+    </linearGradient>
+    <linearGradient id="bm-brand-soft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A69BFB"/>
+      <stop offset="1" stop-color="#7C6BF0"/>
+    </linearGradient>
+    <radialGradient id="bm-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6D5DF6" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#6D5DF6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bm-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#241B57" flood-opacity="0.2"/>
+    </filter>
+    <filter id="bm-soft-sm" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#241B57" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="160" cy="205" rx="140" ry="72" fill="url(#bm-halo)"/>
+
+  <path d="M46 42l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#8B7DF9" opacity="0.7"/>
+  <circle cx="282" cy="58" r="4" fill="#C9C4F8"/>
+  <circle cx="40" cy="196" r="3" fill="#E4E1FB"/>
+  <path d="M286 168c1.6 3.6 2.5 4.7 6.2 6.2-3.7 1.5-4.6 2.6-6.2 6.2-1.6-3.6-2.5-4.7-6.2-6.2 3.7-1.5 4.6-2.6 6.2-6.2z" fill="#A69BFB" opacity="0.6"/>
+
+  <g filter="url(#bm-soft-sm)">
+    <circle cx="160" cy="22" r="13" fill="url(#bm-brand)"/>
+  </g>
+  <path d="M153.5 22l4 4 8-9" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g filter="url(#bm-soft-sm)">
+    <rect x="150" y="40" width="20" height="22" rx="6" fill="#F9A8D4"/>
+  </g>
+  <g filter="url(#bm-soft-sm)">
+    <rect x="136" y="72" width="48" height="22" rx="6" fill="#A5B4FC"/>
+  </g>
+  <g filter="url(#bm-soft-sm)">
+    <rect x="122" y="104" width="76" height="22" rx="6" fill="#FCD34D"/>
+  </g>
+  <g filter="url(#bm-soft-sm)">
+    <rect x="106" y="136" width="108" height="22" rx="6" fill="#86EFAC"/>
+  </g>
+  <g filter="url(#bm-soft-sm)">
+    <rect x="86" y="168" width="148" height="22" rx="6" fill="#93C5FD"/>
+  </g>
+  <g filter="url(#bm-soft-sm)">
+    <rect x="66" y="200" width="188" height="22" rx="6" fill="#BFDBFE"/>
+  </g>
+
+  <g filter="url(#bm-soft-sm)">
+    <rect x="218" y="88" width="76" height="36" rx="11" fill="#FFFFFF"/>
+  </g>
+  <text x="226" y="110" fill="#6D5DF6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">88%</text>
+  <text x="300" y="107" text-anchor="end" fill="#9CA3AF" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="500">avg</text>
+  <text x="300" y="117" text-anchor="end" fill="#9CA3AF" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="500">confidence</text>
+
+  <g filter="url(#bm-soft)">
+    <circle cx="244" cy="196" r="16" fill="url(#bm-brand-soft)"/>
+  </g>
+  <circle cx="244" cy="196" r="16" fill="url(#bm-brand-soft)" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.5"/>
+  <path d="M237 196l4.5 4.5 9-10" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

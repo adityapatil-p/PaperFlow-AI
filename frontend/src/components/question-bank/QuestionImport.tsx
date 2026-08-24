@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import importIllustration from "@/assets/images/illustrations/question-import.svg"
+import importIllustration from "@/assets/images/question-bank/question-import.svg"
 import {
   QUESTION_IMPORT_ACCEPT,
   QUESTION_IMPORT_MAX_MB,

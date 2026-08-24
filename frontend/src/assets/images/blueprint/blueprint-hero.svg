@@ -1,0 +1,68 @@
+<svg width="320" height="260" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bp-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B7DF9"/>
+      <stop offset="1" stop-color="#5B4BE0"/>
+    </linearGradient>
+    <linearGradient id="bp-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1EFFF"/>
+    </linearGradient>
+    <radialGradient id="bp-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6D5DF6" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#6D5DF6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bp-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#241B57" flood-opacity="0.22"/>
+    </filter>
+    <filter id="bp-soft-sm" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#241B57" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="160" cy="205" rx="140" ry="72" fill="url(#bp-halo)"/>
+
+  <path d="M46 42l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#8B7DF9" opacity="0.7"/>
+  <circle cx="282" cy="58" r="4" fill="#C9C4F8"/>
+  <circle cx="40" cy="196" r="3" fill="#E4E1FB"/>
+  <path d="M286 168c1.6 3.6 2.5 4.7 6.2 6.2-3.7 1.5-4.6 2.6-6.2 6.2-1.6-3.6-2.5-4.7-6.2-6.2 3.7-1.5 4.6-2.6 6.2-6.2z" fill="#A69BFB" opacity="0.6"/>
+
+  <g filter="url(#bp-soft)">
+    <rect x="96" y="18" width="128" height="164" rx="14" fill="url(#bp-paper)" stroke="#E7E3FB" stroke-width="1.5"/>
+  </g>
+
+  <rect x="112" y="40" width="52" height="7" rx="3.5" fill="#6D5DF6" opacity="0.9"/>
+  <rect x="112" y="56" width="34" height="5" rx="2.5" fill="#C9C4F8"/>
+
+  <g>
+    <rect x="112" y="76" width="96" height="20" rx="6" fill="#EEEDFC"/>
+    <rect x="120" y="82" width="60" height="4" rx="2" fill="#A79CF8"/>
+    <rect x="120" y="90" width="40" height="4" rx="2" fill="#D7D2FB"/>
+  </g>
+  <g>
+    <rect x="112" y="102" width="96" height="20" rx="6" fill="#FDE9F5"/>
+    <rect x="120" y="108" width="60" height="4" rx="2" fill="#F9A8D4"/>
+    <rect x="120" y="116" width="40" height="4" rx="2" fill="#FBD4EA"/>
+  </g>
+  <g>
+    <rect x="112" y="128" width="96" height="20" rx="6" fill="#DCFCE7"/>
+    <rect x="120" y="134" width="60" height="4" rx="2" fill="#86EFAC"/>
+    <rect x="120" y="142" width="40" height="4" rx="2" fill="#C6F7D9"/>
+  </g>
+
+  <circle cx="196" cy="152" r="9" fill="url(#bp-brand)"/>
+  <path d="M192.5 152l2.5 2.5 4.5-5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g filter="url(#bp-soft-sm)">
+    <rect x="216" y="76" width="74" height="34" rx="10" fill="#FFFFFF"/>
+  </g>
+  <text x="224" y="93" fill="#6D5DF6" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">100</text>
+  <text x="300" y="91" text-anchor="end" fill="#9CA3AF" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="500">total</text>
+  <text x="300" y="101" text-anchor="end" fill="#9CA3AF" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="500">marks</text>
+
+  <g filter="url(#bp-soft-sm)">
+    <rect x="58" y="128" width="62" height="30" rx="10" fill="#FFFFFF"/>
+  </g>
+  <text x="66" y="145" fill="#5B4BE0" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">3</text>
+  <text x="112" y="145" fill="#9CA3AF" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="500">sections</text>
+</svg>

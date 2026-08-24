@@ -24,7 +24,7 @@ export function WorkspaceHome() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:space-y-16 sm:px-6 sm:py-12 lg:px-8 lg:py-14"
+      className="mx-auto w-full max-w-6xl space-y-8 px-4 py-7 sm:space-y-10 sm:px-6 sm:py-9 lg:px-8 lg:py-11"
     >
       <motion.div variants={item}>
         <WelcomeHero />

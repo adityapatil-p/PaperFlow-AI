@@ -1,9 +1,9 @@
-import workspaceFolder from "@/assets/images/illustrations/workspace-folder.svg"
+import workspaceFolder from "@/assets/images/workspace/workspace-folder.svg"
 import { CreateWorkspaceForm } from "@/components/workspace/create-workspace/CreateWorkspaceForm"
 
 export function CreateWorkspacePage() {
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
+    <div className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
       <header className="flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
         <div className="max-w-xl pt-2 sm:pt-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">

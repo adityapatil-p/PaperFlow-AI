@@ -1,8 +1,8 @@
-import uploadCloud from "@/assets/images/illustrations/upload-cloud.svg"
+import uploadCloud from "@/assets/images/uploads/upload-cloud.svg"
 
 export function UploadDocumentsPlaceholder() {
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center px-4 py-24 text-center sm:py-32">
+    <div className="mx-auto flex w-full max-w-xl flex-col items-center px-4 py-16 text-center sm:py-20">
       <div className="relative flex items-center justify-center">
         <span
           aria-hidden="true"

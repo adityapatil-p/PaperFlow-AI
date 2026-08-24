@@ -40,7 +40,7 @@ export function QuestionList({
   }
 
   return (
-    <ul className="space-y-4">
+    <ul className="space-y-3">
       {questions.map((question, index) => (
         <motion.li
           key={question.id}

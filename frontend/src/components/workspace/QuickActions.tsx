@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom"
-import paperStack from "@/assets/images/illustrations/paper-stack.svg"
-import uploadCloud from "@/assets/images/illustrations/upload-cloud.svg"
-import questionBank from "@/assets/images/illustrations/question-bank.svg"
-import subjects from "@/assets/images/illustrations/subjects.svg"
+import paperStack from "@/assets/images/shared/paper-stack.svg"
+import uploadCloud from "@/assets/images/uploads/upload-cloud.svg"
+import questionBank from "@/assets/images/question-bank/question-bank.svg"
+import subjects from "@/assets/images/shared/subjects.svg"
 import { QuickActionCard } from "@/components/workspace/QuickActionCard"
 
 const ACTIONS = [

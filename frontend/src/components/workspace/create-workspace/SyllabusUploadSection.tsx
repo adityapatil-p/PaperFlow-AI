@@ -1,8 +1,8 @@
 import { useRef, useState } from "react"
 import { BookOpenCheck, CircleAlert } from "lucide-react"
 
-import syllabusUpload from "@/assets/images/illustrations/syllabus-upload.svg"
-import uploadSuccess from "@/assets/images/illustrations/upload-success.svg"
+import syllabusUpload from "@/assets/images/uploads/syllabus-upload.svg"
+import uploadSuccess from "@/assets/images/uploads/upload-success.svg"
 import {
   SYLLABUS_ACCEPT,
   SYLLABUS_MAX_MB,

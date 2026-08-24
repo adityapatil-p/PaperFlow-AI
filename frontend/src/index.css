@@ -126,3 +126,52 @@
     background: transparent;
   }
 }
+
+.paper-content {
+  break-inside: avoid;
+}
+
+.paper-content .group-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.paper-document {
+  font-family: "Times New Roman", "Georgia", serif;
+  color: #000;
+  background: #fff;
+  line-height: 1.5;
+}
+
+.paper-document table {
+  border-collapse: collapse;
+}
+
+.paper-document thead {
+  display: table-header-group;
+}
+
+.paper-document tr {
+  page-break-inside: avoid;
+}
+
+@media print {
+  .paper-content {
+    break-inside: avoid;
+  }
+  .paper-content .group-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .paper-document {
+    font-family: "Times New Roman", "Georgia", serif;
+    color: #000;
+    background: #fff;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .paper-document thead {
+    display: table-header-group;
+  }
+}

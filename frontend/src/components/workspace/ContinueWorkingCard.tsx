@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import { Clock, Plus } from "lucide-react"
 
-import continueWorking from "@/assets/images/illustrations/continue-working.svg"
+import continueWorking from "@/assets/images/shared/continue-working.svg"
 import { Button } from "@/components/ui/button"
 
 export function ContinueWorkingCard() {
@@ -37,7 +37,7 @@ export function ContinueWorkingCard() {
         <span className="absolute bottom-9 left-[24%] size-1.5 rounded-full bg-blue-500/30" />
       </div>
 
-      <div className="relative flex flex-col items-center justify-center gap-12 px-6 py-14 sm:px-10 sm:py-16 lg:flex-row lg:gap-16 lg:px-16 lg:py-20">
+      <div className="relative flex flex-col items-center justify-center gap-8 px-6 py-9 sm:px-10 sm:py-11 lg:flex-row lg:gap-12 lg:px-16 lg:py-12">
         <div className="relative shrink-0">
           <span
             aria-hidden="true"
@@ -46,7 +46,7 @@ export function ContinueWorkingCard() {
           <img
             src={continueWorking}
             alt=""
-            className="relative w-80 drop-shadow-[0_24px_40px_rgb(109_93_246/0.2)] sm:w-[26rem] lg:w-[28rem]"
+            className="relative w-56 drop-shadow-[0_24px_40px_rgb(109_93_246/0.2)] sm:w-64 lg:w-72"
             aria-hidden="true"
           />
         </div>
@@ -55,7 +55,7 @@ export function ContinueWorkingCard() {
             <Clock className="size-3" aria-hidden="true" />
             Continue Working
           </span>
-          <h2 className="mt-5 text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
+          <h2 className="mt-4 text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
             No recent work
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -63,7 +63,7 @@ export function ContinueWorkingCard() {
           </p>
           <Button
             size="lg"
-            className="mt-9 gap-2 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35"
+            className="mt-6 gap-2 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35"
             onClick={() => navigate("/workspace/create")}
           >
             <Plus className="size-4" aria-hidden="true" />

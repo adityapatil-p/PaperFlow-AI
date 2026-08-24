@@ -36,7 +36,7 @@ export function QuestionFilters({
   }))
 
   return (
-    <section className="rounded-[20px] border border-border bg-card p-5 shadow-clay-sm sm:p-6">
+    <section className="rounded-[20px] border border-border bg-card p-4 shadow-clay-sm sm:p-5">
       <div className="relative">
         <Search
           className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -61,7 +61,7 @@ export function QuestionFilters({
         ) : null}
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Select
           aria-label="Filter by subject"
           value={filters.subject}
@@ -107,7 +107,7 @@ export function QuestionFilters({
         />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
         <p className="text-xs text-muted-foreground">
           Showing {resultCount} of {totalCount}{" "}
           {totalCount === 1 ? "question" : "questions"}
