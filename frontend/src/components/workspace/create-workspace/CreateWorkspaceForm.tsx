@@ -4,6 +4,7 @@ import { Loader2, Sparkles } from "lucide-react"
 
 import { INITIAL_BASIC_INFO, type BasicInfo } from "@/lib/create-workspace"
 import { useSimulatedUploads } from "@/hooks/use-simulated-upload"
+import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { Button } from "@/components/ui/button"
 import { BasicInformationSection } from "@/components/workspace/create-workspace/BasicInformationSection"
 import { PapersUploadSection } from "@/components/workspace/create-workspace/PapersUploadSection"
@@ -15,8 +16,10 @@ type Phase = "editing" | "creating" | "success"
 
 export function CreateWorkspaceForm() {
   const navigate = useNavigate()
+  const { createWorkspace } = useWorkspace()
   const [basicInfo, setBasicInfo] = useState<BasicInfo>(INITIAL_BASIC_INFO)
   const [phase, setPhase] = useState<Phase>("editing")
+  const [error, setError] = useState<string | null>(null)
   const syllabusUpload = useSimulatedUploads()
   const papersUpload = useSimulatedUploads()
 
@@ -30,15 +33,29 @@ export function CreateWorkspaceForm() {
   async function handleCreate() {
     if (!isValid || isCreating) return
     setPhase("creating")
-    await new Promise((resolve) => window.setTimeout(resolve, 900))
-    setPhase("success")
+    setError(null)
+    try {
+      await createWorkspace({
+        name: basicInfo.subjectName.trim(),
+        subject: basicInfo.subjectName.trim(),
+        course: basicInfo.courseCode.trim(),
+        branch: basicInfo.department,
+        semester: basicInfo.semester,
+        examType: basicInfo.examPattern,
+        totalMarks: parseInt(basicInfo.maximumMarks) || 0,
+      })
+      setPhase("success")
+    } catch {
+      setPhase("editing")
+      // error is set in workspace context
+    }
   }
 
   if (phase === "success") {
     return (
       <WorkspaceCreated
         workspaceName={basicInfo.subjectName.trim()}
-        onContinue={() => navigate("/workspace/upload-documents")}
+        onContinue={() => navigate("/workspace")}
       />
     )
   }
@@ -46,6 +63,12 @@ export function CreateWorkspaceForm() {
   return (
     <div className="mt-10 grid items-start gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
       <div className="min-w-0 space-y-6 sm:space-y-7">
+        {error ? (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2.5 text-[13px] text-destructive">
+            {error}
+          </div>
+        ) : null}
+
         <BasicInformationSection value={basicInfo} onChange={updateBasic} />
         <SyllabusUploadSection upload={syllabusUpload} />
         <PapersUploadSection upload={papersUpload} />

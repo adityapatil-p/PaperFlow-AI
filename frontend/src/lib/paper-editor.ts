@@ -87,6 +87,7 @@ export function countTotalSubQuestions(paper: GeneratedPaper): number {
 export function paperToText(paper: GeneratedPaper): string {
   const { metadata } = paper
   const lines: string[] = []
+  const showCO = metadata.showCourseOutcomes
 
   if (metadata.college) lines.push(metadata.college.toUpperCase())
   if (metadata.session) lines.push(`SESSION: ${metadata.session}`)
@@ -130,7 +131,7 @@ export function paperToText(paper: GeneratedPaper): string {
           lines.push("")
         }
         for (const sq of question.subQuestions) {
-          const coPart = sq.co ? `  ${sq.co}` : ""
+          const coPart = showCO && sq.co ? `  ${sq.co}` : ""
           lines.push(
             `  ${question.label}  |  ${sq.label.toUpperCase()}  |  ${sq.text}  |  ${sq.marks}  |${coPart}`,
           )
@@ -139,7 +140,7 @@ export function paperToText(paper: GeneratedPaper): string {
     } else {
       const question = group.questions[0]!
       for (const sq of question.subQuestions) {
-        const coPart = sq.co ? `  ${sq.co}` : ""
+        const coPart = showCO && sq.co ? `  ${sq.co}` : ""
         lines.push(
           `  ${question.label}  |  ${sq.label.toUpperCase()}  |  ${sq.text}  |  ${sq.marks}  |${coPart}`,
         )

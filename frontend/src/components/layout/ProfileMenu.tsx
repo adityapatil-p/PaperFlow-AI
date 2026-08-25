@@ -1,5 +1,7 @@
 import { LogOut, Settings, SlidersHorizontal, User } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
+import { useAuth } from "@/contexts/AuthContext"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -11,7 +13,25 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase()
+}
+
 export function ProfileMenu() {
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+
+  function handleLogout() {
+    logout()
+    navigate("/login", { replace: true })
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -23,7 +43,11 @@ export function ProfileMenu() {
         >
           <Avatar className="size-9 ring-1 ring-border/60 transition-shadow hover:ring-primary/40">
             <AvatarFallback className="bg-primary/10 text-primary">
-              <User className="size-[18px]" aria-hidden="true" />
+              {user ? (
+                <span className="text-xs font-semibold">{initials(user.name)}</span>
+              ) : (
+                <User className="size-[18px]" aria-hidden="true" />
+              )}
             </AvatarFallback>
           </Avatar>
         </Button>
@@ -37,12 +61,20 @@ export function ProfileMenu() {
           <div className="flex items-center gap-2.5">
             <Avatar className="size-9">
               <AvatarFallback className="bg-primary/10 text-primary">
-                <User className="size-4" aria-hidden="true" />
+                {user ? (
+                  <span className="text-xs font-semibold">{initials(user.name)}</span>
+                ) : (
+                  <User className="size-4" aria-hidden="true" />
+                )}
               </AvatarFallback>
             </Avatar>
             <div className="leading-tight">
-              <p className="text-sm font-medium text-foreground">Faculty account</p>
-              <p className="text-xs text-muted-foreground">Signed in</p>
+              <p className="text-sm font-medium text-foreground">
+                {user?.name ?? "Faculty account"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {user?.email ?? "Signed in"}
+              </p>
             </div>
           </div>
         </DropdownMenuLabel>
@@ -56,7 +88,10 @@ export function ProfileMenu() {
           Preferences
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-destructive focus:text-destructive">
+        <DropdownMenuItem
+          className="text-destructive focus:text-destructive"
+          onSelect={handleLogout}
+        >
           <LogOut className="size-4" aria-hidden="true" />
           Sign out
         </DropdownMenuItem>

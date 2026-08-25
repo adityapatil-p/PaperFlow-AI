@@ -95,6 +95,12 @@ const SHORT_POOL: string[] = [
   "Explain the concept of dynamic programming with an example.",
   "What is a heap? Differentiate between max-heap and min-heap.",
   "Describe the divide and conquer strategy with an example.",
+  "What is an adjacency matrix? How does it differ from an adjacency list?",
+  "Explain the working of insertion sort. What is its best-case time complexity?",
+  "Define a spanning tree. How does a minimum spanning tree differ?",
+  "What is a circular queue? Explain its advantage over a linear queue.",
+  "Explain the concept of tail recursion with an example.",
+  "What is a trie? Describe its applications in string searching.",
 ]
 
 const LONG_POOL: string[] = [
@@ -112,6 +118,12 @@ const LONG_POOL: string[] = [
   "What is a red-black tree? Explain its properties and the advantages of using it over a regular BST.",
   "Discuss the concept of graph colouring. Explain its application in job scheduling.",
   "Explain the working of the travelling salesman problem using dynamic programming. Analyse its time complexity.",
+  "Explain the A* search algorithm. How does it improve upon Dijkstra's algorithm?",
+  "Discuss the implementation of a skip list. Compare its performance with balanced BSTs.",
+  "What is a bloom filter? Explain its working, false positive rate, and applications.",
+  "Explain the Bellman-Ford algorithm for shortest paths. How does it handle negative weight edges?",
+  "Discuss the Ford-Fulkerson method for maximum flow in a network. Explain with an example.",
+  "Explain the concept of amortized analysis. Apply it to justify the complexity of dynamic array resizing.",
 ]
 
 const CASE_POOL: string[] = [
@@ -130,11 +142,23 @@ const POOLS: Record<string, Stem[]> = {
   case: CASE_POOL,
 }
 
-function pick<T>(pool: T[], count: number, set: PaperSet, offset: number): T[] {
+function pick<T>(
+  pool: T[],
+  count: number,
+  set: PaperSet,
+  offset: number,
+  usedIndices: Set<number>,
+): T[] {
   const start = (SET_INDEX[set] * 4 + offset) % pool.length
   const result: T[] = []
+  let idx = start
   for (let index = 0; index < count; index++) {
-    result.push(pool[(start + index) % pool.length])
+    while (usedIndices.has(idx % pool.length)) {
+      idx++
+    }
+    usedIndices.add(idx % pool.length)
+    result.push(pool[idx % pool.length]!)
+    idx++
   }
   return result
 }
@@ -167,13 +191,20 @@ export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQue
 
 export function generatePaper(blueprint: Blueprint, set: PaperSet): GeneratedPaper {
   let poolOffset = SET_INDEX[set] * 7
+  const usedIndicesPerPool: Record<string, Set<number>> = {
+    mcq: new Set(),
+    short: new Set(),
+    long: new Set(),
+    case: new Set(),
+  }
 
   const rawGroups = blueprint.questionGroups.map((group, gi) => {
     const questions = group.questions.map((blueprintQuestion) => {
       const subQuestions = blueprintQuestion.subQuestions.map((blueprintSubQ, si) => {
         const poolKey = resolvePoolKey(blueprintSubQ.marks, gi)
         const pool = POOLS[poolKey] ?? LONG_POOL
-        const stems = pick(pool, 1, set, poolOffset + si)
+        const usedIndices = usedIndicesPerPool[poolKey]!
+        const stems = pick(pool, 1, set, poolOffset + si, usedIndices)
         poolOffset += 1
         const stem = stems[0]!
         return {
