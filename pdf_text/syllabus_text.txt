@@ -1,0 +1,1147 @@
+=== PAGE 1 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.TECH.) DEGREE COURSE
+SEMESTER: SEVENTH
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject: Cryptography and Network Security | Subject Code BTECHCSE701T |
+
+| ' Toten) og S| une np ons coun [sa ae |
+
+Load Credit Total Marks University Marks Total |
+Marks
+
+ey | |
+
+03 100 30 70 100
+
+Aim: To highlight the features of different technologies involved in Network Security.
+Prerequisite(s): Mathematics, Algorithm, Networking
+
+Course Objective:
+
+To develop the student’s ability to understand the concept of — security;
+
+| goals in various applications,
+oa provide the students with some fundamental cryptographic
+2 mathematics used in various symmetric and asymmetric key
+cryptography. : |
+
+3 fs) develop the student’s ability to analyze the cryptographic algorithms.
+
+4 {To familiarize the student the need of security in computer networks.
+
+Course Outcome:
+
+At the end of this course student are able to:
+
+‘Acquire knowledge about security goals, background of cryptographic mathematics and!
+col | |
+identification of its application
+
+esree are te fo tS
+
+CO2 Understand, analyze and implement — the symmetric key algorithm
+
+Acquire knowledge about the background of mathematics of asymmetric key cryptography
+| CO3 land understand and analyze ~ asymmetric key encryption
+
+algorithms, digital signatures
+
+Analyze the concept of message integrity and the algorithms for checking the integrity of
+
+data.
+COS (Understand and analyze the existing cryptosystem used in networking
+
+yas!
+ye Pp’ oe hin isan:
+
+|
+
+— aol eee = = etait
+
+
+=== PAGE 2 ===
+UNIT I: (08 Hrs)
+Introduction ; Security goals, cryptographic attacks. Mathematics of cryptography: modular arithmetic,
+Euclidean and extended Euclidean algorithm, Traditional symmetric key ciphers; Monoalphabetic
+ciphers: addition and multiplication ciphers, Polyalphabetic ciphers: Vigenere’s ciphers, Hill ciphers,
+playfair ciphers.
+
+UNIT I: (07 Hrs)
+
+Symmetric key cryptography: Block ciphers and its components, Stream cipher, Blowfish, DES. AES.
+RC4, Key distribution
+
+UNIT III: (07 Hrs)
+Asymmetric key cryptography: Euler’s Phi-Function, Fermat's Little Theorem, Euler’s theorem,
+Chinese remainder theorem. Diffie-Hellman, RSA, ECC, Entity authentication Digital signature
+
+UNIT IV: (07 Hrs)
+
+Message Integrity and authentication: Authentication requirement, MAC, HMAC. Cryptographic
+Hash Function: MDS, SHA, User authentication, Kerberos
+
+UNITY: (07 Hrs)
+
+Network Security: Key Management, PGP, IPSec, SSL, Firewalls, Intrusion Detection, Password
+management, Virus, Virtual Private Network. Web Security
+
+Textbooks:
+
+e William Stallings ,“Cryptography and Network Security: Principles and Standards”, Prentice Hall
+India, 7th Edition, 2017,
+
+e Behrouz A, Forouzan, “Cryptography and Network Security”, McGraw-Hill publication, 2nd
+Edition, 2010,
+
+References:
+
+° Richard H, Baker, Network Security, McGraw Hill International 3rd Edition. 1996
+
+© Bruce Schneier, Applied Cryptography, John Wiley New York, 2nd Edition, 1996.
+
+\gf
+yor yh yer fe we DS
+
+
+=== PAGE 3 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.TECH.) DEGREE COURSE
+SEMESTER: SEVENTH
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject: Cryptography and Network Security Subject Code: BTECI ICSE701P
+Load | Credit Total Marks | Internal Marks | University Marks Total |
+02Hrs = ; ~[ ee oa,
+
+: 01 50 25 25 50
+(Practical)
+L i)
+
+Aim: To highlight the features of different technologies involved in Network Security.
+Prerequisite(s): Mathematics, Algorithm, Networking
+Course Objective:
+
+———
+
+To develop the student’s ability to understand the concept of security
+
+goals in vatious applications.
+To provide the students with some fundamental cryptographic:
+2 mathematics used in various symmetric and asymmetric key|
+cryptography.
+
+flue To develop the student’s ability to analyze the cryptographic algorithms.
+
+Jaen
+
+4 To familiarize the student the need of security in computer networks.
+= es : = = anor —.
+
+mene
+
+Course Outcome:
+
+At the end of this course student are able to:
+
+natics and|
+
+Acquire knowledge about security goals, background of cryptographic mathet
+
+col | it . :
+identification of its application
+
+— esa et
+
+CO2 (Understand, analyze and implement — the symmetric key algorithm
+
+Acquire knowledge about the background of mathematics of asymmetric key cryptography)
+
+CO3 and understand and analyze - asymmetric key encryption,
+
+algorithms, digital signatures
+
+—
+
+| CO4
+data.
+| we
+
+| COS [Understand and analyze the existing cryptosystem used in networking |
+
+Analyze the concept of message integrity and the algorithms for checking the integrity of
+
+Note : Minimum 10 Practicals based on given syllabus
+
+
+=== PAGE 4 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.TECH.) DEGREE COURSE
+SEMESTER: SEVENTH (C.B.C.S.)
+
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject : |Elective-IV Deep Learning _ Bubject Code : B TECHCSE702T |
+Load Credit Total Marks [ Internal Marks University | Marks Total |
+
+— — jp |
+03Hrs | | |
+
+03 100 30 i 70 | 100 |
+
+(Theory) | | |
+
+Course Objective:
+
+1 {To introduce basic deep learning algorithms. : a |
+2
+
+0 understand real world problem which will be solved by deep learning methods. “se
+
+3 To identify deep learning techniques suitable fora real world problem.
+
+Course Outcome:
+
+At the end of this course student are able to:
+
+col [ebeerstan basic of deep learning algorithms.
+
+CO2 Represent feedforward Neural Network _
+
+“s Evaluate the performance of different: deep learning models with respect to the
+O3
+peniate bias variance trade-off, overfitting and underfitting.
+
+CO4 Apply the convolution networks in context with real world problem solving.
+
+COS /Apply recurrent neural networks in context with real world problem solving,
+—— a —
+
+UNIT I (08 Hrs)
+Basic of Deep Learning - History of Deep Learning, McCulloch Pitts Neuron, Thresholding Logic,
+Perceptrons, Perceptron Learning Algorithm and Convergence, Multilayer Perceptrons (MLPs),
+Representation Power of MLPs, Sigmoid Neurons, Feed forward Neural Networks.
+
+UNIT IT (07 Hrs)
+Training of feedforward Neural Network - Representation Power of Feed forward Neural Networks,
+Training of feed forward neural network, Gradient Descent, Gradient Descent (GD), Momentum Based
+GD, Nesterov Accelerated GD, Stochastic GD, AdaGrad, RMSProp, Adam.
+
+UNIT III (07 Hrs)
+Optimization Algorithm - Gradient Descent (GD), Momentum Based GD, Nesterov Accelerated GD,
+Stochastic GD, AdaGrad, RMSProp, Adam, Activation Function and Initialization Methods: Sigmoid,
+
+pur vir gyre Ly gb dy sh
+
+
+=== PAGE 5 ===
+Tanh, Relu, Xavier and He initialization, Regularization: Bias and variance, Overfitting. Hyperparameters
+tuning, L] and L2 regualarization, Data Augmentation and early stopping, Parameter sharing and tying.
+UNIT IV (07 Hrs)
+Convolution Neural Network (CNN) - Convolutional Operation, Pooling, LeNet, AlexNet, ZF-Net.
+VGGNet, GoogLeNet, ResNet. Visualizing Convolutional Neural Networks. Guided Backpropagation.
+UNIT V (07 Hrs)
+Recurrent Neural Network (RNN) - Recurrent Neural Networks, Backpropagation through Time (BPTT),
+Vanishing and Exploding Gradients, Long Short Term Memory (LSTM) Cells, Gated Recurrent Units
+(GRUs).
+
+Text Books:
+e Sandro Skansi, Introduction to Deep Learning ,Springer.
+e Charu C. , Aggarwal. Neural Networks and Deep Learning: A Textbook. Springer. 2019.
+e lan Goodfellow , Yoshua Bengio and Aaron Courville. Deep Learning. An MIT Press book. 2016.
+e Dr. S Lovelyn Rose, Dr. L Ashok Kumar, Dr.D Karthika Renuka ,Deep Learning using Python, Willey
+
+Publication.
+
+Reference Books:
+e Yegnanarayana, B., Artificial Neural Networks PH] Learning Pvt. Ltd, 2009.
+e A. Ravindran, K. M. Ragsdell, and G. V. Reklaitis, Engineering Optimization: Methods and
+Applications , John Wiley & Sons, Inc. , 2016.
+
+
+=== PAGE 6 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B. TECH.) DEGREE COURSE
+SEMESTER: SEVENTH (C.B.C.S.)
+
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject: Elective IV : Optimization Technique Subject Code :BTECHCSE702T
+Load | Credit | Total Marks | Internal Marks University Marks | Total
+03Hrs | | E
+03 100 30 | 70 100
+(Theory) [ |
+
+Aim ; To understand the implementation of various data structures and algorithms,
+Prerequisite(s): C Language
+
+Course Objective/Learning Objective:
+
+[Ability to apply the theory of optimization methods and algorithms to develop and for solving
+
+1
+various types of optimization problems.
+
+Ability to go in research by applying optimization techniques in problems of Engineering and
+2 |
+Technology
+
+Course Outcome:
+
+At the end of this course Student are able to:
+
+Explain the theoretical workings of the graphical, simplex and analytical methods. for
+2a making effective decision on variables so as to optimize the objective function.
+i < Identify appropriate optimization method to solve complex problems involved in various
+ane industries. |
+‘Demonstrate the optimized material distribution schedule using transportation model tol
+| a minimize total distribution cost.
+= — all on = : eee mt
+Identify appropriate equipment replacement technique to be adopted to minimize
+ra maintenance cost by eliminating equipment break-down.
+; Apply the knowledge of game theory concepts to articulate real-world competitive situations
+= to identify strategic decisions to counter the consequences.
+UNIT I: (08 Hrs)
+
+Introduction of operation research: LP Formulations, Graphical method for solving LP’s with 2
+
+variables, Simplex method, Duality theory in linear programming and applications, Integer linear
+
+RY to at
+
+programming, dual simplex method.
+
+kas Dee hye -
+
+
+
+=== PAGE 7 ===
+UNIT II: (07 Hrs)
+Dynamic Programming : Basic Concepts, Bellman’s optimality principles, Dynamics Programming
+approach in decision making problems, optimal subdivision problem.
+Sequencing Models: Sequencing problem, Johnson’s Algorithm for processing n jobs through 2
+machines, Algorithm for processing n jobs through 3 or more machines, Processing 2 jobs through n
+machines.
+
+UNIT III: (07 Hrs)
+Project Management : PERT and CPM: Project management origin and use of PERT, origin and use of
+CPM, Applications of PERT and CPM, Project Network, Diagram representation, Critical path calculation
+by network analysis and critical path method (CPM), Determination of floats, Construction of time chart
+and resource labelling, Project cost curve and crashing in project management, Project Evaluation and
+review Technique (PERT)
+
+UNIT IV: (07 Hrs)
+Queuing Models : Essential features of queuing systems, operating characteristics of queuing system,
+probability distribution in queuing systems, classification of queuing models, solution of queuing M/M/1:
+
+oc /FCFS,M/M/1 : N/FCFS, M/M/S : oo/FCFS, M/M/S : N/FCFS.
+
+UNIT V: (07 Hrs)
+Inventory Models : Introduction to the inventory problem, Deterministic Models, The classical FOQ
+(Economic Order Quantity) model, Inventory models with deterministic demands (no shortage & shortage
+
+allowed), Inventory models with probabilistic demand, multi item determines models
+
+Textbooks:
+
+e Gillet B.E. : Introduction to Operation Research, Computer Oriented Algorithmic approach — Tata
+McGraw Hill Publising Co. Ltd. New Delhi.
+
+° P.K. Gupta & D.S. Hira, “Operations Research”, S.Chand & Co
+
+References:
+° J.K. Sharma, “Operations Research: Theory and Applications”, Mac Millan
+° S.D. Sharma, “Operations Research”, Kedar Nath Ram Nath, Meerut (UP)
+
+° S.S. Rao “Optimization Theory and Anplication”, Wesley Eastern
+
+
+=== PAGE 8 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.TECH.) DEGREE CO URSE
+SEVENTH
+SEMESTER: HOUREH (C.B.C.S.)
+
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+| “Subject. Elective IV : Gaming Architecture T Subject Code :BTECHCSE7027
+jp |j———- :
+Load Credit | Total Marks | Internal Marks University Marks | Total
+| U | i
+03 Hrs |
+(Th ()3 | 100 30 70 100
+heory)
+) oS | ul o bo = <Se eee |
+
+Aim : To understand the concepts of Gaming Architecture
+Prerequisite(s):
+
+Course Objective/Learning Objective:
+
+1 Understand the concepts of Game design and development.
+
+eet the processes, mechanics and issues in Game Design.
+
+ins exposed to the Core architectures of Game Programming.
+
+Know about Game Programming platforms, frame works and engines, Learn to develop
+4
+games, . i
+ise eee ee salen ber te eread aah
+
+Course Outcome:
+
+At the end of this course Student are able to:
+
+Col ‘Piscuss the concepts of Game design and development.
+
+CO2 esign the processes, and use mechanics for game development, Baie zi
+CO3 Explain the Core architectures of Game Programming
+COo4 Use Game programming platforms, frame works and engines, i. |
+
+Sos - +
+(COS Create Interactive Games,
+Hats
+
+UNITI: (08)
+
+3D GRAPHICS FOR GAME PROGRAMMING
+
+3D Transformations, Quaternions, 3D Modeling and Rendering, Ray Tracing, Shader Models, Lighting, Color,
+Texturing, Camera and Projections, Culling and Clipping, Character Animation, Physics-based Simulation, Scene
+Graphs,
+
+UNIT II: (07)
+
+GAME ENGINE DESIGN
+
+Game engine architecture, Engine support systems, Resources and File Systems, Game loop and real-time
+simulation, Human Interface devices, Collision and rigid body dynamics, Game profiling,
+
+UNIT III: (07 )
+
+GAME PROGRAMMING
+
+Application layer, Game logic, Game VIEWS, Managing memory, controlling the main loop, loading and caching
+
+game data, User Interface Management, Game event Management,
+
+
+=== PAGE 9 ===
+UNIT IY: (07)
+
+GAMING PLATFORMS AND FRAM EWORKS
+
+2D and 3D Game development using Flash, DirectX, Java, Python, Game engines - Unity. DX Studio,
+Development: The Development Process. Code Quality. Coding Priorities, Debugging and Module Completion,
+The Seven Golden Gambits. The Three Lead Balloons.
+
+Initialization and the Main Loop: Initializing Game objects ,Game Loop, Cleanup.
+
+UNIT V: (07)
+
+Loading and Caching Game Resources: Image and Audio Formats, Compression Resource, Files Resource File
+builder, Resource Cache, 3D Graphics and 3D Engines: 3D Graphics Pipeline,3D Middleware
+
+Game and Development;Developing 2D and 3D interactive games using DirectX or Python — Isometric and Tile
+Based Games, Puzzle games, Single Player games, Multi Player games,
+
+Introduction to Augumented and Virtual Reality in game development.
+
+Textbooks:
+° Mike Mc Shaffrfy and David Graham, “Game Coding Complete”, Fourth Edition, Cengage Learning, PTR,
+2012,
+
+e Jason Gregory, “Game Engine Architecture”, CRC Press / A K Peters, 2009,
+
+* David H. Eberly, “3D Game Engine Design, Second Edition: A Practical Approach to Real-Time Computer
+Graphics” 2 nd Editions, Morgan Kaufmann, 2006.
+
+o Radha Shankarmani , Saurabh Jain »Gaurang Sinha,Game Architecture and Programming Kindle Edition
+References:
+
+e Ernest Adams and Andrew Rollings, “Fundamentals of Game Design”, 2 nd Edition Prentice Hall New
+Riders, 2009,
+
+° Eric Lengyel, “Mathematics for 3D Game Programming and Computer Graphics”, 3 rd Edition. Course
+Technology PTR, 2011.
+
+® Jesse Schell, The Art of Game Design: A book of lenses, | st Edition, CRC Press, 2008.
+
+
+=== PAGE 10 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY,NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.Tech.)DEGREE COURSE
+SEMESTER:SEVENTH (C.B.C.S.)
+
+BRANCH: Computer Science & Engineering
+
+Subject : Elective IV : Salesforce Technology i Subject Code :BTECHCSE702T-
+Load Credit | Total Marks | Internal Marks University Marks | Total
+- — |
+03 Hrs | | |
+03 100 30 70 100
+| (Theory) | |
+
+Aim: To provide a comprehensive understanding of the Salesforce platform, its core features, and its
+
+various components.
+Prerequisite: OOPS (Object Oriented Programming) or any programming language
+
+Course Objectives:
+
+To make learn how to create and customize objects, fields, and records; building workflows
+
+and automation processes.
+
+To learn designing and managing reports and dashboards; and utilizing the Salesforce
+
+AppExchange.
+
+To provide knowledge and hands-on experience in programming using Apex (Salesforce's
+
+proprietary programming language)
+
+Course Outcome:
+
+At the end of this course students are able to:
+
+Develop skills in configuring and managing Salesforce orgs.
+
+Understanding Salesforce Data Management:
+
+CO3 | Implementing automation, security and debugging data.
+
+CO4 | Acquire programming skills in Apex, Salesforce's programming language.
+
+Enable to extend and customize Salesforce to meet specific business requirements.
+
+ory Ss. > r-s*
+
+
+
+=== PAGE 11 ===
+Text /Reference Books:
+
+e "Salesforce Platform App Builder Certification Handbook" by SiddheshKabe and Muhammad Ehsan Khan
+(Packt Publishing),
+
+e "Salesforce CRM: The Definitive Admin Handbook" by Paul Goodey (Packt Publishing),
+
+e "Force.com Enterprise Architecture” by Andrew Fawcett (Packt Publishing),
+
+° "Mastering Salesforce CRM Administration" by Rakesh Gupta (Packt Publishing),
+
+e "Salesforce Essentials for Administrators" by Mohith Shrivastava (Packt Publishing).
+
+e "Learning Salesforce Lightning Application Development" by Mohith Shrivastava (Packt Publishing).
+
+» "Apex Design Patterns" by Jitendra Zaa (Packt Publishing),
+
+e ‘Mastering Apex Programming" by ChamilMadusanka (Packt Publishing).
+
+
+=== PAGE 12 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVE RSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B. TECH.) DEGREE COURSE
+SEMESTER: SEVENTH (C.B.C.S,)
+
+BRANCH: COMPUTER SCTENCE & ENGINEERING
+
+|
+
+| Subject : | Elective V : Natural Language Processing | | “Subject Code :BTECHCSE703T |
+— rise t Scie == = i= ——e
+Load Credit | Total Marks | Internal Marks University Marks | Total
+03 Hrs |
+03 100 30 70 100
+
+| (Theory)
+
+|
+
+Prerequisite(s):
+
+Course Objective/Learning Objective:
+
+4 ‘To introduce the basic concepts and applications of Natural Language Processing (NLP)
+2 To provide an understanding of the challenges in NLP and their solutions aie |
+if Bits teach the different techniques and algorithms used in NLP, such as text classification,
+‘ information retrieval and extraction, syntactic and semantic analysis, and deep learning models
+| 4 |To enable students to analyze text data and build NLP models Sicmpeges cy Ty
+ota ‘O equip students with the skills to evaluate and compare different NLP techniques and ia
+
+algorithins
+
+Se ee
+
+Course Outcome:
+
+At the end of this course Student are able to:
+
+| COL [Understand the basic concepts and applications of Natural Language Processing (NLP)
+|
+
+Cco2 ‘identify the challenges in NLP and evaluate the solutions to these challenges E
+Steal i = : | = seem Denise ee : ee Se ny
+' CO3 [Analyze and preprocess text data for NLP tasks
+
+[ses = Sy Se 2 af teen ae = > = eta! rrp i
+j E Apply different NLP techniques and algorithms such as lext classification, information retrieval and
+04
+
+extraction, syntactic and semantic analysis, and deep learning models
+
+CO5 Evaluate and coimpare different NLP techniques and algorithms using appropriate metrics
+UNIT I: : (O8Hrs)
+
+Introduction to NLP: Definition and scope of NLP, Historical overview and applications of NLP.
+Challenges in NLP and their solutions, Basic concepts in linguistics and language processing, Text
+
+preprocessing and normalization
+
+UNIT II: (07 Hrs)
+Language Models and Text Classification: Language modeling and n-gram models, Classification and
+
+categorization of text data, Text classification algorithms such as Naive Bayes, Decision Trees, and
+
+Support Vector Machines (SVM), Evaluation measures for text classification. rer
+
+
+=== PAGE 13 ===
+UNIT HI: (07 Hrs)
+Information Retrieval and Extraction: Information retrieval models such as vector space model and
+probabilistic model, Retrieval of relevant documents using query expansion, Named Entity Recognition
+(NER), Relation Extraction and Open Information Extraction (OIE)
+
+UNIT IV: (07 Hrs)
+
+Syntactic and Semantic Analysis: Parts of Speech (POS) tagging and parsing, Dependency Parsing,
+Semantic Analysis and Sentiment Analysis, Word Embeddings and Semantic Similarity
+
+UNIT V: (07 Hrs)
+
+Advanced Topics in NLP:Neural Network models for NLP tasks . Deep-Learning models for NLP tasks.
+Natural Language Generation (NLG),
+
+Dialogue Systems and Chatbots
+
+Textbooks:
+
+° Speech and Language Processing" by Daniel Jurafsky and James H. Martin
+
+° Natural Language Processing" by Jacob Eisenstein
+
+References:
+
+° ‘Foundations of Statistical Natural Language Processing" by Christopher D. Manning and Hinrich
+Schiitze
+
+° "Natural Language Processing with Python" by Steven Bird, Ewan Klein, and Edward Loper
+
+sh
+Bare fy PO ™
+
+
+=== PAGE 14 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.TECH.) DEGREE COURSE
+SEMESTER: SEVENTH (C.B.C.S.)
+
+BRANCH: COMPUTER SCIENCE & ENGINEERING
+
+[ Subject ‘—e Elective V : Big Data Analytics | Subject Code :BTECHCSE703T
+Lt : sce
+Load Credit | Total eae Internal Marks i! oe Marks Total
+cn 03 | 100 | 30 70 | 100
+neor
+
+Pre- requisites : Should have knowledge of Programming Language (Java preisrably); Practice of SQL (queries
+
+and sub queries), exposure to Linux Environment,
+
+Course Objective/Learning Paireire:
+
+Student should able to learn and understand the basic concept, characteristics and
+: _ [application of Big Data, : |
+
+2 To learn Concept of Distributed system with Apache Hadoop. ‘ ae ae =|
+
+|
+|
+3 To learn application of Hadoop to solve real world problem
+
+Course Outcome:
+
+At the end of this course Student are able to:
+
+CO1 Understand Concept, characteristics, types of big data
+
+i CO2 ~ Build and maintain reliable, scalable, distributed systems with Apache Hadoop. oa
+
+CO3 Apply Hadoop ecosystem components to solve real world problems.
+
+CoO4 ‘Apply machine learning algorithm for big data analysis.
+
+COS Implement Big Data Activities using Hive
+
+UNIT I: (08 Hrs)
+Introduction to Big Data: Data, Characteristics of data and Types of digital data: Unstructured, Semi-structured and
+Structured, Sources of data, working with unstructured data, Evolution and Definition of big data, Characteristics
+and Need of big data, Challenges of big data, Data environment versus big data environment, Big Data Analysis
+
+Life Cycle,
+
+UNIT II: (07 Hrs)
+Big data analytics tools and Technologies: Overview of business intelligence, Characteristics and need of big data
+
+analytics, Classification of analytics, Challenges to big data analytics. Analytical operations: Associations rules,
+
+0 dy
+
+classifications, clustering, Mahout ML, etc.
+
+Phat
+
+
+=== PAGE 15 ===
+UNIT III: (07 Hrs)
+Hadoop foundation for analytics: Features, Hadoop ecosystems, Evolution of Hadoop architectures Hadoop |.0,
+tadoop 2.0, Hadoop3.0, Key aspects and Components of Hadoop 3.0. Hadoop Technology Stack: Hive, Pig,
+
+Zookeeper, Swoop, oozie, flume. ete.
+
+Unit IV: (07 Hrs)
+MapReduce and YARN framework; Introduction to MapReduce, Processing data with MapReduce. Introduction to
+YARN, Components YARN, Data serialization and Working with common serialization formats, Big data
+
+serialization formats
+
+UNIT V: ' (07 Hrs)
+NoSQL Databases: Schema-less Models, Increasing Flexibility for Data ManipulationKey Value Stores- Document
+Stores — Tabular Stores — Object Data Stores Hive — Sharding ~Hbase — Analyzing big data NoSOL Database
+
+Architectures,
+
+Text Books :
+
+* Tom White “ Hadoop: The Definitive Guide” Third Edit on, O’reily Media, 2012.
+
+* Seema Acharya, Subhasini Chellappan, "Big Data Analytics" Wiley 2015
+
+* Big Data,Big Data Analytics by Michael Minelli, Michele Chambers, Ambiga Dhira
+
+e David Loshin, "Big Data Analytics: From Strategic Planning to Enterprise Integration with Tools.
+
+Techniques, NoSQL, and Graph", Morgan Kaufmann/El sevier Publishers, 2013,
+
+References
+
+* Michael Berthold, David J. Hand, "Intelligent Data Analysis”, Springer, 2007.
+
+* Jay Liebowitz, “Big Data and Business Analytics” Auerbach Publications. CRC press (2013)
+
+* Tom Plunkett, Mark Hornick, “Using R to Unlock the Value of Big Data: Big Data Analytics with Oracle
+R Enterprise and Oracle R Connector for Hadoop”, McGraw-Hill/Osborne Media (2013),
+
+pe Ways, ey ew!
+
+
+=== PAGE 16 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.TECH. ) DEGREE COURSE
+SEMESTER: SEVENTH (C.B.C.S.)
+
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject; Elective V : Mobile Computing Subject Code :BTECHCSE7031 |
+WE ir ‘ a a Ro ae a ee
+pie Credit | Total Marks | Internal Marks University Marks | Total
+dial ee cs hi ena: Me) 70 100
+(Theory) | | |
+‘ ve : . sae i=
+
+Pre- requisites : Computer Networks,
+Course Objective/Learning Objective:
+0 study Wireless Communication with Cellular system Model.
+
+0 study GSM system with Radio, Network Switching and Operation su bsystem. é
+
+0 learn Wireless LAN with MAC Layer.
+
+ee SS ee
+
+lo study Mobile MANET with WAP protocol.
+
+i
+
+Course Outcome:
+
+At the end of this course Student are able :
+
+CO1 {To Understand the basic concepts of Wireless Communication with Cellular system.
+L
+
+Co2
+
+2 . 4
+0 learn about GSM System with Cell layout, Radio, Network Switching and Operation
+subsystem, HLR & VLR.
+
+CO3 [fo learn Wireless LAN with its Architecture and MAC Layer,
+ICO4 Ho learn Mobile IP, Dynamic Host Configuration Protocol, Mobile Ad hoc Networks. 3
+
+COs Tro learn about TCP over Wireless Networks. with Wireless
+
+‘Application protocol. |
+
+UNIT I: (08 Hrs)
+introduction to Mobile Computing, Features of Wireless Communication, Applications of Wireless
+Communication, A simplified Reference Model in Mobile Computing, Cellular system Infrastructure with
+generic Block diagram, frequency reuse, Medium Access Control (Wireless): Motivation fora specialized
+MAC, Hidden and exposed terminals, near and far terminals, Wireless
+
+Network over Wired Network.
+
+UNIT II: (07 Hrs)
+Introduction to GSM system: Mobile Services, GSM Architecture, GSM operational and technical
+
+requirements. Cell layout and frequency planning, GSM radio subsystem, Network and Switching
+
+gorse edb yt ee yh Mla ww
+
+
+=== PAGE 17 ===
+Subsystem, Operation subsystem. Echo canceller, Localization and calling, Handovers.
+
+UNIT II: (07 Hrs)
+Wireless LAN: Advantages of Wireless LAN, Applications, IEEE 802.11 standards. system Architecture,
+protocol architecture, physical layer, medium access control layer, MAC management, Mobile Agents,
+
+Requirement for mobile agent system, Bluetooth, Roaming.
+
+UNITIV: (07 Hrs)
+Mobile Network Layer: Mobile [P-IP Packet delivery, Dynamic Host Configuration Protocol (DHCP),
+Mobile Ad hoc Networks (MANETS): Overview. Properties of a MANET. routing, DSDV. DSR. AODV
+& Hybrid Routing Protocol
+
+UNIT V: (07 Hrs)
+Mobile Transport Layer: Traditional TCP, Indirect TCP, Snooping TCP, Selective retransmission,
+Transaction oriented TCP, Wireless Application Protocol (WAP), Architecture, Wireless datagram
+
+protocol.
+
+Text Books :
+* Mobile Communications, Jochen Schiller, Second edition, Pearson, 2006.
+* Mobile Computing for beginners, Raksha Shende, Arizona Business Alliance, 2012.
+
+* Handbook of Wireless Networks and Mobile Computing, Ivan Stojmenovic, Wiley, 2002,
+
+References
+
+¢ Fundamentals of Mobile and Pervasive Computing, Adelstein, Frank, Gupta and Sandeep KS, McGraw-
+
+Hill, 2005.
+
+¢ Principles of Mobile Computing, Hansmann, Merk and Nicklous, Stober, Springer, Second Edition,
+2003.
+
+« Mobile Communication, T. Shivakami, Annaji M. Kuthe, Scientific International Publishing House,
+
+2022.
+
+ewe Ge wh Ap ost
+
+
+=== PAGE 18 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B. TECH.) DEGREE COURSE
+. SEMESTER: SEVENTH (C.B.C.S.)
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject : Open Elective II : Python Programming ] Subject Code :B TECHC SE704T
+a; ‘ = =o See oe
+Load | eas | Total Marks Internal Marks | University Marks | Total
+O3Lirs | | i i a
+03 100 30 70 100
+(Theory) | |
+
+=_ = —!
+
+Prerequisite(s): C Language _
+
+Course Objective/Learning Objective:
+
+0 understand the fundamentals of Python programming language.
+
+o develop problem-solving and programming skills using Python.
+
+0 use Python in different applications such as web development, data analy'sis, and artificial |
+
+intelligence.
+
+Course Outcome:
+
+At the end of this course, Student are able to:
+
+Wave ie Develop programming skulls in Python programming language. ies te st!
+
+CcoO2 Implement object- oriented programming concepts using Python.
+
+CO3 Utilize Python libraries for data analysis and visualization. _
+
+-
+i CQOd4 ‘Develop web applications using Flask framework,
+
+COs ‘Apply machine learning concepts using Scikit-Learn,
+
+UNIF I: = (08 Hrs)
+Introduction to Python Programming: Overview of Python programming language, Variables, data
+
+types, and operators, Conditional statements and loops, Functioris, and modules
+
+UNIT I: ate (07 Hrs)
+
+Object-Oriented Programming in Python: Object-oriented programming concepts, Classes, objects,
+
+and methods, Inheritance, and polymorphism
+
+UNIT III: (07 Hrs)
+
+Python Libraries for Data Analysis: Introduction to NumPy and Pandas, Data manipulation with
+
+NumPy and Pandas, Data visualization with Matplotlib and Seaborn,
+
+UNIT IV:
+
+nk vibes Ac ew
+
+
+=== PAGE 19 ===
+Web Development with Flask: Introduction to Flask framework, creating web applications using Flask,
+
+Flask extensions for database integration
+
+UNIT V: (07 Hrs)
+Introduction to Machine Learning with Python: Introduction to Scikit-Leam, Supervised and
+
+unsupervised learning, Classification, and regression algorithms
+
+Textbooks:
+° “Python for Everybody: Exploring Data in Python 3" by Charles Severance.
+e "Python Crash Course, 2nd Edition: A Hands-On, Project-Based Introduction to Programming"
+
+by Eric Matthes.
+
+References:
+e “Learning Python, Sth Edition" by Mark Lutz.
+e “Python Data Science Handbook: Essential Tools for Working with Data" by Jake VanderPlas.
+
+
+=== PAGE 20 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B.TECH.) DEGREE COURSE
+SEMESTER: SEVENTH (C.B.C.S.)
+
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject ; pen Elective Il: JAVA Programming [Subject Code :BTECHCSE704T |
+Load Credit | Total Marks | Internal Marks University Marks Total
+[03 Hrs | cen | x ie a ay
+03 100 | 30 70 100
+| (Theory) | |
+
+Prerequisite(s): C Language
+
+Course Objective/Learning Objective:
+
+‘fo introduce the concepts of Java programming language and its application in software development.
+1
+
+| [To develop a sound understanding of Java programming constructs such as variables, operators, control
+2
+
+statements, loops, and arrays,
+
+| Sa
+
+(To provide students with a strong foundation in object-oriented programming concepts such as inheritance, |
+3
+
+polymorphism, encapsulation, and abstraction.
+
+—
+
+| 4 To cnable students to create and use classes, objects, and methods in Java programs.
+
+To teach students how to handle exceptions and use various input/output techniques in Java programs,
+5
+
+pd
+
+Course Outcome:
+
+At the end of this course Student are able to:
+
+col lUnderstand the fundamentals of Java programming language and its application in software
+
+development. 1
+
+= | a —s
+
+Go Implement Java programming constructs such as variables, operators, control statements, loops, and |
+
+2 |
+
+arrays.
+
+i > = Se act
+
+COs Design and implement object-oriented programs using inheritance, polymorphism, encapsulation, and |
+abstraction concepts in Java,
+
+CO4 (Create and use classes, objects, and methods in Java programs. |
+
+|
+
+Cos (ere exceptions and use input/output techniques in Java programs,
+
+——
+
+UNIT I: (08 Hrs)
+Introduction to Java Programming: Introduction to Java programming language
+Java Virtual Machine (JVM), Java Development Kit (JDK), Overview of Java programming environment,
+
+Simple Java program and its execution
+
+Bs 6 & b> i
+
+
+=== PAGE 21 ===
+UNIT II: (07 Hrs)
+
+Java Programming Constructs: Variables and data types, Operators, and expressions
+
+Control statements: if-else, switch, for, while, do-while, Arrays: single-dimensional and multi-
+dimensional arrays, Strings and string manipulation
+
+UNIT IIT: (07 Hrs)
+Object-Oriented Programming Concepts in java: Classes and objects, Methods and constructors,
+Inheritance; single and multilevel inheritance, Polymorphism: method overloading and overriding,
+Encapsulation and abstraction
+
+UNIT Iv: (07 Hrs)
+
+Handling Exceptions in Java: Exception handling: try-catch, throw, throws, Exception hierarchy in Java,
+Checked and unchecked exceptions, Creating custom exceptions
+
+UNIT V: ; (07 Hrs)
+Input/Output Techniques in Java: File handling in Java, Reading and writing data using streams,
+Serialization and deserialization, Networking programming in Java: sockets and URLs
+
+Textbooks:
+
+° Java: The Complete Reference by Herbert Schildt, McGraw Hill Education. 11th edition.
+2018.Severance, C. (2016).
+
+° "Head First Java" by Kathy Sierra and Bert Bates.
+
+References;
+
+° Core Java Volume I — Fundamentals by Cay S, Horstmann and Gary Cornell, Prentice Hall, | 1th edition,
+2018.
+
+© Java How To Program by Paul Deitel and Harvey Deitel, Pearson Education, 11th edition, 2017,
+
+
+=== PAGE 22 ===
+RASHTRASANT TUKADOJI MAHARAJ NAGPUR UNIVERSITY, NAGPUR
+FOUR YEAR BACHELOR OF TECHNOLOGY (B. TECH.) DEGREE COURSE
+SEMESTER: SEVENTH (C.B.C.S.)
+
+BRANCH: COMPUTER SCIENCE AND ENGINEERING
+
+Subject :| Open Elective II : Basics of Database Management | Subject Code :-BTECHCSE704T
+| | System
+F i Fala ian aFlies "University i. as.
+; Load Credit Total Marks Internal Marks | Total
+Marks
+{i= bo % F en fees oe
+03 Hrs
+03 | 100 30 70 100
+(Theory) | |
+
+Aim: To understand basic concepts of Database Management System.
+
+Prerequisite(s): NIL
+
+Course Objective/Learning Objective:
+
+——— a ee
+
+To introduce a general idea of a database management system,
+
+To develop skills to implement real life applications that involve database handling.
+
+To provide opportunities in subject areas of data handling and managing techniques
+
+Course Outcome:
+
+At the end of this course Student are able to:
+
+[cor
+
+Understand the basics of DBMS to analyze an information problem in the form of an Entity relation
+
+diagram and design an appropriate data model for it,
+a Ee Se eS
+CO2 | Demonstrate basics of File organizations and its types
+CO3__| Interpret functional dependencies and various normalization forms
+CO4 | Perform basic transaction processing and management
+COS | Demonstrate SQL queries to perform CRUD (Create, Retrieve, Update, Delete) operations on database
+
+Krk els fh tate —
+
+
+
+=== PAGE 23 ===
+UNIT I: (08 Hrs)
+Introduction to DBMS - Purpose of Database Systems,Database systems Applications, view of data,Database
+Languages,Database system  structure,data methods,Database Design,& ER Model :  Entity,Attributes
+
+»Relationships,Constraints,Keys,Design Process, ER’ Models, E-R Diagram.
+UNIT HI: (07 Hrs)
+File organizations and its types, indexing. types of indexing, hashing, hashing techniques.
+
+UNIT HI: (07 Hrs)
+Functional Dependency (FD) — data integrity rules, functionai dependency, need of normalization,first narmal
+
+form, second normal form, third normal form
+
+UNIT IV: (07 Hrs)
+Database Transaction Processing : transaction system concepts, desirable properties(ACID) of transactions.
+
+schedules, serializability of schedules, concurrency control, recoverability and Deadlock handling.
+
+UNIT ¥: (07 Hrs)
+SQL Concepts - Basics of SQL, DDL, DML, DCL, structure -- creation, alteration, defining constraints, Functions
+- aggregate functions, Built-in functions -numeric, date, string functions, set operations, Use of group by, having.
+
+order by, join and its types, Exist, Any. All
+
+Textbooks: f
+
+e Abraham Silberschatz, Henry F, Korth and S, Sudarshan, Database System Concepts 4th Ed, MeGraw Hill,
+2010
+
+° Ramez Elmasri and Shamkant B. Navathe, Fundamentals of Database Systems (5/e), Pearson
+
+Education, 2008
+
+® Raghu Ramakrishnan and Johannes Gehrke, Database Management Systems (3/e), McGraw Hill
+Refereaces:
+
+° Peter Rob and Carlos Coronel, Database Systems- Design, Implementation and Management (7/c),Cengage
+
+Learning, 2007.
