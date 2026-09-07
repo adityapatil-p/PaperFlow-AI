@@ -7,6 +7,7 @@ import {
   FileText,
   GraduationCap,
   LayoutGrid,
+  ScrollText,
   Settings,
   type LucideIcon,
 } from "lucide-react"
@@ -22,6 +23,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Workspace", description: "Subject workspace home", icon: LayoutGrid, to: "/workspace" },
   { label: "Question Bank", description: "Browse and manage questions", icon: Database, to: "/workspace/question-bank" },
+  { label: "Previous Papers", description: "Past exam papers archive", icon: ScrollText, to: "/workspace/previous-papers" },
   { label: "Bloom Mapping", description: "Classify questions by Bloom level", icon: Brain, to: "/workspace/bloom-mapping" },
   { label: "Blueprint", description: "Structure sections and marks", icon: FileCheck2, to: "/workspace/blueprint" },
   { label: "Generate Paper", description: "Create a new question paper", icon: FilePlus2, to: "/workspace/generate-paper" },

@@ -1,3 +1,24 @@
+import {
+  ALL_SUBJECTS,
+  type AcademicSubject,
+} from "@/lib/academic-subjects"
+
+// Re-export academic-subjects types for convenience
+export type { AcademicSubject, SubjectCategory } from "@/lib/academic-subjects"
+export {
+  ALL_SUBJECTS,
+  EXISTING_SUBJECT_IDS,
+  isExistingSubject,
+  getSubjectById,
+  getSubjectsForSemester,
+  getSemestersForYear,
+  getSubjectOptions as getAcademicSubjectOptions,
+  AVAILABLE_YEARS,
+  getSemesterOptions,
+  SUBJECT_CATEGORY_LABELS,
+  CSE_SCHEME,
+} from "@/lib/academic-subjects"
+
 export type BloomLevel =
   | "remember"
   | "understand"
@@ -81,80 +102,17 @@ export interface SubjectOption {
   units: string[]
 }
 
-export const SUBJECTS: SubjectOption[] = [
-  {
-    value: "data-structures",
-    label: "Data Structures",
-    units: [
-      "Arrays & Linked Lists",
-      "Stacks & Queues",
-      "Trees & Heaps",
-      "Graphs",
-      "Sorting & Searching",
-      "Hashing",
-    ],
-  },
-  {
-    value: "operating-systems",
-    label: "Operating Systems",
-    units: [
-      "Processes & Threads",
-      "CPU Scheduling",
-      "Memory Management",
-      "File Systems",
-      "Deadlocks",
-      "Concurrency & IPC",
-    ],
-  },
-  {
-    value: "dbms",
-    label: "Database Management Systems",
-    units: [
-      "ER & Relational Model",
-      "SQL & Query Processing",
-      "Normalization",
-      "Transactions",
-      "Concurrency Control",
-      "Indexing & Storage",
-    ],
-  },
-  {
-    value: "computer-networks",
-    label: "Computer Networks",
-    units: [
-      "Physical & Data Link Layer",
-      "Network Layer",
-      "Transport Layer",
-      "Application Layer",
-      "Routing Algorithms",
-      "Network Security",
-    ],
-  },
-  {
-    value: "software-engineering",
-    label: "Software Engineering",
-    units: [
-      "Software Process Models",
-      "Requirements Engineering",
-      "Design & Architecture",
-      "Implementation & Refactoring",
-      "Software Testing",
-      "Project Management & DevOps",
-    ],
-  },
-  {
-    value: "cryptography-network-security",
-    label: "Cryptography & Network Security",
-    units: [
-      "Classical & Modern Ciphers",
-      "Block & Stream Ciphers",
-      "Public Key Cryptography",
-      "Hash Functions & Signatures",
-      "Authentication & Key Management",
-      "Network Security Protocols",
-    ],
-  },
-]
+/**
+ * Backward-compatible SUBJECTS array derived from the centralized academic-subjects data.
+ * This preserves the exact same shape and values as the original inline definition.
+ */
+export const SUBJECTS: SubjectOption[] = ALL_SUBJECTS.map(
+  (subject: AcademicSubject) => ({
+    value: subject.id,
+    label: subject.name,
+    units: subject.units,
+  }),
+)
 
 export const SUBJECT_OPTIONS = SUBJECTS.map((subject) => ({
   value: subject.value,

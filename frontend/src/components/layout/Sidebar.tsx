@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom"
 import { GraduationCap, X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 
-import { Logo } from "@/components/common/Logo"
+import { Logo, LogoWordmark } from "@/components/common/Logo"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NAV_ITEMS } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
@@ -11,14 +11,8 @@ import { useMediaQuery } from "@/hooks/use-media-query"
 
 function SidebarBrand({ rail }: { rail: boolean }) {
   return (
-    <div className={cn("flex items-center gap-3 px-2 py-2.5", rail && "justify-center px-0")}>
-      <Logo />
-      {!rail && (
-        <div className="leading-tight">
-          <p className="text-sm font-semibold tracking-tight text-foreground">PaperFlow</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">Question Paper Studio</p>
-        </div>
-      )}
+    <div className={cn("flex items-center px-2 py-2.5", rail ? "justify-center px-0" : "")}>
+      {rail ? <Logo /> : <LogoWordmark />}
     </div>
   )
 }

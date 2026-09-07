@@ -9,6 +9,7 @@ import { GeneratePaperPage } from "@/components/generate-paper/GeneratePaperPage
 import { GeneratedPapersPage } from "@/components/generated-papers/GeneratedPapersPage"
 import { ObeReportsPage } from "@/components/obe-reports/ObeReportsPage"
 import { QuestionBankPage } from "@/components/question-bank/QuestionBankPage"
+import { PreviousPapersPage } from "@/components/workspace/PreviousPapersPage"
 import { CreateWorkspacePage } from "@/components/workspace/CreateWorkspacePage"
 import { UploadDocumentsPlaceholder } from "@/components/workspace/UploadDocumentsPlaceholder"
 import { WorkspaceHome } from "@/components/workspace/WorkspaceHome"
@@ -27,6 +28,7 @@ export default function App() {
                 <Route path="/" element={<Navigate to="/workspace" replace />} />
                 <Route path="/workspace" element={<WorkspaceHome />} />
                 <Route path="/workspace/question-bank" element={<QuestionBankPage />} />
+                <Route path="/workspace/previous-papers" element={<PreviousPapersPage />} />
                 <Route path="/workspace/bloom-mapping" element={<BloomMappingPage />} />
                 <Route path="/workspace/blueprint" element={<BlueprintPage />} />
                 <Route path="/workspace/generate-paper" element={<GeneratePaperPage />} />
