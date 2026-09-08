@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
 import { FilePlus2, BookOpen } from "lucide-react"
 
-import { WelcomeHero } from "@/components/workspace/WelcomeHero"
+import { WorkspaceHero } from "@/components/workspace/WorkspaceHero"
 import { SubjectSelector } from "@/components/workspace/SubjectSelector"
 import { AcademicOverview } from "@/components/workspace/AcademicOverview"
 import { SecondaryActions } from "@/components/workspace/QuickActions"
@@ -39,7 +39,7 @@ export function WorkspaceHome() {
       className="mx-auto w-full max-w-6xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8 lg:py-10"
     >
       <motion.div variants={item}>
-        <WelcomeHero />
+        <WorkspaceHero />
       </motion.div>
 
       <motion.div variants={item}>
