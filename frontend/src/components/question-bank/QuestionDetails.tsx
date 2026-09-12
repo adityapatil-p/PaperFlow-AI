@@ -21,6 +21,7 @@ import {
   VERIFICATION_TONE,
   bloomLevelLabel,
   difficultyLabel,
+  examTypeLabel,
   formatDateLabel,
   questionTypeLabel,
   subjectLabel,
@@ -164,6 +165,28 @@ export function QuestionDetails({
               <MetaTile label="Source">
                 <MetaValue>{question.source || "—"}</MetaValue>
               </MetaTile>
+              {question.paperSource ? (
+                <>
+                  <MetaTile label="Institution">
+                    <MetaValue>{question.paperSource.institution}</MetaValue>
+                  </MetaTile>
+                  <MetaTile label="Exam Type">
+                    <MetaValue>{examTypeLabel(question.paperSource.examType)}</MetaValue>
+                  </MetaTile>
+                  {question.paperSource.session ? (
+                    <MetaTile label="Session">
+                      <MetaValue>
+                        {question.paperSource.session} {question.paperSource.year}
+                      </MetaValue>
+                    </MetaTile>
+                  ) : null}
+                  {question.paperSource.courseCode ? (
+                    <MetaTile label="Course Code">
+                      <MetaValue>{question.paperSource.courseCode}</MetaValue>
+                    </MetaTile>
+                  ) : null}
+                </>
+              ) : null}
               <MetaTile label="Usage Count">
                 <div className="flex items-center gap-1.5">
                   <Repeat className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />

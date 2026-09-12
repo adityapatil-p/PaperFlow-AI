@@ -41,6 +41,31 @@ export type QuestionStatus = "draft" | "ready" | "archived"
 
 export type VerificationStatus = "verified" | "pending" | "needs-review"
 
+export type InstitutionType = "University" | "College" | "Institute"
+
+export type ExamType =
+  | "University Examination"
+  | "MST"
+  | "PUT"
+  | "Internal Examination"
+
+export type Session = "Winter" | "Summer" | string
+
+export interface PaperSource {
+  id: string
+  institution: string
+  institutionType: InstitutionType
+  university?: string
+  subject: string
+  courseCode?: string
+  semester: number
+  examType: ExamType
+  session?: Session
+  year: number
+  sourceUrl?: string
+  verified: boolean
+}
+
 export interface UsageEntry {
   id: string
   paper: string
@@ -68,12 +93,27 @@ export interface Question {
   co: string
   keywords: string[]
   source: string
+  paperSource?: PaperSource
   createdAt: string
   updatedAt: string
   usageCount: number
   teacherNotes: string
   usageHistory: UsageEntry[]
   recentEdits: EditEntry[]
+}
+
+export interface SourceFiltersState {
+  institution: string
+  examType: string
+  session: string
+  year: string
+}
+
+export const EMPTY_SOURCE_FILTERS: SourceFiltersState = {
+  institution: "",
+  examType: "",
+  session: "",
+  year: "",
 }
 
 export interface QuestionFiltersState {
@@ -188,6 +228,46 @@ export function statusLabel(value: string) {
   return STATUS_OPTIONS.find((option) => option.value === value)?.label ?? value
 }
 
+export const INSTITUTION_TYPE_OPTIONS = [
+  { value: "University", label: "University" },
+  { value: "College", label: "College" },
+  { value: "Institute", label: "Institute" },
+]
+
+export function institutionTypeLabel(value: string) {
+  return INSTITUTION_TYPE_OPTIONS.find((option) => option.value === value)?.label ?? value
+}
+
+export const EXAM_TYPE_OPTIONS = [
+  { value: "University Examination", label: "University Examination" },
+  { value: "MST", label: "MST" },
+  { value: "PUT", label: "PUT" },
+  { value: "Internal Examination", label: "Internal Examination" },
+]
+
+export function examTypeLabel(value: string) {
+  return EXAM_TYPE_OPTIONS.find((option) => option.value === value)?.label ?? value
+}
+
+export const SESSION_OPTIONS = [
+  { value: "Winter", label: "Winter" },
+  { value: "Summer", label: "Summer" },
+]
+
+export function sessionLabel(value: string) {
+  return SESSION_OPTIONS.find((option) => option.value === value)?.label ?? value
+}
+
+export const YEAR_OPTIONS = [
+  { value: "2025", label: "2025" },
+  { value: "2024", label: "2024" },
+  { value: "2023", label: "2023" },
+  { value: "2022", label: "2022" },
+  { value: "2021", label: "2021" },
+  { value: "2020", label: "2020" },
+  { value: "2019", label: "2019" },
+]
+
 export const VERIFICATION_OPTIONS = [
   { value: "verified", label: "Verified" },
   { value: "pending", label: "Pending" },
@@ -233,6 +313,9 @@ export function filterQuestions(questions: Question[], filters: QuestionFiltersS
       question.unit,
       question.co,
       question.source,
+      question.paperSource?.institution ?? "",
+      question.paperSource?.university ?? "",
+      question.paperSource?.examType ?? "",
       question.keywords.join(" "),
     ]
       .join(" ")
@@ -240,6 +323,29 @@ export function filterQuestions(questions: Question[], filters: QuestionFiltersS
 
     return haystack.includes(search)
   })
+}
+
+export function filterQuestionsBySource(
+  questions: Question[],
+  sourceFilters: SourceFiltersState,
+): Question[] {
+  return questions.filter((question) => {
+    const ps = question.paperSource
+    if (sourceFilters.institution && ps?.institution !== sourceFilters.institution) return false
+    if (sourceFilters.examType && ps?.examType !== sourceFilters.examType) return false
+    if (sourceFilters.session && ps?.session !== sourceFilters.session) return false
+    if (sourceFilters.year && String(ps?.year ?? "") !== sourceFilters.year) return false
+    return true
+  })
+}
+
+export function getSourceFilteredQuestions(
+  questions: Question[],
+  sourceFilters: SourceFiltersState,
+  filters: QuestionFiltersState,
+): Question[] {
+  const afterSource = filterQuestionsBySource(questions, sourceFilters)
+  return filterQuestions(afterSource, filters)
 }
 
 export function exportQuestionsCsv(questions: Question[]) {
@@ -294,6 +400,123 @@ export function exportQuestionsCsv(questions: Question[]) {
 export const QUESTION_IMPORT_ACCEPT = [".csv", ".xlsx", ".xls", ".pdf", ".docx"]
 export const QUESTION_IMPORT_MAX_MB = 25
 
+export function getUniqueInstitutions(questions: Question[]): string[] {
+  const set = new Set<string>()
+  for (const q of questions) {
+    if (q.paperSource?.institution) set.add(q.paperSource.institution)
+  }
+  return Array.from(set).sort()
+}
+
+export function getUniqueExamTypes(questions: Question[]): string[] {
+  const set = new Set<string>()
+  for (const q of questions) {
+    if (q.paperSource?.examType) set.add(q.paperSource.examType)
+  }
+  return Array.from(set).sort()
+}
+
+export function getUniqueSessions(questions: Question[]): string[] {
+  const set = new Set<string>()
+  for (const q of questions) {
+    if (q.paperSource?.session) set.add(q.paperSource.session)
+  }
+  return Array.from(set).sort()
+}
+
+export function getUniqueYears(questions: Question[]): string[] {
+  const set = new Set<string>()
+  for (const q of questions) {
+    if (q.paperSource?.year) set.add(String(q.paperSource.year))
+  }
+  return Array.from(set).sort().reverse()
+}
+
+// ---------------------------------------------------------------------------
+// DEMO / SEED DATA — Not real academic papers. For UI testing only.
+// ---------------------------------------------------------------------------
+
+export const SEED_PAPER_SOURCES: PaperSource[] = [
+  {
+    id: "ps-demo-1",
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    subject: "Data Structures",
+    courseCode: "CS301",
+    semester: 3,
+    examType: "University Examination",
+    session: "Winter",
+    year: 2024,
+    verified: false,
+  },
+  {
+    id: "ps-demo-2",
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    subject: "Data Structures",
+    courseCode: "CS301",
+    semester: 3,
+    examType: "University Examination",
+    session: "Winter",
+    year: 2023,
+    verified: false,
+  },
+  {
+    id: "ps-demo-3",
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    subject: "Data Structures",
+    courseCode: "CS301",
+    semester: 3,
+    examType: "University Examination",
+    session: "Winter",
+    year: 2022,
+    verified: false,
+  },
+  {
+    id: "ps-demo-4",
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    subject: "Operating Systems",
+    courseCode: "CS401",
+    semester: 5,
+    examType: "University Examination",
+    session: "Winter",
+    year: 2023,
+    verified: false,
+  },
+  {
+    id: "ps-demo-5",
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    subject: "Operating Systems",
+    courseCode: "CS401",
+    semester: 5,
+    examType: "University Examination",
+    session: "Winter",
+    year: 2022,
+    verified: false,
+  },
+  {
+    id: "ps-demo-6",
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    subject: "Database Management Systems",
+    courseCode: "CS402",
+    semester: 5,
+    examType: "University Examination",
+    session: "Winter",
+    year: 2023,
+    verified: false,
+  },
+]
+
 export const SEED_QUESTIONS: Question[] = [
   {
     id: "q-001",
@@ -311,6 +534,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO1",
     keywords: ["array", "linked list", "memory"],
     source: "DS Paper 2024",
+    paperSource: SEED_PAPER_SOURCES[0],
     createdAt: "2026-01-14",
     updatedAt: "2026-03-02",
     usageCount: 6,
@@ -340,6 +564,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO2",
     keywords: ["stack", "LIFO", "push", "pop"],
     source: "DS Paper 2024",
+    paperSource: SEED_PAPER_SOURCES[0],
     createdAt: "2026-01-14",
     updatedAt: "2026-01-14",
     usageCount: 4,
@@ -363,6 +588,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO3",
     keywords: ["binary tree", "traversal", "in-order"],
     source: "DS Paper 2023",
+    paperSource: SEED_PAPER_SOURCES[1],
     createdAt: "2026-01-20",
     updatedAt: "2026-03-10",
     usageCount: 9,
@@ -393,6 +619,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO4",
     keywords: ["bubble sort", "quicksort", "complexity"],
     source: "DS Paper 2023",
+    paperSource: SEED_PAPER_SOURCES[1],
     createdAt: "2026-02-02",
     updatedAt: "2026-02-02",
     usageCount: 3,
@@ -416,6 +643,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO3",
     keywords: ["AVL", "rotation", "balanced tree"],
     source: "DS Paper 2022",
+    paperSource: SEED_PAPER_SOURCES[2],
     createdAt: "2026-02-10",
     updatedAt: "2026-02-10",
     usageCount: 1,
@@ -439,6 +667,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO5",
     keywords: ["hashing", "collision", "linear probing"],
     source: "DS Paper 2024",
+    paperSource: SEED_PAPER_SOURCES[0],
     createdAt: "2026-02-15",
     updatedAt: "2026-02-15",
     usageCount: 2,
@@ -462,6 +691,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO2",
     keywords: ["queue", "FIFO"],
     source: "DS Paper 2024",
+    paperSource: SEED_PAPER_SOURCES[0],
     createdAt: "2026-02-20",
     updatedAt: "2026-02-20",
     usageCount: 12,
@@ -489,6 +719,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO2",
     keywords: ["scheduling", "pre-emptive", "CPU"],
     source: "OS Paper 2023",
+    paperSource: SEED_PAPER_SOURCES[3],
     createdAt: "2026-03-05",
     updatedAt: "2026-03-05",
     usageCount: 5,
@@ -515,6 +746,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO4",
     keywords: ["deadlock", "bankers algorithm", "safety"],
     source: "OS Paper 2022",
+    paperSource: SEED_PAPER_SOURCES[4],
     createdAt: "2026-03-12",
     updatedAt: "2026-03-12",
     usageCount: 0,
@@ -538,6 +770,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO3",
     keywords: ["normalization", "3NF", "functional dependency"],
     source: "DBMS Paper 2023",
+    paperSource: SEED_PAPER_SOURCES[5],
     createdAt: "2026-03-20",
     updatedAt: "2026-04-02",
     usageCount: 7,
@@ -567,6 +800,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO3",
     keywords: ["BST", "complexity"],
     source: "DS Paper 2022",
+    paperSource: SEED_PAPER_SOURCES[2],
     createdAt: "2026-04-05",
     updatedAt: "2026-06-01",
     usageCount: 3,
@@ -593,6 +827,7 @@ export const SEED_QUESTIONS: Question[] = [
     co: "CO3",
     keywords: ["BST", "complexity", "access"],
     source: "DS Paper 2024",
+    paperSource: SEED_PAPER_SOURCES[0],
     createdAt: "2026-04-10",
     updatedAt: "2026-04-10",
     usageCount: 1,

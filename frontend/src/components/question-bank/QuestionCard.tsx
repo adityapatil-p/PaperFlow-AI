@@ -5,6 +5,7 @@ import {
   Award,
   BookMarked,
   BookOpen,
+  Building2,
   CalendarDays,
   Copy,
   Pencil,
@@ -19,6 +20,7 @@ import {
   VERIFICATION_TONE,
   bloomLevelLabel,
   difficultyLabel,
+  examTypeLabel,
   formatDateLabel,
   questionTypeLabel,
   subjectLabel,
@@ -126,6 +128,29 @@ export function QuestionCard({
           {formatDateLabel(question.createdAt)}
         </span>
       </div>
+
+      {question.paperSource ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground/80">
+          <span className="inline-flex items-center gap-1">
+            <Building2 className="size-3 shrink-0" aria-hidden="true" />
+            {question.paperSource.institution}
+          </span>
+          {question.paperSource.session && question.paperSource.year ? (
+            <>
+              <span className="size-0.5 rounded-full bg-border" aria-hidden="true" />
+              <span>
+                {question.paperSource.session} {question.paperSource.year}
+              </span>
+            </>
+          ) : null}
+          {question.paperSource.examType ? (
+            <>
+              <span className="size-0.5 rounded-full bg-border" aria-hidden="true" />
+              <span>{examTypeLabel(question.paperSource.examType)}</span>
+            </>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
         <QuestionTag className={BLOOM_TONE[question.bloomLevel]}>

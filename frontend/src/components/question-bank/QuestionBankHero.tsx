@@ -20,8 +20,7 @@ export function QuestionBankHero({
           </span>
         </h1>
         <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg sm:leading-[1.7]">
-          Manage, organize and reuse questions across subjects while preparing
-          AI-generated question papers.
+          Explore and manage questions from university, college and internal assessment papers.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-clay-sm">

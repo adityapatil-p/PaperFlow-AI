@@ -4,15 +4,18 @@ import { TriangleAlert } from "lucide-react"
 
 import {
   EMPTY_FILTERS,
+  EMPTY_SOURCE_FILTERS,
   SEED_QUESTIONS,
   exportQuestionsCsv,
-  filterQuestions,
+  getSourceFilteredQuestions,
   type Question,
   type QuestionFiltersState,
+  type SourceFiltersState,
 } from "@/lib/question-bank"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { Button } from "@/components/ui/button"
 import { Modal } from "@/components/ui/modal"
+import { PaperSourceFilter } from "@/components/question-bank/PaperSourceFilter"
 import { QuestionAnalytics } from "@/components/question-bank/QuestionAnalytics"
 import { QuestionBankHero } from "@/components/question-bank/QuestionBankHero"
 import { QuestionDetails } from "@/components/question-bank/QuestionDetails"
@@ -44,6 +47,7 @@ export function QuestionBankPage() {
 
   const [questions, setQuestions] = useState<Question[]>(SEED_QUESTIONS)
   const [filters, setFilters] = useState<QuestionFiltersState>(EMPTY_FILTERS)
+  const [sourceFilters, setSourceFilters] = useState<SourceFiltersState>(EMPTY_SOURCE_FILTERS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Question | null>(null)
@@ -52,14 +56,15 @@ export function QuestionBankPage() {
   const [confirmDelete, setConfirmDelete] = useState<Question | null>(null)
 
   const filtered = useMemo(
-    () => filterQuestions(questions, filters),
-    [questions, filters],
+    () => getSourceFilteredQuestions(questions, sourceFilters, filters),
+    [questions, sourceFilters, filters],
   )
   const selected = useMemo(
     () => questions.find((question) => question.id === selectedId) ?? null,
     [questions, selectedId],
   )
-  const isFiltering = Object.values(filters).some(Boolean)
+  const isSourceFiltering = Object.values(sourceFilters).some(Boolean)
+  const isFiltering = Object.values(filters).some(Boolean) || isSourceFiltering
 
   const emptyVariant: "all" | "search" | "filters" =
     questions.length === 0 ? "all" : filters.search ? "search" : isFiltering ? "filters" : "all"
@@ -69,7 +74,10 @@ export function QuestionBankPage() {
       ? handleAdd
       : emptyVariant === "search"
         ? () => setFilters((current) => ({ ...current, search: "" }))
-        : () => setFilters(EMPTY_FILTERS)
+        : () => {
+            setFilters(EMPTY_FILTERS)
+            setSourceFilters(EMPTY_SOURCE_FILTERS)
+          }
 
   function handleAdd() {
     setEditing(null)
@@ -169,6 +177,15 @@ export function QuestionBankPage() {
           onExport={handleExport}
           onSearchPapers={() => setPapersOpen(true)}
           canExport={filtered.length > 0}
+        />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <PaperSourceFilter
+          questions={questions}
+          sourceFilters={sourceFilters}
+          onSourceFilterChange={setSourceFilters}
+          isFiltering={isSourceFiltering}
         />
       </motion.div>
 
