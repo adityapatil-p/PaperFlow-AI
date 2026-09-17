@@ -288,12 +288,12 @@ export function buildMetadata(blueprint: Blueprint, questionGroups?: PaperQuesti
   }
 }
 
-export function downloadPaper(paper: GeneratedPaper, format: "pdf" | "docx"): void {
+export function downloadPaper(paper: GeneratedPaper, _format: "pdf" | "docx"): void {
   const blob = new Blob([paperToText(paper)], { type: "text/plain;charset=utf-8" })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement("a")
   anchor.href = url
-  anchor.download = `set-${paper.set.toLowerCase()}-paper.${format}`
+  anchor.download = `set-${paper.set.toLowerCase()}-paper.txt`
   anchor.click()
   URL.revokeObjectURL(url)
 }

@@ -97,6 +97,12 @@ export function GeneratePaperPage() {
       </motion.div>
 
       <motion.div variants={item}>
+        <div className="rounded-2xl border border-border/60 bg-muted/30 px-5 py-3 text-[13px] text-muted-foreground">
+          Pattern: {blueprint.patternLabel} · {blueprint.questionGroups.length} groups · {blueprint.maximumMarks} marks · Set {set}
+        </div>
+      </motion.div>
+
+      <motion.div variants={item}>
         <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} />
       </motion.div>
 

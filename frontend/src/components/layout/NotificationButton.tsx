@@ -14,10 +14,6 @@ export function NotificationButton() {
           aria-label="Notifications"
         >
           <Bell className="size-[18px]" aria-hidden="true" />
-          <span
-            aria-hidden="true"
-            className="absolute right-2 top-2 size-2 rounded-full bg-primary ring-2 ring-background"
-          />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom">Notifications</TooltipContent>

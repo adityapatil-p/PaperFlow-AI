@@ -19,6 +19,7 @@ export interface GeneratedPaperRecord {
   sets: PaperSet[]
   status: GeneratedPaperStatus
   patternValue: string
+  isDemo?: boolean
 }
 
 export interface GeneratedPaperFiltersState {
@@ -72,6 +73,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "B", "C"],
     status: "ready",
     patternValue: "rtmnu-btech-70",
+    isDemo: true,
   },
   {
     id: "gp-02",
@@ -82,6 +84,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "B"],
     status: "ready",
     patternValue: "rtmnu-btech-35",
+    isDemo: true,
   },
   {
     id: "gp-03",
@@ -92,6 +95,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "B", "C"],
     status: "draft",
     patternValue: "rtmnu-btech-70",
+    isDemo: true,
   },
   {
     id: "gp-04",
@@ -102,6 +106,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "C"],
     status: "ready",
     patternValue: "rtmnu-btech-70",
+    isDemo: true,
   },
   {
     id: "gp-05",
@@ -112,6 +117,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "B", "C"],
     status: "archived",
     patternValue: "rtmnu-btech-35",
+    isDemo: true,
   },
   {
     id: "gp-06",
@@ -122,6 +128,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "B", "C"],
     status: "archived",
     patternValue: "rtmnu-btech-70",
+    isDemo: true,
   },
   {
     id: "gp-07",
@@ -132,6 +139,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "B"],
     status: "draft",
     patternValue: "rtmnu-btech-35",
+    isDemo: true,
   },
   {
     id: "gp-08",
@@ -142,6 +150,7 @@ export const GENERATED_PAPER_SEED: GeneratedPaperRecord[] = [
     sets: ["A", "B", "C"],
     status: "ready",
     patternValue: "rtmnu-btech-70",
+    isDemo: true,
   },
 ]
 

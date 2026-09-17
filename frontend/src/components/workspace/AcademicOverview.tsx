@@ -17,11 +17,11 @@ interface AcademicOverviewProps {
   unitCount: number
 }
 
-const PROTOTYPE_STATS: Stat[] = [
-  { label: "Previous Papers", value: 24, icon: FileText, tone: "bg-primary/10 text-primary" },
-  { label: "Questions", value: 186, icon: BookOpen, tone: "bg-success/10 text-success" },
-  { label: "Blueprints", value: 8, icon: Layers, tone: "bg-warning/10 text-warning" },
-  { label: "Course Outcomes", value: 6, icon: Target, tone: "bg-blue-500/10 text-blue-600" },
+const EMPTY_STATS: Stat[] = [
+  { label: "Previous Papers", value: 0, icon: FileText, tone: "bg-primary/10 text-primary" },
+  { label: "Questions", value: 0, icon: BookOpen, tone: "bg-success/10 text-success" },
+  { label: "Blueprints", value: 0, icon: Layers, tone: "bg-warning/10 text-warning" },
+  { label: "Course Outcomes", value: 0, icon: Target, tone: "bg-blue-500/10 text-blue-600" },
 ]
 
 function ordinal(n: number): string {
@@ -48,7 +48,7 @@ export function AcademicOverview({
         {ordinal(year)} Year · Semester {semester} · {unitCount} units
       </p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {PROTOTYPE_STATS.map((stat) => (
+          {EMPTY_STATS.map((stat) => (
           <div
             key={stat.label}
             className="flex flex-col gap-2 rounded-xl border border-border/70 bg-card p-4 shadow-clay-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-clay"
@@ -62,7 +62,9 @@ export function AcademicOverview({
               <stat.icon className="size-[18px]" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xl font-bold tracking-tight text-foreground">{stat.value}</p>
+              <p className="text-xl font-bold tracking-tight text-foreground">
+                {stat.value === 0 ? "—" : stat.value}
+              </p>
               <p className="mt-0.5 text-xs text-muted-foreground">{stat.label}</p>
             </div>
           </div>

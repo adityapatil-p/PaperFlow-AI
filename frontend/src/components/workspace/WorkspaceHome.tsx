@@ -36,7 +36,7 @@ export function WorkspaceHome() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="mx-auto w-full max-w-6xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8 lg:px-8 lg:py-10"
+      className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10"
     >
       <motion.div variants={item}>
         <WorkspaceHero />

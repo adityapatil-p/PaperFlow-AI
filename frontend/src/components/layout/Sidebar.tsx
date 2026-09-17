@@ -95,15 +95,15 @@ function SidebarFooter({ rail }: { rail: boolean }) {
 
   return (
     <div className="mt-6 border-t border-border/70 pt-4">
-      <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2.5 transition-colors duration-200 hover:bg-muted/60">
+      <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
           <GraduationCap className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 leading-tight">
           <p className="truncate text-[13px] font-semibold tracking-tight text-foreground">
-            Final Year Project
+            PaperFlow
           </p>
-          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">Foundation build</p>
+          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">Academic Assessment</p>
         </div>
       </div>
     </div>

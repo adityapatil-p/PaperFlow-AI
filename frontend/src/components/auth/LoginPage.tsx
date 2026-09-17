@@ -36,14 +36,16 @@ export function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-primary/10">
-            <FileText className="size-6 text-primary" />
+          <div className="mx-auto mb-4 flex items-center justify-center gap-2">
+            <span className="grid size-12 place-items-center rounded-2xl bg-primary/10">
+              <FileText className="size-6 text-primary" />
+            </span>
           </div>
           <h1 className="text-xl font-bold tracking-tight text-foreground">
-            Welcome back
+            Welcome back to PaperFlow
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sign in to your PaperFlow account
+            Sign in to manage your question papers
           </p>
         </div>
 

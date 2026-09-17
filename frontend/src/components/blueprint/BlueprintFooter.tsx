@@ -20,19 +20,19 @@ export function BlueprintFooter({
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           {locked ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-semibold text-success">
               <Lock className="size-3" aria-hidden="true" />
               Locked
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-medium text-warning">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-semibold text-warning">
               <LockKeyholeOpen className="size-3" aria-hidden="true" />
-              Editing
+              Draft
             </span>
           )}
           <span className="text-[12px] text-muted-foreground">
             {locked
-              ? `${maximumMarks}-mark blueprint is ready for paper generation.`
+              ? `${maximumMarks}-mark blueprint is locked and ready for paper generation.`
               : "Lock the blueprint to enable paper generation."}
           </span>
         </div>

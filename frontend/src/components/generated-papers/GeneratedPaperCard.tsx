@@ -78,6 +78,9 @@ export function GeneratedPaperCard({
           {record.name}
         </p>
         <div className="flex shrink-0 items-center gap-1.5">
+          {record.isDemo && (
+            <QuestionTag tone="warning">Sample</QuestionTag>
+          )}
           <QuestionTag tone={GENERATED_PAPER_STATUS_TONE[record.status]} dot>
             {GENERATED_PAPER_STATUS_LABELS[record.status]}
           </QuestionTag>

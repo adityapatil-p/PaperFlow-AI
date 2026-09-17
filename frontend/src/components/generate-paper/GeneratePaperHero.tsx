@@ -20,7 +20,7 @@ export function GeneratePaperHero({
           </span>
         </h1>
         <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg sm:leading-[1.7]">
-          The AI pipeline assembles questions from your bank using the locked
+          Assembles questions from your bank using the locked
           blueprint, then formats a print-ready RTMNU-style question paper.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">

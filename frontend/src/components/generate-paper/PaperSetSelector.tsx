@@ -35,7 +35,7 @@ export function PaperSetSelector({
           </h2>
           <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
             Each set draws a different question mix from the question bank using
-            the locked blueprint. (Mock data)
+            the locked blueprint.
           </p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { FileText, SlidersHorizontal } from "lucide-react"
+import { FileText, Lock, SlidersHorizontal } from "lucide-react"
 
 import { PAPER_PATTERN_OPTIONS } from "@/lib/paper-pattern"
 import { Select } from "@/components/ui/select"
@@ -22,6 +22,12 @@ export function BlueprintControls({
         <div>
           <h2 className="text-base font-semibold tracking-tight text-foreground">
             Paper Pattern
+            {locked && (
+              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
+                <Lock className="size-2.5" aria-hidden="true" />
+                Locked
+              </span>
+            )}
           </h2>
           <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
             {locked
