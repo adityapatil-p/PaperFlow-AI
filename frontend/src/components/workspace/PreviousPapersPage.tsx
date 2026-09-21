@@ -4,7 +4,7 @@ import { ScrollText, Search } from "lucide-react"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { subjectLabel } from "@/lib/question-bank"
 import {
-  CNS_SEED_PAPERS,
+  SEED_PAPERS,
   applyPaperFilters,
   EMPTY_PREVIOUS_PAPER_FILTERS,
   type PreviousPaper,
@@ -24,8 +24,8 @@ export function PreviousPapersPage() {
 
   // Filter papers by selected subject
   const subjectPapers = useMemo(() => {
-    if (!selectedSubjectId) return CNS_SEED_PAPERS
-    return CNS_SEED_PAPERS.filter(
+    if (!selectedSubjectId) return SEED_PAPERS
+    return SEED_PAPERS.filter(
       (p) => p.subjectId === selectedSubjectId || p.subject === selectedSubjectId,
     )
   }, [selectedSubjectId])
