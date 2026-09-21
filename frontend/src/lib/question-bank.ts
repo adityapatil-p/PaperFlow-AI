@@ -57,6 +57,8 @@ export interface PaperSource {
   institutionType: InstitutionType
   university?: string
   subject: string
+  /** Canonical subject ID reference */
+  subjectId?: string
   courseCode?: string
   semester: number
   examType: ExamType
@@ -83,6 +85,8 @@ export interface Question {
   text: string
   modelAnswer: string
   subject: string
+  /** Canonical subject ID reference */
+  subjectId?: string
   unit: string
   bloomLevel: BloomLevel
   difficulty: Difficulty
@@ -94,6 +98,18 @@ export interface Question {
   keywords: string[]
   source: string
   paperSource?: PaperSource
+  /** Source paper ID for provenance */
+  sourcePaperId?: string
+  /** Source institution for provenance */
+  sourceInstitution?: string
+  /** Source exam type for provenance */
+  sourceExamType?: ExamType
+  /** Source session for provenance */
+  sourceSession?: Session
+  /** Source year for provenance */
+  sourceYear?: number
+  /** Topic within the unit */
+  topic?: string
   createdAt: string
   updatedAt: string
   usageCount: number
@@ -430,6 +446,50 @@ export function getUniqueYears(questions: Question[]): string[] {
     if (q.paperSource?.year) set.add(String(q.paperSource.year))
   }
   return Array.from(set).sort().reverse()
+}
+
+/**
+ * Filter questions by canonical subject ID.
+ */
+export function filterQuestionsBySubjectId(questions: Question[], subjectId: string): Question[] {
+  return questions.filter((q) => q.subjectId === subjectId || q.subject === subjectId)
+}
+
+/**
+ * Filter questions by source paper ID.
+ */
+export function filterQuestionsBySourcePaperId(questions: Question[], sourcePaperId: string): Question[] {
+  return questions.filter((q) => q.sourcePaperId === sourcePaperId)
+}
+
+/**
+ * Filter questions by source institution.
+ */
+export function filterQuestionsBySourceInstitution(questions: Question[], institution: string): Question[] {
+  return questions.filter((q) => q.sourceInstitution === institution || q.paperSource?.institution === institution)
+}
+
+/**
+ * Get unique source paper IDs from questions.
+ */
+export function getUniqueSourcePaperIds(questions: Question[]): string[] {
+  const set = new Set<string>()
+  for (const q of questions) {
+    if (q.sourcePaperId) set.add(q.sourcePaperId)
+  }
+  return Array.from(set).sort()
+}
+
+/**
+ * Get unique source institutions from questions.
+ */
+export function getUniqueSourceInstitutions(questions: Question[]): string[] {
+  const set = new Set<string>()
+  for (const q of questions) {
+    if (q.sourceInstitution) set.add(q.sourceInstitution)
+    else if (q.paperSource?.institution) set.add(q.paperSource.institution)
+  }
+  return Array.from(set).sort()
 }
 
 // ---------------------------------------------------------------------------

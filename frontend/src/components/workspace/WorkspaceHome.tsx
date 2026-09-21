@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
 import { FilePlus2, BookOpen } from "lucide-react"
@@ -9,7 +8,7 @@ import { AcademicOverview } from "@/components/workspace/AcademicOverview"
 import { SecondaryActions } from "@/components/workspace/QuickActions"
 import { RecentPapersSection } from "@/components/workspace/RecentPapersSection"
 import { Button } from "@/components/ui/button"
-import { getSubjectById } from "@/lib/academic-subjects"
+import { useWorkspace } from "@/contexts/WorkspaceContext"
 
 const container: Variants = {
   hidden: {},
@@ -24,12 +23,30 @@ const item: Variants = {
 }
 
 export function WorkspaceHome() {
-  const [year, setYear] = useState<number | null>(null)
-  const [semester, setSemester] = useState<number | null>(null)
-  const [subjectId, setSubjectId] = useState("")
   const navigate = useNavigate()
+  const {
+    activeSubject,
+    selectedYear,
+    selectedSemester,
+    selectedSubjectId,
+    setSelectedSubject,
+  } = useWorkspace()
 
-  const subject = subjectId ? getSubjectById(subjectId) : null
+  const handleYearChange = (year: number) => {
+    setSelectedSubject(year, 0, "")
+  }
+
+  const handleSemesterChange = (semester: number) => {
+    if (selectedYear) {
+      setSelectedSubject(selectedYear, semester, "")
+    }
+  }
+
+  const handleSubjectChange = (subjectId: string) => {
+    if (selectedYear && selectedSemester) {
+      setSelectedSubject(selectedYear, selectedSemester, subjectId)
+    }
+  }
 
   return (
     <motion.div
@@ -44,25 +61,28 @@ export function WorkspaceHome() {
 
       <motion.div variants={item}>
         <SubjectSelector
-          year={year}
-          semester={semester}
-          subjectId={subjectId}
-          onYearChange={setYear}
-          onSemesterChange={setSemester}
-          onSubjectChange={setSubjectId}
+          year={selectedYear}
+          semester={selectedSemester}
+          subjectId={selectedSubjectId}
+          onYearChange={handleYearChange}
+          onSemesterChange={handleSemesterChange}
+          onSubjectChange={handleSubjectChange}
         />
       </motion.div>
 
-      {subject ? (
+      {activeSubject ? (
         <>
           <motion.div variants={item}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <AcademicOverview
-                subjectName={subject.name}
-                subjectCode={subject.code}
-                year={subject.year}
-                semester={subject.semester}
-                unitCount={subject.units.length}
+                subjectName={activeSubject.name}
+                subjectCode={activeSubject.code}
+                year={activeSubject.year}
+                semester={activeSubject.semester}
+                unitCount={activeSubject.units.length}
+                credits={activeSubject.credits}
+                marks={activeSubject.marks}
+                courseOutcomes={activeSubject.courseOutcomes}
               />
               <div className="shrink-0 sm:self-start sm:mt-9">
                 <Button
@@ -82,7 +102,7 @@ export function WorkspaceHome() {
           </motion.div>
 
           <motion.div variants={item}>
-            <RecentPapersSection subjectId={subjectId} />
+            <RecentPapersSection subjectId={selectedSubjectId} />
           </motion.div>
         </>
       ) : (

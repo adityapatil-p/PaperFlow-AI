@@ -2,6 +2,18 @@ import demoData from "@/data/demo-previous-papers.json"
 import { getUniversityById } from "@/data/universities"
 import { getUnitsForSubject, type Question } from "@/lib/question-bank"
 
+export type ExamType =
+  | "University Examination"
+  | "MST"
+  | "PUT"
+  | "Internal Examination"
+  | "College Examination"
+  | "Other Verified Source"
+
+export type Session = "Winter" | "Summer" | string
+
+export type InstitutionType = "University" | "College" | "Institute" | "Other"
+
 export interface PreviousPaper {
   isDemo: boolean
   id: string
@@ -16,6 +28,36 @@ export interface PreviousPaper {
   pages: number
   questionCount: number
   preview: string[]
+  /** Canonical subject ID reference */
+  subjectId?: string
+  /** Course code from academic registry */
+  courseCode?: string
+  /** Exam type */
+  examType?: ExamType
+  /** Session (Winter/Summer) */
+  session?: Session
+  /** Source URL if available */
+  sourceUrl?: string
+  /** Verification status */
+  verified?: boolean
+  /** Questions extracted from this paper */
+  questions?: string[]
+  /** Institution name (e.g., "RTMNU", "KDK College of Engineering") */
+  institution?: string
+  /** Institution type */
+  institutionType?: InstitutionType
+  /** University name (full) */
+  university?: string
+  /** Branch (full name) */
+  branchFull?: string
+  /** Academic scheme */
+  scheme?: string
+  /** Total marks */
+  totalMarks?: number
+  /** Source name (e.g., "RTMNUOnline archive") */
+  sourceName?: string
+  /** Verification note */
+  verificationNote?: string
 }
 
 export interface PaperSearchCriteria {
@@ -53,6 +95,14 @@ export const EMPTY_PAPER_SEARCH: PaperSearchCriteria = {
   branch: "",
   semester: "",
   subject: "",
+  year: "",
+}
+
+export const EMPTY_PREVIOUS_PAPER_FILTERS = {
+  search: "",
+  institution: "",
+  examType: "",
+  session: "",
   year: "",
 }
 
@@ -143,4 +193,238 @@ export function buildPaperQuestion(paper: PreviousPaper): Question {
     usageHistory: [],
     recentEdits: [{ id: crypto.randomUUID(), action: "Imported from previous year paper", date }],
   }
+}
+
+/**
+ * Filter previous papers by subject ID.
+ */
+export function filterPapersBySubjectId(papers: PreviousPaper[], subjectId: string): PreviousPaper[] {
+  return papers.filter((paper) => paper.subjectId === subjectId || paper.subject === subjectId)
+}
+
+/**
+ * Filter previous papers by exam type.
+ */
+export function filterPapersByExamType(papers: PreviousPaper[], examType: ExamType): PreviousPaper[] {
+  return papers.filter((paper) => paper.examType === examType)
+}
+
+/**
+ * Filter previous papers by year.
+ */
+export function filterPapersByYear(papers: PreviousPaper[], year: string): PreviousPaper[] {
+  return papers.filter((paper) => paper.year === year)
+}
+
+/**
+ * Filter previous papers by institution.
+ */
+export function filterPapersByInstitution(papers: PreviousPaper[], institution: string): PreviousPaper[] {
+  return papers.filter((paper) => paper.institution === institution || paper.universityId === institution)
+}
+
+/**
+ * Filter previous papers by session.
+ */
+export function filterPapersBySession(papers: PreviousPaper[], session: Session): PreviousPaper[] {
+  return papers.filter((paper) => paper.session === session)
+}
+
+/**
+ * Search previous papers across multiple fields.
+ */
+export function searchPapers(papers: PreviousPaper[], query: string): PreviousPaper[] {
+  const search = query.trim().toLowerCase()
+  if (!search) return papers
+
+  return papers.filter((paper) => {
+    const haystack = [
+      paper.institution,
+      paper.university,
+      paper.universityName,
+      paper.subject,
+      paper.courseCode,
+      paper.examType,
+      paper.session,
+      paper.year,
+      paper.title,
+      paper.course,
+      paper.branch,
+      paper.branchFull,
+      paper.semester,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase()
+
+    return haystack.includes(search)
+  })
+}
+
+/**
+ * Get unique exam types from papers.
+ */
+export function getUniqueExamTypes(papers: PreviousPaper[]): ExamType[] {
+  const set = new Set<ExamType>()
+  for (const paper of papers) {
+    if (paper.examType) set.add(paper.examType)
+  }
+  return Array.from(set).sort()
+}
+
+/**
+ * Get unique years from papers.
+ */
+export function getUniqueYears(papers: PreviousPaper[]): string[] {
+  const set = new Set<string>()
+  for (const paper of papers) {
+    if (paper.year) set.add(paper.year)
+  }
+  return Array.from(set).sort().reverse()
+}
+
+/**
+ * Get unique institutions from papers.
+ */
+export function getUniqueInstitutions(papers: PreviousPaper[]): string[] {
+  const set = new Set<string>()
+  for (const paper of papers) {
+    if (paper.institution) set.add(paper.institution)
+    else if (paper.universityId) set.add(paper.universityId)
+  }
+  return Array.from(set).sort()
+}
+
+/**
+ * Get unique sessions from papers.
+ */
+export function getUniqueSessions(papers: PreviousPaper[]): Session[] {
+  const set = new Set<Session>()
+  for (const paper of papers) {
+    if (paper.session) set.add(paper.session)
+  }
+  return Array.from(set).sort()
+}
+
+/**
+ * Get unique subjects from papers.
+ */
+export function getUniqueSubjects(papers: PreviousPaper[]): string[] {
+  const set = new Set<string>()
+  for (const paper of papers) {
+    if (paper.subject) set.add(paper.subject)
+  }
+  return Array.from(set).sort()
+}
+
+/**
+ * Apply all filters to papers.
+ */
+export function applyPaperFilters(
+  papers: PreviousPaper[],
+  filters: {
+    search?: string
+    institution?: string
+    examType?: string
+    session?: string
+    year?: string
+    subject?: string
+  },
+): PreviousPaper[] {
+  let result = papers
+
+  if (filters.search) {
+    result = searchPapers(result, filters.search)
+  }
+  if (filters.institution) {
+    result = filterPapersByInstitution(result, filters.institution)
+  }
+  if (filters.examType) {
+    result = filterPapersByExamType(result, filters.examType as ExamType)
+  }
+  if (filters.session) {
+    result = filterPapersBySession(result, filters.session)
+  }
+  if (filters.year) {
+    result = filterPapersByYear(result, filters.year)
+  }
+  if (filters.subject) {
+    result = filterPapersBySubjectId(result, filters.subject)
+  }
+
+  return result
+}
+
+// ---------------------------------------------------------------------------
+// SEED DATA — Cryptography & Network Security papers
+// Only real, source-backed RTMNU papers are included.
+// No fabricated question content, page counts, or college papers.
+// ---------------------------------------------------------------------------
+
+export const CNS_SEED_PAPERS: PreviousPaper[] = [
+  {
+    isDemo: false,
+    id: "rtmnu-cns-winter-2023",
+    universityId: "rtmnu",
+    universityName: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    course: "B.Tech",
+    branch: "Computer Science & Engineering",
+    branchFull: "Computer Science and Engineering",
+    semester: "7",
+    subject: "Cryptography and Network Security",
+    subjectId: "cryptography-network-security",
+    year: "2023",
+    title: "Cryptography & Network Security — Winter 2023 End Semester Examination",
+    pages: 0,
+    questionCount: 0,
+    preview: [],
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    examType: "University Examination",
+    session: "Winter",
+    courseCode: "BTECHCSE701T",
+    totalMarks: 70,
+    scheme: "CBCS",
+    verified: false,
+    sourceName: "RTMNUOnline third-party archive",
+    verificationNote: "PDF accessible at source — question content not yet imported",
+    sourceUrl: "https://www.rtmnuonline.com/papers/btech-cse-ct-comp-7-sem-cryptography-and-network-security-2876-winter-2023.pdf",
+  },
+  {
+    isDemo: false,
+    id: "rtmnu-cns-winter-2024",
+    universityId: "rtmnu",
+    universityName: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    course: "B.Tech",
+    branch: "Computer Science & Engineering",
+    branchFull: "Computer Science and Engineering",
+    semester: "7",
+    subject: "Cryptography and Network Security",
+    subjectId: "cryptography-network-security",
+    year: "2024",
+    title: "Cryptography & Network Security — Winter 2024 End Semester Examination",
+    pages: 0,
+    questionCount: 0,
+    preview: [],
+    institution: "RTMNU",
+    institutionType: "University",
+    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+    examType: "University Examination",
+    session: "Winter",
+    courseCode: "BTECHCSE701T",
+    totalMarks: 70,
+    scheme: "CBCS",
+    verified: false,
+    sourceName: "RTMNUOnline third-party archive",
+    verificationNote: "PDF accessible at source — question content not yet imported",
+    sourceUrl: "https://www.rtmnuonline.com/papers/btech-cse-7-sem-cryptography-and-network-security-2586-winter-2024.pdf",
+  },
+]
+
+/**
+ * Get all seed papers (demo data).
+ */
+export function getAllSeedPapers(): PreviousPaper[] {
+  return CNS_SEED_PAPERS
 }

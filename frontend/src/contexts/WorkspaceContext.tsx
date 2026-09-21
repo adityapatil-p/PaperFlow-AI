@@ -8,8 +8,10 @@ import {
   ApiError,
 } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthContext"
+import { getSubjectById, type AcademicSubject } from "@/lib/academic-subjects"
 
 const ACTIVE_WORKSPACE_KEY = "paperflow.activeWorkspaceId"
+const ACTIVE_SUBJECT_KEY = "paperflow.activeSubjectId"
 
 interface WorkspaceState {
   workspaces: ApiWorkspace[]
@@ -19,6 +21,14 @@ interface WorkspaceState {
   creating: boolean
   updating: boolean
   deleting: boolean
+  /** Currently selected academic subject */
+  activeSubject: AcademicSubject | null
+  /** Year from subject selection */
+  selectedYear: number | null
+  /** Semester from subject selection */
+  selectedSemester: number | null
+  /** Subject ID from subject selection */
+  selectedSubjectId: string
   createWorkspace: (data: {
     name: string
     description?: string
@@ -50,6 +60,10 @@ interface WorkspaceState {
   selectWorkspace: (id: string) => void
   refreshWorkspaces: () => Promise<void>
   clearError: () => void
+  /** Set the selected academic subject */
+  setSelectedSubject: (year: number, semester: number, subjectId: string) => void
+  /** Clear the selected subject */
+  clearSelectedSubject: () => void
 }
 
 const WorkspaceContext = createContext<WorkspaceState | null>(null)
@@ -74,6 +88,33 @@ function writeActiveId(id: string | null) {
   }
 }
 
+function readActiveSubject(): { year: number; semester: number; subjectId: string } | null {
+  try {
+    const stored = localStorage.getItem(ACTIVE_SUBJECT_KEY)
+    if (stored) {
+      const parsed = JSON.parse(stored)
+      if (parsed.year && parsed.semester && parsed.subjectId) {
+        return parsed
+      }
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return null
+}
+
+function writeActiveSubject(year: number | null, semester: number | null, subjectId: string | null) {
+  try {
+    if (year && semester && subjectId) {
+      localStorage.setItem(ACTIVE_SUBJECT_KEY, JSON.stringify({ year, semester, subjectId }))
+    } else {
+      localStorage.removeItem(ACTIVE_SUBJECT_KEY)
+    }
+  } catch {
+    // storage unavailable
+  }
+}
+
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
   const [workspaces, setWorkspaces] = useState<ApiWorkspace[]>([])
@@ -83,6 +124,17 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [creating, setCreating] = useState(false)
   const [updating, setUpdating] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
+  // Academic subject selection state
+  const storedSubject = readActiveSubject()
+  const [selectedYear, setSelectedYear] = useState<number | null>(storedSubject?.year ?? null)
+  const [selectedSemester, setSelectedSemester] = useState<number | null>(storedSubject?.semester ?? null)
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(storedSubject?.subjectId ?? "")
+
+  const activeSubject = useMemo(() => {
+    if (!selectedSubjectId) return null
+    return getSubjectById(selectedSubjectId) ?? null
+  }, [selectedSubjectId])
 
   const refreshWorkspaces = useCallback(async () => {
     if (!user) {
@@ -199,6 +251,20 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const clearError = useCallback(() => setError(null), [])
 
+  const setSelectedSubject = useCallback((year: number, semester: number, subjectId: string) => {
+    setSelectedYear(year)
+    setSelectedSemester(semester)
+    setSelectedSubjectId(subjectId)
+    writeActiveSubject(year, semester, subjectId)
+  }, [])
+
+  const clearSelectedSubject = useCallback(() => {
+    setSelectedYear(null)
+    setSelectedSemester(null)
+    setSelectedSubjectId("")
+    writeActiveSubject(null, null, null)
+  }, [])
+
   const value = useMemo(
     () => ({
       workspaces,
@@ -208,12 +274,18 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       creating,
       updating,
       deleting,
+      activeSubject,
+      selectedYear,
+      selectedSemester,
+      selectedSubjectId,
       createWorkspace,
       updateWorkspace,
       deleteWorkspace: deleteWorkspaceFn,
       selectWorkspace,
       refreshWorkspaces,
       clearError,
+      setSelectedSubject,
+      clearSelectedSubject,
     }),
     [
       workspaces,
@@ -223,12 +295,18 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       creating,
       updating,
       deleting,
+      activeSubject,
+      selectedYear,
+      selectedSemester,
+      selectedSubjectId,
       createWorkspace,
       updateWorkspace,
       deleteWorkspaceFn,
       selectWorkspace,
       refreshWorkspaces,
       clearError,
+      setSelectedSubject,
+      clearSelectedSubject,
     ],
   )
 

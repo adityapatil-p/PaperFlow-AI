@@ -45,6 +45,18 @@ export interface AcademicSubject {
   units: string[]
   /** Optional detailed syllabus data (populated for Semester 7 from RTMNU PDF) */
   syllabus?: Semester7Subject
+  /** Academic scheme metadata */
+  university?: string
+  branch?: string
+  scheme?: string
+  credits?: number
+  marks?: {
+    total: number
+    internal: number
+    university: number
+  }
+  /** Course Outcomes extracted from syllabus */
+  courseOutcomes?: Array<{ code: string; description: string }>
 }
 
 export interface SemesterInfo {
@@ -188,6 +200,18 @@ const EXISTING_SUBJECTS: AcademicSubject[] = [
       "Network Security",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "cryptography-network-security"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Acquire knowledge about security goals, background of cryptographic mathematics and identification of its application." },
+      { code: "CO2", description: "Understand, analyze and implement the symmetric key algorithm." },
+      { code: "CO3", description: "Acquire knowledge about the background of mathematics of asymmetric key cryptography and understand and analyze asymmetric key encryption algorithms, digital signatures." },
+      { code: "CO4", description: "Analyze the concept of message integrity and the algorithms for checking the integrity of data." },
+      { code: "CO5", description: "Understand and analyze the existing cryptosystem used in networking." },
+    ],
   },
 ]
 
@@ -420,6 +444,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
     semester: 7,
     units: ["Practical Exercises"],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "cryptography-network-security-lab"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 1,
+    marks: { total: 50, internal: 25, university: 25 },
+    courseOutcomes: [
+      { code: "CO1", description: "Acquire knowledge about security goals, background of cryptographic mathematics and identification of its application." },
+      { code: "CO2", description: "Understand, analyze and implement the symmetric key algorithm." },
+      { code: "CO3", description: "Acquire knowledge about the background of mathematics of asymmetric key cryptography and understand and analyze asymmetric key encryption algorithms, digital signatures." },
+      { code: "CO4", description: "Analyze the concept of message integrity and the algorithms for checking the integrity of data." },
+      { code: "CO5", description: "Understand and analyze the existing cryptosystem used in networking." },
+    ],
   },
   {
     id: "deep-learning",
@@ -436,6 +472,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Recurrent Neural Network (RNN)",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "deep-learning"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Understand basic of deep learning algorithms." },
+      { code: "CO2", description: "Represent feedforward Neural Network." },
+      { code: "CO3", description: "Evaluate the performance of different deep learning models with respect to the bias variance trade-off, overfitting and underfitting." },
+      { code: "CO4", description: "Apply the convolution networks in context with real world problem solving." },
+      { code: "CO5", description: "Apply recurrent neural networks in context with real world problem solving." },
+    ],
   },
   {
     id: "optimization-technique",
@@ -452,6 +500,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Inventory Models",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "optimization-technique"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Explain the theoretical workings of the graphical, simplex and analytical methods for making effective decision on variables so as to optimize the objective function." },
+      { code: "CO2", description: "Identify appropriate optimization method to solve complex problems involved in various industries." },
+      { code: "CO3", description: "Demonstrate the optimized material distribution schedule using transportation model to minimize total distribution cost." },
+      { code: "CO4", description: "Identify appropriate equipment replacement technique to be adopted to minimize maintenance cost by eliminating equipment break-down." },
+      { code: "CO5", description: "Apply the knowledge of game theory concepts to articulate real-world competitive situations to identify strategic decisions to counter the consequences." },
+    ],
   },
   {
     id: "gaming-architecture",
@@ -468,6 +528,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Game Resources and Development",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "gaming-architecture"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Discuss the concepts of Game design and development." },
+      { code: "CO2", description: "Design the processes, and use mechanics for game development." },
+      { code: "CO3", description: "Explain the Core architectures of Game Programming." },
+      { code: "CO4", description: "Use Game programming platforms, frameworks and engines." },
+      { code: "CO5", description: "Create Interactive Games." },
+    ],
   },
   {
     id: "salesforce-technology",
@@ -484,6 +556,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Advanced Salesforce Development",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "salesforce-technology"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Develop skills in configuring and managing Salesforce orgs." },
+      { code: "CO2", description: "Understanding Salesforce Data Management." },
+      { code: "CO3", description: "Implementing automation, security and debugging data." },
+      { code: "CO4", description: "Acquire programming skills in Apex, Salesforce's programming language." },
+      { code: "CO5", description: "Enable to extend and customize Salesforce to meet specific business requirements." },
+    ],
   },
   {
     id: "natural-language-processing",
@@ -500,6 +584,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Advanced Topics in NLP",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "natural-language-processing"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Understand the basic concepts and applications of Natural Language Processing (NLP)." },
+      { code: "CO2", description: "Identify the challenges in NLP and evaluate the solutions to these challenges." },
+      { code: "CO3", description: "Analyze and preprocess text data for NLP tasks." },
+      { code: "CO4", description: "Apply different NLP techniques and algorithms such as text classification, information retrieval and extraction, syntactic and semantic analysis, and deep learning models." },
+      { code: "CO5", description: "Evaluate and compare different NLP techniques and algorithms using appropriate metrics." },
+    ],
   },
   {
     id: "big-data-analytics",
@@ -516,6 +612,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "NoSQL Databases",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "big-data-analytics"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Understand Concept, characteristics, types of big data." },
+      { code: "CO2", description: "Build and maintain reliable, scalable, distributed systems with Apache Hadoop." },
+      { code: "CO3", description: "Apply Hadoop ecosystem components to solve real world problems." },
+      { code: "CO4", description: "Apply machine learning algorithm for big data analysis." },
+      { code: "CO5", description: "Implement Big Data Activities using Hive." },
+    ],
   },
   {
     id: "mobile-computing",
@@ -532,6 +640,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Mobile Transport Layer",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "mobile-computing"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "To Understand the basic concepts of Wireless Communication with Cellular system." },
+      { code: "CO2", description: "To learn about GSM System with Cell layout, Radio, Network Switching and Operation subsystem, HLR & VLR." },
+      { code: "CO3", description: "To learn Wireless LAN with its Architecture and MAC Layer." },
+      { code: "CO4", description: "To learn Mobile IP, Dynamic Host Configuration Protocol, Mobile Ad hoc Networks." },
+      { code: "CO5", description: "To learn about TCP over Wireless Networks with Wireless Application protocol." },
+    ],
   },
   {
     id: "python-programming",
@@ -548,6 +668,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Introduction to Machine Learning with Python",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "python-programming"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Develop programming skills in Python programming language." },
+      { code: "CO2", description: "Implement object-oriented programming concepts using Python." },
+      { code: "CO3", description: "Utilize Python libraries for data analysis and visualization." },
+      { code: "CO4", description: "Develop web applications using Flask framework." },
+      { code: "CO5", description: "Apply machine learning concepts using Scikit-Learn." },
+    ],
   },
   {
     id: "java-programming",
@@ -564,6 +696,18 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "Input/Output Techniques in Java",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "java-programming"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Understand the fundamentals of Java programming language and its application in software development." },
+      { code: "CO2", description: "Implement Java programming constructs such as variables, operators, control statements, loops, and arrays." },
+      { code: "CO3", description: "Design and implement object-oriented programs using inheritance, polymorphism, encapsulation, and abstraction concepts in Java." },
+      { code: "CO4", description: "Create and use classes, objects, and methods in Java programs." },
+      { code: "CO5", description: "Handle exceptions and use input/output techniques in Java programs." },
+    ],
   },
   {
     id: "basics-dbms",
@@ -580,12 +724,24 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
       "SQL Concepts",
     ],
     syllabus: SEMESTER_7_SUBJECTS.find((s) => s.id === "basics-dbms"),
+    university: "RTMNU",
+    branch: "Computer Science and Engineering",
+    scheme: "CBCS",
+    credits: 3,
+    marks: { total: 100, internal: 30, university: 70 },
+    courseOutcomes: [
+      { code: "CO1", description: "Understand the fundamental concepts of database management systems." },
+      { code: "CO2", description: "Design and implement efficient file organizations and indexing strategies." },
+      { code: "CO3", description: "Apply normalization techniques to design efficient relational databases." },
+      { code: "CO4", description: "Manage database transactions and ensure data integrity." },
+      { code: "CO5", description: "Write SQL queries for data manipulation and retrieval." },
+    ],
   },
 
   // ── Year 4, Semester 8 ──
   {
-    id: "deep-learning",
-    name: "Deep Learning",
+    id: "deep-learning-advanced",
+    name: "Deep Learning (Advanced)",
     code: "CS801",
     category: "professional-elective",
     year: 4,
@@ -593,8 +749,8 @@ const PLACEHOLDER_SUBJECTS: AcademicSubject[] = [
     units: ["Neural Network Architectures", "CNN", "RNN", "Generative Models"],
   },
   {
-    id: "natural-language-processing",
-    name: "Natural Language Processing",
+    id: "natural-language-processing-advanced",
+    name: "Natural Language Processing (Advanced)",
     code: "CS802",
     category: "professional-elective",
     year: 4,
@@ -749,4 +905,76 @@ export const SUBJECT_CATEGORY_LABELS: Record<SubjectCategory, string> = {
   humanities: "Humanities & Management",
   practical: "Practical / Laboratory",
   project: "Project / Seminar",
+}
+
+/**
+ * Get course outcomes for a subject.
+ */
+export function getCourseOutcomes(subjectId: string): Array<{ code: string; description: string }> {
+  const subject = getSubjectById(subjectId)
+  return subject?.courseOutcomes ?? subject?.syllabus?.courseOutcomes ?? []
+}
+
+/**
+ * Get credits for a subject.
+ */
+export function getCredits(subjectId: string): number | undefined {
+  const subject = getSubjectById(subjectId)
+  return subject?.credits ?? subject?.syllabus?.credits
+}
+
+/**
+ * Get marks for a subject.
+ */
+export function getMarks(subjectId: string): { total: number; internal: number; university: number } | undefined {
+  const subject = getSubjectById(subjectId)
+  return subject?.marks ?? subject?.syllabus?.marks
+}
+
+/**
+ * Get syllabus units with topics for a subject.
+ */
+export function getSyllabusUnits(subjectId: string): Array<{ number: number; title: string; hours: number; topics: string[] }> {
+  const subject = getSubjectById(subjectId)
+  return subject?.syllabus?.units ?? []
+}
+
+/**
+ * Get textbooks for a subject.
+ */
+export function getTextbooks(subjectId: string): Array<{ author: string; title: string; edition?: string; publisher?: string; year?: number }> {
+  const subject = getSubjectById(subjectId)
+  return subject?.syllabus?.textbooks ?? []
+}
+
+/**
+ * Get references for a subject.
+ */
+export function getReferences(subjectId: string): Array<{ author: string; title: string; edition?: string; publisher?: string; year?: number }> {
+  const subject = getSubjectById(subjectId)
+  return subject?.syllabus?.references ?? []
+}
+
+/**
+ * Get aims for a subject.
+ */
+export function getAims(subjectId: string): string[] {
+  const subject = getSubjectById(subjectId)
+  return subject?.syllabus?.aims ?? []
+}
+
+/**
+ * Get objectives for a subject.
+ */
+export function getObjectives(subjectId: string): string[] {
+  const subject = getSubjectById(subjectId)
+  return subject?.syllabus?.objectives ?? []
+}
+
+/**
+ * Get prerequisites for a subject.
+ */
+export function getPrerequisites(subjectId: string): string {
+  const subject = getSubjectById(subjectId)
+  return subject?.syllabus?.prerequisites ?? ""
 }
