@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
 
-import { buildBlueprint, saveBlueprint } from "@/lib/blueprint"
+import { buildBlueprint, saveBlueprint, validateTotalMarks, TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
 import { BlueprintCharts } from "@/components/blueprint/BlueprintCharts"
 import { BlueprintControls } from "@/components/blueprint/BlueprintControls"
 import { BlueprintFooter } from "@/components/blueprint/BlueprintFooter"
@@ -29,13 +29,52 @@ export function BlueprintPage() {
   const navigate = useNavigate()
 
   const [patternValue, setPatternValue] = useState("rtmnu-btech-70")
+  const [totalMarks, setTotalMarks] = useState<number | null>(70)
+  const [customMarksInput, setCustomMarksInput] = useState("")
+  const [marksError, setMarksError] = useState("")
   const [locked, setLocked] = useState(false)
 
-  const blueprint = useMemo(() => buildBlueprint(patternValue), [patternValue])
+  const effectiveTotalMarks = useMemo(() => {
+    if (totalMarks !== null && totalMarks > 0) return totalMarks
+    return null
+  }, [totalMarks])
+
+  const blueprint = useMemo(
+    () => buildBlueprint(patternValue, effectiveTotalMarks ?? undefined),
+    [patternValue, effectiveTotalMarks],
+  )
 
   useEffect(() => {
     saveBlueprint(blueprint)
   }, [blueprint])
+
+  const handleTotalMarksChange = useCallback(
+    (marks: number) => {
+      setTotalMarks(marks)
+      setCustomMarksInput("")
+      setMarksError("")
+    },
+    [],
+  )
+
+  const handleCustomMarksChange = useCallback((value: string) => {
+    setCustomMarksInput(value)
+    const num = Number(value.trim())
+    if (value.trim() === "") {
+      setTotalMarks(null)
+      setMarksError(validateTotalMarks(""))
+    } else if (Number.isFinite(num) && num > 0 && Number.isInteger(num)) {
+      setTotalMarks(num)
+      setMarksError("")
+    } else {
+      setTotalMarks(null)
+      setMarksError(validateTotalMarks(value))
+    }
+  }, [])
+
+  const handlePatternChange = useCallback((pattern: string) => {
+    setPatternValue(pattern)
+  }, [])
 
   function handleGenerate() {
     navigate("/workspace/generate-paper")
@@ -49,14 +88,21 @@ export function BlueprintPage() {
       className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
     >
       <motion.div variants={item}>
-        <BlueprintHero maximumMarks={blueprint.maximumMarks} groups={blueprint.questionGroups.length} />
+        <BlueprintHero
+          maximumMarks={effectiveTotalMarks ?? blueprint.maximumMarks}
+          groups={blueprint.questionGroups.length}
+        />
       </motion.div>
 
       <motion.div variants={item}>
         <BlueprintControls
           patternValue={patternValue}
+          totalMarks={totalMarks}
           locked={locked}
-          onPatternChange={setPatternValue}
+          marksError={marksError}
+          onPatternChange={handlePatternChange}
+          onTotalMarksChange={handleTotalMarksChange}
+          onCustomMarksChange={handleCustomMarksChange}
         />
       </motion.div>
 
@@ -68,7 +114,7 @@ export function BlueprintPage() {
 
       <motion.div variants={item}>
         <BlueprintSummaryCards
-          maximumMarks={blueprint.maximumMarks}
+          maximumMarks={effectiveTotalMarks ?? blueprint.maximumMarks}
           totalQuestions={blueprint.totalQuestions}
           groups={blueprint.questionGroups.length}
           choiceQuestions={blueprint.choiceQuestions}
@@ -109,7 +155,7 @@ export function BlueprintPage() {
       <motion.div variants={item}>
         <BlueprintFooter
           locked={locked}
-          maximumMarks={blueprint.maximumMarks}
+          maximumMarks={effectiveTotalMarks ?? blueprint.maximumMarks}
           onEdit={() => setLocked(false)}
           onLock={() => setLocked(true)}
           onGenerate={handleGenerate}

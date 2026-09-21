@@ -36,6 +36,8 @@ export interface Blueprint {
   patternLabel: string
   university: string
   maximumMarks: number
+  /** Teacher-selected total marks for this paper (the primary constraint) */
+  totalMarks: number
   duration: string
   totalUnits: number
   instructions: string[]
@@ -56,7 +58,7 @@ function assignDifficulty(groupIndex: number, subIndex: number): Difficulty {
   return DIFFICULTY_DEFAULTS[(groupIndex + subIndex) % DIFFICULTY_DEFAULTS.length]
 }
 
-export function buildBlueprint(patternValue: string): Blueprint {
+export function buildBlueprint(patternValue: string, totalMarks?: number): Blueprint {
   const pattern = findPattern(patternValue)
   if (!pattern) {
     return {
@@ -64,6 +66,7 @@ export function buildBlueprint(patternValue: string): Blueprint {
       patternLabel: "Unknown Pattern",
       university: "",
       maximumMarks: 0,
+      totalMarks: totalMarks ?? 0,
       duration: "",
       totalUnits: 0,
       instructions: [],
@@ -105,9 +108,11 @@ export function buildBlueprint(patternValue: string): Blueprint {
     return sum
   }, 0)
 
+  const teacherTotalMarks = totalMarks ?? pattern.maximumMarks
+
   const validationErrors = [
     ...patternValidationErrors(pattern),
-    ...validateBlueprint(pattern, questionGroups),
+    ...validateBlueprint(pattern, questionGroups, teacherTotalMarks),
   ]
 
   return {
@@ -115,6 +120,7 @@ export function buildBlueprint(patternValue: string): Blueprint {
     patternLabel: pattern.label,
     university: pattern.university,
     maximumMarks: pattern.maximumMarks,
+    totalMarks: teacherTotalMarks,
     duration: pattern.duration,
     totalUnits: pattern.totalUnits,
     instructions: pattern.instructions,
@@ -128,6 +134,7 @@ export function buildBlueprint(patternValue: string): Blueprint {
 function validateBlueprint(
   pattern: PaperPattern,
   groups: BlueprintQuestionGroup[],
+  teacherTotalMarks: number,
 ): string[] {
   const errors: string[] = []
   if (groups.length !== pattern.questionGroups.length) {
@@ -135,10 +142,10 @@ function validateBlueprint(
       `Blueprint has ${groups.length} question groups but pattern defines ${pattern.questionGroups.length}.`,
     )
   }
-  const totalMarks = groups.reduce((sum, g) => sum + g.totalMarks, 0)
-  if (totalMarks !== pattern.maximumMarks) {
+  const allocatedMarks = groups.reduce((sum, g) => sum + g.totalMarks, 0)
+  if (teacherTotalMarks > 0 && allocatedMarks !== teacherTotalMarks) {
     errors.push(
-      `Blueprint total marks (${totalMarks}) does not equal pattern maximum (${pattern.maximumMarks}).`,
+      `Question marks total (${allocatedMarks}) does not equal selected total marks (${teacherTotalMarks}).`,
     )
   }
   for (const group of groups) {
@@ -204,3 +211,19 @@ export function dominantDifficulty(mix: Record<Difficulty, number>): Difficulty 
   }
   return best
 }
+
+/**
+ * Validates that the teacher-selected total marks is a positive integer.
+ * Returns an error message string, or empty string if valid.
+ */
+export function validateTotalMarks(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return "Please enter the total marks."
+  const num = Number(trimmed)
+  if (!Number.isFinite(num) || num <= 0) return "Enter a valid total marks value greater than 0."
+  if (!Number.isInteger(num)) return "Total marks must be a whole number."
+  return ""
+}
+
+/** Common preset total marks options for the selector. */
+export const TOTAL_MARKS_PRESETS: number[] = [15, 20, 25, 30, 35, 40, 50, 60, 70, 100]
