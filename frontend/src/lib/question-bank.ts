@@ -1,6 +1,7 @@
 import {
   ALL_SUBJECTS,
   type AcademicSubject,
+  getSubjectById as getAcademicSubjectById,
 } from "@/lib/academic-subjects"
 
 // Re-export academic-subjects types for convenience
@@ -17,6 +18,7 @@ export {
   getSemesterOptions,
   SUBJECT_CATEGORY_LABELS,
   CSE_SCHEME,
+  getCourseOutcomes,
 } from "@/lib/academic-subjects"
 
 export type BloomLevel =
@@ -40,6 +42,8 @@ export type QuestionType =
 export type QuestionStatus = "draft" | "ready" | "archived"
 
 export type VerificationStatus = "verified" | "pending" | "needs-review"
+
+export type ExtractionStatus = "verified" | "pending" | "unavailable"
 
 export type InstitutionType = "University" | "College" | "Institute"
 
@@ -110,6 +114,12 @@ export interface Question {
   sourceYear?: number
   /** Topic within the unit */
   topic?: string
+  /** Extraction status from source PDF */
+  extractionStatus?: ExtractionStatus
+  /** Source page number in the PDF */
+  sourcePage?: number
+  /** Question number in the source paper */
+  questionNumber?: string
   createdAt: string
   updatedAt: string
   usageCount: number
@@ -140,6 +150,8 @@ export interface QuestionFiltersState {
   difficulty: string
   type: string
   status: string
+  verificationStatus: string
+  extractionStatus: string
 }
 
 export const EMPTY_FILTERS: QuestionFiltersState = {
@@ -150,6 +162,8 @@ export const EMPTY_FILTERS: QuestionFiltersState = {
   difficulty: "",
   type: "",
   status: "",
+  verificationStatus: "",
+  extractionStatus: "",
 }
 
 export interface SubjectOption {
@@ -300,6 +314,33 @@ export const VERIFICATION_TONE: Record<VerificationStatus, string> = {
   "needs-review": "bg-destructive/10 text-destructive",
 }
 
+export const EXTRACTION_STATUS_OPTIONS = [
+  { value: "verified", label: "Verified" },
+  { value: "pending", label: "Pending" },
+  { value: "unavailable", label: "Unavailable" },
+]
+
+export const EXTRACTION_STATUS_TONE: Record<ExtractionStatus, string> = {
+  verified: "bg-success/10 text-success",
+  pending: "bg-warning/10 text-warning",
+  unavailable: "bg-muted text-muted-foreground",
+}
+
+export function extractionStatusLabel(value: string) {
+  return EXTRACTION_STATUS_OPTIONS.find((option) => option.value === value)?.label ?? value
+}
+
+/**
+ * Get course outcome options for a given subject ID.
+ * Uses canonical CO data from academic-subjects.ts.
+ */
+export function getCOOptions(subjectId: string): { value: string; label: string }[] {
+  const subject = getAcademicSubjectById(subjectId)
+  if (!subject) return []
+  const cos = subject.courseOutcomes ?? subject.syllabus?.courseOutcomes ?? []
+  return cos.map((co) => ({ value: co.code, label: `${co.code}: ${co.description.slice(0, 60)}…` }))
+}
+
 export function formatDateLabel(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
@@ -320,6 +361,8 @@ export function filterQuestions(questions: Question[], filters: QuestionFiltersS
     if (filters.difficulty && question.difficulty !== filters.difficulty) return false
     if (filters.type && question.type !== filters.type) return false
     if (filters.status && question.status !== filters.status) return false
+    if (filters.verificationStatus && question.verificationStatus !== filters.verificationStatus) return false
+    if (filters.extractionStatus && question.extractionStatus !== filters.extractionStatus) return false
     if (!search) return true
 
     const haystack = [
@@ -493,406 +536,14 @@ export function getUniqueSourceInstitutions(questions: Question[]): string[] {
 }
 
 // ---------------------------------------------------------------------------
-// DEMO / SEED DATA — Not real academic papers. For UI testing only.
+// VERIFIED QUESTION DATA
+//
+// Only questions genuinely extracted from real source papers belong here.
+// The previous SEED_QUESTIONS containing fabricated academic questions have
+// been removed per the data accuracy rule.
+//
+// Question extraction from source PDFs is pending for all 18 source-backed
+// RTMNU Semester 7 papers. No fake questions will be created to populate UI.
 // ---------------------------------------------------------------------------
 
-export const SEED_PAPER_SOURCES: PaperSource[] = [
-  {
-    id: "ps-demo-1",
-    institution: "RTMNU",
-    institutionType: "University",
-    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
-    subject: "Data Structures",
-    courseCode: "CS301",
-    semester: 3,
-    examType: "University Examination",
-    session: "Winter",
-    year: 2024,
-    verified: false,
-  },
-  {
-    id: "ps-demo-2",
-    institution: "RTMNU",
-    institutionType: "University",
-    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
-    subject: "Data Structures",
-    courseCode: "CS301",
-    semester: 3,
-    examType: "University Examination",
-    session: "Winter",
-    year: 2023,
-    verified: false,
-  },
-  {
-    id: "ps-demo-3",
-    institution: "RTMNU",
-    institutionType: "University",
-    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
-    subject: "Data Structures",
-    courseCode: "CS301",
-    semester: 3,
-    examType: "University Examination",
-    session: "Winter",
-    year: 2022,
-    verified: false,
-  },
-  {
-    id: "ps-demo-4",
-    institution: "RTMNU",
-    institutionType: "University",
-    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
-    subject: "Operating Systems",
-    courseCode: "CS401",
-    semester: 5,
-    examType: "University Examination",
-    session: "Winter",
-    year: 2023,
-    verified: false,
-  },
-  {
-    id: "ps-demo-5",
-    institution: "RTMNU",
-    institutionType: "University",
-    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
-    subject: "Operating Systems",
-    courseCode: "CS401",
-    semester: 5,
-    examType: "University Examination",
-    session: "Winter",
-    year: 2022,
-    verified: false,
-  },
-  {
-    id: "ps-demo-6",
-    institution: "RTMNU",
-    institutionType: "University",
-    university: "Rashtrasant Tukadoji Maharaj Nagpur University",
-    subject: "Database Management Systems",
-    courseCode: "CS402",
-    semester: 5,
-    examType: "University Examination",
-    session: "Winter",
-    year: 2023,
-    verified: false,
-  },
-]
-
-export const SEED_QUESTIONS: Question[] = [
-  {
-    id: "q-001",
-    verificationStatus: "verified",
-    text: "Explain the difference between an array and a linked list. When would you prefer one over the other?",
-    modelAnswer:
-      "An array stores elements in contiguous memory locations with constant-time index access, while a linked list stores elements in nodes connected by pointers, enabling O(1) insertion/deletion at known positions. Prefer arrays for random access and cache-friendly iteration; prefer linked lists for frequent insertions or deletions and when the size is unpredictable.",
-    subject: "data-structures",
-    unit: "Arrays & Linked Lists",
-    bloomLevel: "understand",
-    difficulty: "easy",
-    marks: 4,
-    type: "short-answer",
-    status: "ready",
-    co: "CO1",
-    keywords: ["array", "linked list", "memory"],
-    source: "DS Paper 2024",
-    paperSource: SEED_PAPER_SOURCES[0],
-    createdAt: "2026-01-14",
-    updatedAt: "2026-03-02",
-    usageCount: 6,
-    teacherNotes: "Watch for students confusing cache locality with logical adjacency.",
-    usageHistory: [
-      { id: "u-1", paper: "Mid-Sem 1 · 2026", date: "2026-03-02" },
-      { id: "u-2", paper: "Practice Set A", date: "2026-02-18" },
-    ],
-    recentEdits: [
-      { id: "e-1", action: "Updated model answer", date: "2026-03-02" },
-      { id: "e-2", action: "Question created", date: "2026-01-14" },
-    ],
-  },
-  {
-    id: "q-002",
-    verificationStatus: "verified",
-    text: "Trace the push and pop operations on a stack for the sequence 5, 3, 8 and show the resulting stack state after each operation.",
-    modelAnswer:
-      "Start empty. push(5) -> [5]. push(3) -> [5, 3]. push(8) -> [5, 3, 8]. pop() -> returns 8, stack [5, 3]. The stack follows LIFO: the last pushed element is the first to be removed.",
-    subject: "data-structures",
-    unit: "Stacks & Queues",
-    bloomLevel: "apply",
-    difficulty: "easy",
-    marks: 2,
-    type: "short-answer",
-    status: "ready",
-    co: "CO2",
-    keywords: ["stack", "LIFO", "push", "pop"],
-    source: "DS Paper 2024",
-    paperSource: SEED_PAPER_SOURCES[0],
-    createdAt: "2026-01-14",
-    updatedAt: "2026-01-14",
-    usageCount: 4,
-    teacherNotes: "",
-    usageHistory: [{ id: "u-3", paper: "Mid-Sem 1 · 2026", date: "2026-03-02" }],
-    recentEdits: [{ id: "e-3", action: "Question created", date: "2026-01-14" }],
-  },
-  {
-    id: "q-003",
-    verificationStatus: "verified",
-    text: "Write an algorithm to perform an in-order traversal of a binary tree and illustrate it on a sample tree of your choice.",
-    modelAnswer:
-      "In-order traversal visits the left subtree, then the root, then the right subtree. Recursive pseudocode: inorder(node) { if node == null return; inorder(node.left); visit(node); inorder(node.right); }. For a sample tree with root 10, left 5, right 20, the output is 5, 10, 20. In a BST this yields elements in sorted order.",
-    subject: "data-structures",
-    unit: "Trees & Heaps",
-    bloomLevel: "apply",
-    difficulty: "medium",
-    marks: 6,
-    type: "long-answer",
-    status: "ready",
-    co: "CO3",
-    keywords: ["binary tree", "traversal", "in-order"],
-    source: "DS Paper 2023",
-    paperSource: SEED_PAPER_SOURCES[1],
-    createdAt: "2026-01-20",
-    updatedAt: "2026-03-10",
-    usageCount: 9,
-    teacherNotes: "Ask students to also compute the traversal for a skewed tree.",
-    usageHistory: [
-      { id: "u-4", paper: "End-Sem 2025", date: "2026-04-15" },
-      { id: "u-5", paper: "Mid-Sem 1 · 2026", date: "2026-03-02" },
-      { id: "u-6", paper: "Practice Set A", date: "2026-02-18" },
-    ],
-    recentEdits: [
-      { id: "e-4", action: "Marks changed from 5 to 6", date: "2026-03-10" },
-      { id: "e-5", action: "Question created", date: "2026-01-20" },
-    ],
-  },
-  {
-    id: "q-004",
-    verificationStatus: "verified",
-    text: "Analyse the worst-case time complexity of bubble sort and compare it with quicksort on a nearly sorted input.",
-    modelAnswer:
-      "Bubble sort is O(n^2) in the worst and average case, but O(n) on an already sorted array with an early-exit flag. Quicksort is O(n log n) average but O(n^2) worst-case when pivoting poorly. On a nearly sorted input, an optimized bubble sort and quicksort with a good pivot both perform well; insertion sort is often fastest in practice.",
-    subject: "data-structures",
-    unit: "Sorting & Searching",
-    bloomLevel: "analyze",
-    difficulty: "medium",
-    marks: 6,
-    type: "long-answer",
-    status: "ready",
-    co: "CO4",
-    keywords: ["bubble sort", "quicksort", "complexity"],
-    source: "DS Paper 2023",
-    paperSource: SEED_PAPER_SOURCES[1],
-    createdAt: "2026-02-02",
-    updatedAt: "2026-02-02",
-    usageCount: 3,
-    teacherNotes: "",
-    usageHistory: [{ id: "u-7", paper: "End-Sem 2025", date: "2026-04-15" }],
-    recentEdits: [{ id: "e-6", action: "Question created", date: "2026-02-02" }],
-  },
-  {
-    id: "q-005",
-    verificationStatus: "pending",
-    text: "Design an AVL tree and demonstrate how left and right rotations restore balance after insertion.",
-    modelAnswer:
-      "An AVL tree is a height-balanced BST where every node keeps balance factor (height left - height right) in {-1, 0, 1}. After an insertion, rebalance the first unbalanced node using one of four rotations: LL (right rotate), RR (left rotate), LR (left-right), RL (right-left). Each rotation runs in O(1) time and maintains O(log n) height.",
-    subject: "data-structures",
-    unit: "Trees & Heaps",
-    bloomLevel: "create",
-    difficulty: "hard",
-    marks: 8,
-    type: "long-answer",
-    status: "draft",
-    co: "CO3",
-    keywords: ["AVL", "rotation", "balanced tree"],
-    source: "DS Paper 2022",
-    paperSource: SEED_PAPER_SOURCES[2],
-    createdAt: "2026-02-10",
-    updatedAt: "2026-02-10",
-    usageCount: 1,
-    teacherNotes: "Require a labelled figure; deduct for missing rotation steps.",
-    usageHistory: [],
-    recentEdits: [{ id: "e-7", action: "Question created", date: "2026-02-10" }],
-  },
-  {
-    id: "q-006",
-    verificationStatus: "verified",
-    text: "What is a collision in hashing? Describe open addressing with linear probing, including its main drawback.",
-    modelAnswer:
-      "A collision occurs when two distinct keys hash to the same slot. Open addressing resolves collisions by probing for the next free slot. Linear probing checks slots sequentially (index + 1, + 2, ...). Its main drawback is primary clustering, where contiguous occupied slots grow, degrading search performance toward O(n).",
-    subject: "data-structures",
-    unit: "Hashing",
-    bloomLevel: "understand",
-    difficulty: "medium",
-    marks: 4,
-    type: "short-answer",
-    status: "ready",
-    co: "CO5",
-    keywords: ["hashing", "collision", "linear probing"],
-    source: "DS Paper 2024",
-    paperSource: SEED_PAPER_SOURCES[0],
-    createdAt: "2026-02-15",
-    updatedAt: "2026-02-15",
-    usageCount: 2,
-    teacherNotes: "",
-    usageHistory: [{ id: "u-8", paper: "Practice Set B", date: "2026-05-01" }],
-    recentEdits: [{ id: "e-8", action: "Question created", date: "2026-02-15" }],
-  },
-  {
-    id: "q-007",
-    verificationStatus: "verified",
-    text: "Which data structure follows the FIFO (First-In-First-Out) principle?",
-    modelAnswer:
-      "A queue. Elements are added at the rear and removed from the front, so the first element enqueued is the first to be dequeued.",
-    subject: "data-structures",
-    unit: "Stacks & Queues",
-    bloomLevel: "remember",
-    difficulty: "easy",
-    marks: 1,
-    type: "mcq",
-    status: "ready",
-    co: "CO2",
-    keywords: ["queue", "FIFO"],
-    source: "DS Paper 2024",
-    paperSource: SEED_PAPER_SOURCES[0],
-    createdAt: "2026-02-20",
-    updatedAt: "2026-02-20",
-    usageCount: 12,
-    teacherNotes: "",
-    usageHistory: [
-      { id: "u-9", paper: "Mid-Sem 2 · 2026", date: "2026-05-20" },
-      { id: "u-10", paper: "Practice Set B", date: "2026-05-01" },
-      { id: "u-11", paper: "End-Sem 2025", date: "2026-04-15" },
-    ],
-    recentEdits: [{ id: "e-9", action: "Question created", date: "2026-02-20" }],
-  },
-  {
-    id: "q-008",
-    verificationStatus: "verified",
-    text: "Compare pre-emptive and non-pre-emptive CPU scheduling with a suitable example for each.",
-    modelAnswer:
-      "In pre-emptive scheduling the CPU can be taken away from a running process before it finishes (e.g. Round Robin, priority-based pre-emption), giving better responsiveness but added context-switch overhead. In non-pre-emptive scheduling a process runs until it blocks or terminates (e.g. FCFS, SJF), with lower overhead but potentially poor latency.",
-    subject: "operating-systems",
-    unit: "CPU Scheduling",
-    bloomLevel: "analyze",
-    difficulty: "medium",
-    marks: 4,
-    type: "short-answer",
-    status: "ready",
-    co: "CO2",
-    keywords: ["scheduling", "pre-emptive", "CPU"],
-    source: "OS Paper 2023",
-    paperSource: SEED_PAPER_SOURCES[3],
-    createdAt: "2026-03-05",
-    updatedAt: "2026-03-05",
-    usageCount: 5,
-    teacherNotes: "",
-    usageHistory: [
-      { id: "u-12", paper: "Mid-Sem 2 · 2026", date: "2026-05-20" },
-      { id: "u-13", paper: "Practice Set A", date: "2026-02-18" },
-    ],
-    recentEdits: [{ id: "e-10", action: "Question created", date: "2026-03-05" }],
-  },
-  {
-    id: "q-009",
-    verificationStatus: "pending",
-    text: "State the four necessary conditions for deadlock and explain how the Banker's algorithm helps prevent it.",
-    modelAnswer:
-      "The four conditions are mutual exclusion, hold-and-wait, no pre-emption, and circular wait. The Banker's algorithm prevents deadlock by ensuring the system never enters an unsafe state: before granting a request it simulates allocation and verifies that every process can eventually reach its maximum claim.",
-    subject: "operating-systems",
-    unit: "Deadlocks",
-    bloomLevel: "evaluate",
-    difficulty: "hard",
-    marks: 8,
-    type: "long-answer",
-    status: "draft",
-    co: "CO4",
-    keywords: ["deadlock", "bankers algorithm", "safety"],
-    source: "OS Paper 2022",
-    paperSource: SEED_PAPER_SOURCES[4],
-    createdAt: "2026-03-12",
-    updatedAt: "2026-03-12",
-    usageCount: 0,
-    teacherNotes: "",
-    usageHistory: [],
-    recentEdits: [{ id: "e-11", action: "Question created", date: "2026-03-12" }],
-  },
-  {
-    id: "q-010",
-    verificationStatus: "verified",
-    text: "Normalize the given relation to 3NF and justify each decomposition step.",
-    modelAnswer:
-      "First verify 1NF (atomic values), then remove partial dependencies to reach 2NF, and finally remove transitive dependencies to reach 3NF. Each decomposition keeps functional dependencies and produces lossless joins. Show the relation schema before and after with functional dependencies listed at each stage.",
-    subject: "dbms",
-    unit: "Normalization",
-    bloomLevel: "apply",
-    difficulty: "hard",
-    marks: 8,
-    type: "long-answer",
-    status: "ready",
-    co: "CO3",
-    keywords: ["normalization", "3NF", "functional dependency"],
-    source: "DBMS Paper 2023",
-    paperSource: SEED_PAPER_SOURCES[5],
-    createdAt: "2026-03-20",
-    updatedAt: "2026-04-02",
-    usageCount: 7,
-    teacherNotes: "Provide the sample relation in the paper; students rarely justify 2NF fully.",
-    usageHistory: [
-      { id: "u-14", paper: "End-Sem 2025", date: "2026-04-15" },
-      { id: "u-15", paper: "Practice Set B", date: "2026-05-01" },
-    ],
-    recentEdits: [
-      { id: "e-12", action: "Clarified question wording", date: "2026-04-02" },
-      { id: "e-13", action: "Question created", date: "2026-03-20" },
-    ],
-  },
-  {
-    id: "q-011",
-    verificationStatus: "needs-review",
-    text: "A binary search tree always guarantees O(log n) search time in the worst case.",
-    modelAnswer:
-      "False. A BST only guarantees O(log n) search when it remains balanced. If insertions are ordered (e.g. 1, 2, 3, ...), the tree degenerates into a linked list and search becomes O(n) in the worst case.",
-    subject: "data-structures",
-    unit: "Trees & Heaps",
-    bloomLevel: "evaluate",
-    difficulty: "easy",
-    marks: 1,
-    type: "true-false",
-    status: "archived",
-    co: "CO3",
-    keywords: ["BST", "complexity"],
-    source: "DS Paper 2022",
-    paperSource: SEED_PAPER_SOURCES[2],
-    createdAt: "2026-04-05",
-    updatedAt: "2026-06-01",
-    usageCount: 3,
-    teacherNotes: "Archived — wording overlaps with question q-003 coverage.",
-    usageHistory: [{ id: "u-16", paper: "Mid-Sem 1 · 2026", date: "2026-03-02" }],
-    recentEdits: [
-      { id: "e-14", action: "Archived question", date: "2026-06-01" },
-      { id: "e-15", action: "Question created", date: "2026-04-05" },
-    ],
-  },
-  {
-    id: "q-012",
-    verificationStatus: "pending",
-    text: "The time complexity of accessing an element in a balanced binary search tree is ______.",
-    modelAnswer:
-      "O(log n). Because a balanced BST keeps its height logarithmic in the number of nodes, each lookup compares at most O(log n) nodes.",
-    subject: "data-structures",
-    unit: "Trees & Heaps",
-    bloomLevel: "remember",
-    difficulty: "easy",
-    marks: 1,
-    type: "fill-blank",
-    status: "ready",
-    co: "CO3",
-    keywords: ["BST", "complexity", "access"],
-    source: "DS Paper 2024",
-    paperSource: SEED_PAPER_SOURCES[0],
-    createdAt: "2026-04-10",
-    updatedAt: "2026-04-10",
-    usageCount: 1,
-    teacherNotes: "",
-    usageHistory: [],
-    recentEdits: [{ id: "e-16", action: "Question created", date: "2026-04-10" }],
-  },
-]
+export const SEED_QUESTIONS: Question[] = []

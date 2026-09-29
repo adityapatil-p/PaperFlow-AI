@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import { motion, type Variants } from "framer-motion"
 import { TriangleAlert } from "lucide-react"
 
@@ -13,6 +13,7 @@ import {
   type SourceFiltersState,
 } from "@/lib/question-bank"
 import { useMediaQuery } from "@/hooks/use-media-query"
+import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { Button } from "@/components/ui/button"
 import { Modal } from "@/components/ui/modal"
 import { PaperSourceFilter } from "@/components/question-bank/PaperSourceFilter"
@@ -44,16 +45,27 @@ function today() {
 
 export function QuestionBankPage() {
   const isMobile = useMediaQuery("(max-width: 767px)")
+  const { selectedSubjectId } = useWorkspace()
 
   const [questions, setQuestions] = useState<Question[]>(SEED_QUESTIONS)
   const [filters, setFilters] = useState<QuestionFiltersState>(EMPTY_FILTERS)
   const [sourceFilters, setSourceFilters] = useState<SourceFiltersState>(EMPTY_SOURCE_FILTERS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Question | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const [papersOpen, setPapersOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState<Question | null>(null)
+
+  // Sync subject filter with selected subject
+  useEffect(() => {
+    if (selectedSubjectId) {
+      setFilters((prev) => ({ ...prev, subject: selectedSubjectId }))
+    } else {
+      setFilters((prev) => ({ ...prev, subject: "" }))
+    }
+  }, [selectedSubjectId])
 
   const filtered = useMemo(
     () => getSourceFilteredQuestions(questions, sourceFilters, filters),
@@ -65,6 +77,15 @@ export function QuestionBankPage() {
   )
   const isSourceFiltering = Object.values(sourceFilters).some(Boolean)
   const isFiltering = Object.values(filters).some(Boolean) || isSourceFiltering
+
+  const selectedQuestions = useMemo(
+    () => questions.filter((q) => selectedIds.has(q.id)),
+    [questions, selectedIds],
+  )
+  const selectedMarks = useMemo(
+    () => selectedQuestions.reduce((sum, q) => sum + q.marks, 0),
+    [selectedQuestions],
+  )
 
   const emptyVariant: "all" | "search" | "filters" =
     questions.length === 0 ? "all" : filters.search ? "search" : isFiltering ? "filters" : "all"
@@ -145,6 +166,11 @@ export function QuestionBankPage() {
     if (!confirmDelete) return
     setQuestions((current) => current.filter((entry) => entry.id !== confirmDelete.id))
     setSelectedId((current) => (current === confirmDelete.id ? null : current))
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      next.delete(confirmDelete.id)
+      return next
+    })
     setConfirmDelete(null)
   }
 
@@ -154,6 +180,22 @@ export function QuestionBankPage() {
 
   function handleExport() {
     exportQuestionsCsv(filtered)
+  }
+
+  function handleToggleSelect(questionId: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (next.has(questionId)) {
+        next.delete(questionId)
+      } else {
+        next.add(questionId)
+      }
+      return next
+    })
+  }
+
+  function handleClearSelection() {
+    setSelectedIds(new Set())
   }
 
   return (
@@ -177,6 +219,9 @@ export function QuestionBankPage() {
           onExport={handleExport}
           onSearchPapers={() => setPapersOpen(true)}
           canExport={filtered.length > 0}
+          selectedCount={selectedIds.size}
+          selectedMarks={selectedMarks}
+          onClearSelection={handleClearSelection}
         />
       </motion.div>
 
@@ -208,9 +253,11 @@ export function QuestionBankPage() {
             <QuestionList
               questions={filtered}
               selectedId={selectedId}
+              selectedIds={selectedIds}
               emptyVariant={emptyVariant}
               onEmptyAction={emptyAction}
               onSelect={setSelectedId}
+              onToggleSelect={handleToggleSelect}
               onEdit={handleEdit}
               onDuplicate={handleDuplicate}
               onArchive={handleArchive}

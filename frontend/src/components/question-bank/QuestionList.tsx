@@ -10,8 +10,10 @@ import {
 export function QuestionList({
   questions,
   selectedId,
+  selectedIds,
   emptyVariant = "all",
   onSelect,
+  onToggleSelect,
   onEdit,
   onDuplicate,
   onArchive,
@@ -21,8 +23,10 @@ export function QuestionList({
 }: {
   questions: Question[]
   selectedId: string | null
+  selectedIds?: Set<string>
   emptyVariant?: QuestionEmptyVariant
   onSelect: (id: string) => void
+  onToggleSelect?: (id: string) => void
   onEdit: (question: Question) => void
   onDuplicate: (question: Question) => void
   onArchive: (question: Question) => void
@@ -51,7 +55,9 @@ export function QuestionList({
           <QuestionCard
             question={question}
             isSelected={question.id === selectedId}
+            isChecked={selectedIds?.has(question.id) ?? false}
             onSelect={() => onSelect(question.id)}
+            onToggleCheck={onToggleSelect ? () => onToggleSelect(question.id) : undefined}
             onEdit={() => onEdit(question)}
             onDuplicate={() => onDuplicate(question)}
             onArchive={() => onArchive(question)}

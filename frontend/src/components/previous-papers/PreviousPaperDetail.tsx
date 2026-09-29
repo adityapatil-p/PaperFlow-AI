@@ -65,7 +65,7 @@ export function PreviousPaperDetail({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onOpenChange={onClose}
       title={paper.title}
       description={`${paper.institution ?? paper.universityId} · ${paper.courseCode ?? paper.subject}`}
       panelClassName="max-w-2xl"

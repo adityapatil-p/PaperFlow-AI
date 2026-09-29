@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
 
-import { buildBlueprint, saveBlueprint, validateTotalMarks, TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
+import { buildBlueprint, loadBlueprint, saveBlueprint, validateTotalMarks } from "@/lib/blueprint"
 import { BlueprintCharts } from "@/components/blueprint/BlueprintCharts"
 import { BlueprintControls } from "@/components/blueprint/BlueprintControls"
 import { BlueprintFooter } from "@/components/blueprint/BlueprintFooter"
@@ -12,6 +12,7 @@ import { BlueprintSummaryCards } from "@/components/blueprint/BlueprintSummaryCa
 import { BlueprintSummaryPanel } from "@/components/blueprint/BlueprintSummaryPanel"
 import { BlueprintTable } from "@/components/blueprint/BlueprintTable"
 import { BlueprintValidation } from "@/components/blueprint/BlueprintValidation"
+import { useWorkspace } from "@/contexts/WorkspaceContext"
 
 const container: Variants = {
   hidden: {},
@@ -27,21 +28,45 @@ const item: Variants = {
 
 export function BlueprintPage() {
   const navigate = useNavigate()
+  const { selectedSubjectId, activeSubject } = useWorkspace()
 
-  const [patternValue, setPatternValue] = useState("rtmnu-btech-70")
-  const [totalMarks, setTotalMarks] = useState<number | null>(70)
-  const [customMarksInput, setCustomMarksInput] = useState("")
+  // Read paper marks from sessionStorage (set by Subject Workspace)
+  const storedPaperMarks = useMemo(() => {
+    try {
+      const v = sessionStorage.getItem("paperflow.paperMarks")
+      return v ? Number(v) : null
+    } catch {
+      return null
+    }
+  }, [])
+
+  const initialMarks = storedPaperMarks ?? 70
+  const initialPattern = initialMarks === 35 ? "rtmnu-btech-35" : "rtmnu-btech-70"
+
+  const [patternValue, setPatternValue] = useState(initialPattern)
+  const [totalMarks, setTotalMarks] = useState<number | null>(initialMarks)
   const [marksError, setMarksError] = useState("")
   const [locked, setLocked] = useState(false)
+  const [subjectMismatch, setSubjectMismatch] = useState(false)
 
   const effectiveTotalMarks = useMemo(() => {
     if (totalMarks !== null && totalMarks > 0) return totalMarks
     return null
   }, [totalMarks])
 
+  // Load persisted blueprint and verify subject match
+  const persistedBlueprint = useMemo(() => loadBlueprint(), [])
+  useEffect(() => {
+    if (persistedBlueprint && selectedSubjectId && persistedBlueprint.subjectId && persistedBlueprint.subjectId !== selectedSubjectId) {
+      setSubjectMismatch(true)
+    } else {
+      setSubjectMismatch(false)
+    }
+  }, [persistedBlueprint, selectedSubjectId])
+
   const blueprint = useMemo(
-    () => buildBlueprint(patternValue, effectiveTotalMarks ?? undefined),
-    [patternValue, effectiveTotalMarks],
+    () => buildBlueprint(patternValue, effectiveTotalMarks ?? undefined, selectedSubjectId ?? undefined),
+    [patternValue, effectiveTotalMarks, selectedSubjectId],
   )
 
   useEffect(() => {
@@ -51,14 +76,12 @@ export function BlueprintPage() {
   const handleTotalMarksChange = useCallback(
     (marks: number) => {
       setTotalMarks(marks)
-      setCustomMarksInput("")
       setMarksError("")
     },
     [],
   )
 
   const handleCustomMarksChange = useCallback((value: string) => {
-    setCustomMarksInput(value)
     const num = Number(value.trim())
     if (value.trim() === "") {
       setTotalMarks(null)
@@ -87,6 +110,23 @@ export function BlueprintPage() {
       animate="show"
       className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
     >
+      {subjectMismatch && (
+        <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          Blueprint subject (<strong>{persistedBlueprint?.subjectId}</strong>) does not match the currently selected subject (<strong>{selectedSubjectId}</strong>). Please review or create a new blueprint for this subject.
+        </motion.div>
+      )}
+
+      {activeSubject && !subjectMismatch && (
+        <motion.div variants={item} className="text-xs text-muted-foreground">
+          Active subject: <strong>{activeSubject.name}</strong> ({activeSubject.code}) · Semester {activeSubject.semester}
+          {totalMarks !== null && (
+            <span className="ml-2 px-2 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-medium">
+              Paper Total: {totalMarks} Marks
+            </span>
+          )}
+        </motion.div>
+      )}
+
       <motion.div variants={item}>
         <BlueprintHero
           maximumMarks={effectiveTotalMarks ?? blueprint.maximumMarks}

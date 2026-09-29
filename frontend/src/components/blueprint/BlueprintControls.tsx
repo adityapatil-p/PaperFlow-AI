@@ -1,7 +1,7 @@
 import { FileText, Lock, SlidersHorizontal, Target } from "lucide-react"
 
 import { PAPER_PATTERN_OPTIONS } from "@/lib/paper-pattern"
-import { TOTAL_MARKS_PRESETS, validateTotalMarks } from "@/lib/blueprint"
+import { TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
 import { Select } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { FormField } from "@/components/workspace/create-workspace/FormField"

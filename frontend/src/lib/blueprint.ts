@@ -45,6 +45,8 @@ export interface Blueprint {
   totalQuestions: number
   choiceQuestions: number
   validationErrors: string[]
+  /** Canonical subject ID this blueprint belongs to */
+  subjectId?: string
 }
 
 const BLOOM_DEFAULTS: BloomLevel[] = ["remember", "understand", "apply", "analyze", "evaluate", "create"]
@@ -58,7 +60,7 @@ function assignDifficulty(groupIndex: number, subIndex: number): Difficulty {
   return DIFFICULTY_DEFAULTS[(groupIndex + subIndex) % DIFFICULTY_DEFAULTS.length]
 }
 
-export function buildBlueprint(patternValue: string, totalMarks?: number): Blueprint {
+export function buildBlueprint(patternValue: string, totalMarks?: number, subjectId?: string): Blueprint {
   const pattern = findPattern(patternValue)
   if (!pattern) {
     return {
@@ -74,6 +76,7 @@ export function buildBlueprint(patternValue: string, totalMarks?: number): Bluep
       totalQuestions: 0,
       choiceQuestions: 0,
       validationErrors: [`Unknown pattern: "${patternValue}".`],
+      subjectId,
     }
   }
 
@@ -128,6 +131,7 @@ export function buildBlueprint(patternValue: string, totalMarks?: number): Bluep
     totalQuestions,
     choiceQuestions,
     validationErrors,
+    subjectId,
   }
 }
 

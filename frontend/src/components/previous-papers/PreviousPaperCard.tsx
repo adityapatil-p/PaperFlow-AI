@@ -134,7 +134,13 @@ export function PreviousPaperCard({
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-3.5">
         <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground/80">
           <Clock className="size-3.5" aria-hidden="true" />
-          {paper.questionCount} questions · {paper.pages} pages
+          {paper.questionCount && paper.questionCount > 0 ? (
+            <>{paper.questionCount} questions extracted</>
+          ) : (
+            <span className="italic">Question extraction pending</span>
+          )}
+          {" · "}
+          {paper.pages > 0 ? <>{paper.pages} pages</> : <span>PDF accessible</span>}
         </span>
         <div className="flex items-center gap-1">
           {paper.sourceUrl && (

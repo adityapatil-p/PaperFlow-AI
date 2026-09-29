@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import {
   CheckCircle2,
+  ExternalLink,
   FileQuestion,
   HelpCircle,
   History,
@@ -18,10 +19,12 @@ import { cn } from "@/lib/utils"
 import {
   BLOOM_TONE,
   DIFFICULTY_TONE,
+  EXTRACTION_STATUS_TONE,
   VERIFICATION_TONE,
   bloomLevelLabel,
   difficultyLabel,
   examTypeLabel,
+  extractionStatusLabel,
   formatDateLabel,
   questionTypeLabel,
   subjectLabel,
@@ -30,6 +33,7 @@ import {
 } from "@/lib/question-bank"
 import { QuestionStatusBadge } from "@/components/question-bank/QuestionStatusBadge"
 import { QuestionTag } from "@/components/question-bank/QuestionTag"
+import { Button } from "@/components/ui/button"
 
 function SectionLabel({
   icon: Icon,
@@ -200,6 +204,25 @@ export function QuestionDetails({
                   {verificationLabel(question.verificationStatus)}
                 </QuestionTag>
               </MetaTile>
+              <MetaTile label="Extraction">
+                {question.extractionStatus ? (
+                  <QuestionTag className={EXTRACTION_STATUS_TONE[question.extractionStatus]}>
+                    {extractionStatusLabel(question.extractionStatus)}
+                  </QuestionTag>
+                ) : (
+                  <MetaValue>—</MetaValue>
+                )}
+              </MetaTile>
+              {question.questionNumber ? (
+                <MetaTile label="Question Number">
+                  <MetaValue>Q{question.questionNumber}</MetaValue>
+                </MetaTile>
+              ) : null}
+              {question.sourcePage ? (
+                <MetaTile label="Source Page">
+                  <MetaValue>Page {question.sourcePage}</MetaValue>
+                </MetaTile>
+              ) : null}
               <MetaTile label="Created Date">
                 <MetaValue>{formatDateLabel(question.createdAt)}</MetaValue>
               </MetaTile>
@@ -207,6 +230,21 @@ export function QuestionDetails({
                 <MetaValue>{formatDateLabel(question.updatedAt)}</MetaValue>
               </MetaTile>
             </div>
+
+            {question.paperSource?.sourceUrl ? (
+              <div>
+                <SectionLabel icon={ExternalLink}>Source Paper</SectionLabel>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => window.open(question.paperSource!.sourceUrl, "_blank", "noopener,noreferrer")}
+                >
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  View Source Paper PDF
+                </Button>
+              </div>
+            ) : null}
 
             <div>
               <SectionLabel icon={Tags}>Keywords</SectionLabel>

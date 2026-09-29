@@ -12,6 +12,9 @@ import { GeneratePaperHero } from "@/components/generate-paper/GeneratePaperHero
 import { GenerationProgress } from "@/components/generate-paper/GenerationProgress"
 import { PaperEditor } from "@/components/generate-paper/PaperEditor"
 import { PaperSetSelector } from "@/components/generate-paper/PaperSetSelector"
+import { useWorkspace } from "@/contexts/WorkspaceContext"
+import { SEED_QUESTIONS } from "@/lib/question-bank"
+import { AlertCircle } from "lucide-react"
 
 const container: Variants = {
   hidden: {},
@@ -28,18 +31,36 @@ const item: Variants = {
 const GENERATION_DURATION = 3600
 
 export function GeneratePaperPage() {
+  const { selectedSubjectId, activeSubject } = useWorkspace()
   const [set, setSet] = useState<PaperSet>("A")
-  const [status, setStatus] = useState<"idle" | "generating" | "ready">("idle")
+  const [status, setStatus] = useState<"idle" | "generating" | "ready" | "error">("idle")
   const [stage, setStage] = useState(0)
   const [progress, setProgress] = useState(0)
   const [editedPaper, setEditedPaper] = useState<GeneratedPaper | null>(null)
   const [originalPaper, setOriginalPaper] = useState<GeneratedPaper | null>(null)
   const [runId, setRunId] = useState(0)
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null)
+  const [subjectMismatch, setSubjectMismatch] = useState(false)
+  const [generationError, setGenerationError] = useState<string | null>(null)
+
+  // Filter questions for the selected subject
+  const subjectQuestions = useMemo(() => {
+    if (!selectedSubjectId) return []
+    return SEED_QUESTIONS.filter(q => q.subject === selectedSubjectId || q.subjectId === selectedSubjectId)
+  }, [selectedSubjectId])
+
+  const persistedBlueprint = useMemo(() => loadBlueprint(), [])
+  useEffect(() => {
+    if (persistedBlueprint && selectedSubjectId && persistedBlueprint.subjectId && persistedBlueprint.subjectId !== selectedSubjectId) {
+      setSubjectMismatch(true)
+    } else {
+      setSubjectMismatch(false)
+    }
+  }, [persistedBlueprint, selectedSubjectId])
 
   const blueprint = useMemo(
-    () => loadBlueprint() ?? buildBlueprint("rtmnu-btech-70"),
-    [],
+    () => loadBlueprint() ?? buildBlueprint("rtmnu-btech-70", undefined, selectedSubjectId ?? undefined),
+    [selectedSubjectId],
   )
 
   useEffect(() => {
@@ -52,19 +73,32 @@ export function GeneratePaperPage() {
       setStage(Math.min(3, Math.floor((elapsed / GENERATION_DURATION) * 4)))
       if (elapsed >= GENERATION_DURATION) {
         window.clearInterval(interval)
-        const generated = generatePaper(blueprint, set)
-        const cloned = structuredClone(generated)
-        setOriginalPaper(cloned)
-        setEditedPaper(cloned)
-        setProgress(100)
-        setStage(3)
-        setStatus("ready")
+        try {
+          const generated = generatePaper(blueprint, set, selectedSubjectId ?? undefined, subjectQuestions)
+          const cloned = structuredClone(generated)
+          setOriginalPaper(cloned)
+          setEditedPaper(cloned)
+          setProgress(100)
+          setStage(3)
+          setStatus("ready")
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Generation failed"
+          setGenerationError(message)
+          setStatus("error")
+        }
       }
     }, 40)
     return () => window.clearInterval(interval)
-  }, [status, runId, blueprint, set])
+  }, [status, runId, blueprint, set, selectedSubjectId, subjectQuestions])
 
   function startGenerate() {
+    if (subjectMismatch || !selectedSubjectId) return
+    if (subjectQuestions.length === 0) {
+      setGenerationError("No questions are currently available for this subject. Add or extract questions into the Question Bank before generating the paper.")
+      setStatus("error")
+      return
+    }
+    setGenerationError(null)
     setStatus("generating")
     setProgress(0)
     setStage(0)
@@ -92,6 +126,28 @@ export function GeneratePaperPage() {
       animate="show"
       className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
     >
+      {subjectMismatch && (
+        <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          Blueprint subject (<strong>{persistedBlueprint?.subjectId}</strong>) does not match the currently selected subject (<strong>{selectedSubjectId}</strong>). Please review or create a new blueprint for this subject.
+        </motion.div>
+      )}
+
+      {generationError && (
+        <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 flex items-start gap-3 text-sm text-destructive">
+          <AlertCircle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <p className="font-medium">Unable to generate paper</p>
+            <p className="mt-1">{generationError}</p>
+          </div>
+        </motion.div>
+      )}
+
+      {activeSubject && !subjectMismatch && !generationError && (
+        <motion.div variants={item} className="text-xs text-muted-foreground">
+          Active subject: <strong>{activeSubject.name}</strong> ({activeSubject.code}) · Semester {activeSubject.semester}
+        </motion.div>
+      )}
+
       <motion.div variants={item}>
         <GeneratePaperHero maximumMarks={blueprint.maximumMarks} set={set} />
       </motion.div>

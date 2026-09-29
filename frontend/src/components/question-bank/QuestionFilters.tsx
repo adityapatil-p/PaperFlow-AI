@@ -4,9 +4,11 @@ import {
   BLOOM_LEVEL_OPTIONS,
   DIFFICULTY_OPTIONS,
   EMPTY_FILTERS,
+  EXTRACTION_STATUS_OPTIONS,
   QUESTION_TYPE_OPTIONS,
   STATUS_OPTIONS,
   SUBJECT_OPTIONS,
+  VERIFICATION_OPTIONS,
   getUnitsForSubject,
   type QuestionFiltersState,
 } from "@/lib/question-bank"
@@ -104,6 +106,23 @@ export function QuestionFilters({
           onValueChange={(next) => update("status", next)}
           options={STATUS_OPTIONS}
           placeholder="Status"
+        />
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <Select
+          aria-label="Filter by verification status"
+          value={filters.verificationStatus}
+          onValueChange={(next) => update("verificationStatus", next)}
+          options={VERIFICATION_OPTIONS}
+          placeholder="Verification"
+        />
+        <Select
+          aria-label="Filter by extraction status"
+          value={filters.extractionStatus}
+          onValueChange={(next) => update("extractionStatus", next)}
+          options={EXTRACTION_STATUS_OPTIONS}
+          placeholder="Extraction"
         />
       </div>
 

@@ -3,10 +3,10 @@ import type { LucideIcon } from "lucide-react"
 import {
   BarChart3,
   BookOpenCheck,
+  CheckCircle2,
   Database,
-  FilePlus2,
   Layers,
-  TrendingUp,
+  ListChecks,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -78,6 +78,11 @@ function SegmentedBar({
 export function QuestionAnalytics({ questions }: { questions: Question[] }) {
   const total = questions.length
 
+  const verifiedCount = questions.filter((q) => q.verificationStatus === "verified").length
+  const classifiedCount = questions.filter(
+    (q) => q.bloomLevel !== ("understand" as string) || q.co !== "",
+  ).length
+
   const bloomCounts = BLOOM_LEVEL_OPTIONS.reduce<Record<string, number>>((acc, option) => {
     acc[option.value] = questions.filter((q) => q.bloomLevel === option.value).length
     return acc
@@ -92,21 +97,27 @@ export function QuestionAnalytics({ questions }: { questions: Question[] }) {
     (option) => difficultyCounts[option.value] > 0,
   ).length
 
-  const unitsCovered = new Set(questions.map((q) => `${q.subject} · ${q.unit}`))
-  const totalUnits = SUBJECTS.reduce((sum, subject) => sum + subject.units.length, 0)
-
-  const mostUsed = questions.reduce<Question | null>(
-    (best, question) => (best === null || question.usageCount > best.usageCount ? question : best),
-    null,
-  )
-
-  const recentlyImported = questions.filter((question) =>
-    question.recentEdits.some((entry) => entry.action.toLowerCase().includes("import")),
-  ).length
+  const subjectsCovered = new Set(questions.map((q) => q.subject))
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
       <StatCard icon={Database} label="Total Questions" value={total} />
+
+      <StatCard icon={CheckCircle2} label="Verified Questions" value={verifiedCount}>
+        <p className="line-clamp-1 text-[11px] leading-relaxed text-muted-foreground">
+          {verifiedCount > 0
+            ? "sourced from real papers"
+            : "extraction pending"}
+        </p>
+      </StatCard>
+
+      <StatCard icon={ListChecks} label="Classified Questions" value={classifiedCount}>
+        <p className="line-clamp-1 text-[11px] leading-relaxed text-muted-foreground">
+          {classifiedCount > 0
+            ? "with Bloom + CO mapping"
+            : "pending classification"}
+        </p>
+      </StatCard>
 
       <StatCard icon={Layers} label="Bloom Coverage" value={`${bloomUsed}/${BLOOM_LEVEL_OPTIONS.length}`}>
         <SegmentedBar
@@ -117,6 +128,15 @@ export function QuestionAnalytics({ questions }: { questions: Question[] }) {
         />
       </StatCard>
 
+      <StatCard icon={BookOpenCheck} label="Subjects Covered" value={`${subjectsCovered.size}/${SUBJECTS.length}`}>
+        <SegmentedBar
+          segments={[
+            { value: subjectsCovered.size, className: "bg-primary" },
+            { value: Math.max(0, SUBJECTS.length - subjectsCovered.size), className: "bg-muted" },
+          ]}
+        />
+      </StatCard>
+
       <StatCard icon={BarChart3} label="Difficulty Mix" value={`${difficultyUsed}/${DIFFICULTY_OPTIONS.length}`}>
         <SegmentedBar
           segments={DIFFICULTY_OPTIONS.map((option) => ({
@@ -124,31 +144,6 @@ export function QuestionAnalytics({ questions }: { questions: Question[] }) {
             className: DIFFICULTY_TONE[option.value as Difficulty],
           }))}
         />
-      </StatCard>
-
-      <StatCard icon={BookOpenCheck} label="Units Covered" value={`${unitsCovered.size}/${totalUnits}`}>
-        <SegmentedBar
-          segments={[
-            { value: unitsCovered.size, className: "bg-primary" },
-            { value: Math.max(0, totalUnits - unitsCovered.size), className: "bg-muted" },
-          ]}
-        />
-      </StatCard>
-
-      <StatCard icon={FilePlus2} label="Recently Imported" value={recentlyImported}>
-        <p className="line-clamp-1 text-[11px] leading-relaxed text-muted-foreground">
-          {recentlyImported > 0
-            ? "from uploaded question files"
-            : "no imports this session"}
-        </p>
-      </StatCard>
-
-      <StatCard icon={TrendingUp} label="Most Used Question" value={mostUsed ? mostUsed.usageCount : "—"}>
-        {mostUsed ? (
-          <p className="line-clamp-1 text-[11px] leading-relaxed text-muted-foreground">
-            {mostUsed.text}
-          </p>
-        ) : null}
       </StatCard>
     </div>
   )

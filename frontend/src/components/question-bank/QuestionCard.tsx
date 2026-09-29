@@ -7,6 +7,7 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
+  Check,
   Copy,
   Pencil,
   Repeat,
@@ -17,10 +18,12 @@ import { cn } from "@/lib/utils"
 import {
   BLOOM_TONE,
   DIFFICULTY_TONE,
+  EXTRACTION_STATUS_TONE,
   VERIFICATION_TONE,
   bloomLevelLabel,
   difficultyLabel,
   examTypeLabel,
+  extractionStatusLabel,
   formatDateLabel,
   questionTypeLabel,
   subjectLabel,
@@ -69,7 +72,9 @@ function ActionButton({
 export function QuestionCard({
   question,
   isSelected,
+  isChecked,
   onSelect,
+  onToggleCheck,
   onEdit,
   onDuplicate,
   onArchive,
@@ -77,7 +82,9 @@ export function QuestionCard({
 }: {
   question: Question
   isSelected: boolean
+  isChecked?: boolean
   onSelect: () => void
+  onToggleCheck?: () => void
   onEdit: () => void
   onDuplicate: () => void
   onArchive: () => void
@@ -105,9 +112,29 @@ export function QuestionCard({
       )}
     >
       <div className="flex items-start justify-between gap-4">
-        <p className="min-w-0 flex-1 text-[15px] font-medium leading-relaxed tracking-tight text-foreground">
-          {question.text}
-        </p>
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          {onToggleCheck ? (
+            <button
+              type="button"
+              aria-label={isChecked ? "Deselect question" : "Select question"}
+              onClick={(event) => {
+                event.stopPropagation()
+                onToggleCheck()
+              }}
+              className={cn(
+                "mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition-colors",
+                isChecked
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-transparent hover:border-primary/50",
+              )}
+            >
+              {isChecked ? <Check className="size-3" aria-hidden="true" /> : null}
+            </button>
+          ) : null}
+          <p className="min-w-0 flex-1 text-[15px] font-medium leading-relaxed tracking-tight text-foreground">
+            {question.text}
+          </p>
+        </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <QuestionStatusBadge status={question.status} />
         </div>
@@ -167,7 +194,23 @@ export function QuestionCard({
         <QuestionTag className={VERIFICATION_TONE[question.verificationStatus]} dot>
           {verificationLabel(question.verificationStatus)}
         </QuestionTag>
+        {question.extractionStatus ? (
+          <QuestionTag className={EXTRACTION_STATUS_TONE[question.extractionStatus]}>
+            {extractionStatusLabel(question.extractionStatus)}
+          </QuestionTag>
+        ) : null}
       </div>
+
+      {question.sourcePage || question.questionNumber ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground/80">
+          {question.questionNumber ? (
+            <span>Q{question.questionNumber}</span>
+          ) : null}
+          {question.sourcePage ? (
+            <span>Page {question.sourcePage}</span>
+          ) : null}
+        </div>
+      ) : null}
 
       {question.keywords.length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5">

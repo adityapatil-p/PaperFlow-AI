@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
-import { FilePlus2, BookOpen } from "lucide-react"
+import { FilePlus2, BookOpen, FileText } from "lucide-react"
 
 import { WorkspaceHero } from "@/components/workspace/WorkspaceHero"
 import { SubjectSelector } from "@/components/workspace/SubjectSelector"
@@ -8,7 +8,10 @@ import { AcademicOverview } from "@/components/workspace/AcademicOverview"
 import { SecondaryActions } from "@/components/workspace/QuickActions"
 import { RecentPapersSection } from "@/components/workspace/RecentPapersSection"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
+import { TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
+import { useState } from "react"
 
 const container: Variants = {
   hidden: {},
@@ -32,6 +35,8 @@ export function WorkspaceHome() {
     setSelectedSubject,
   } = useWorkspace()
 
+  const [paperMarks, setPaperMarks] = useState<number>(70)
+
   const handleYearChange = (year: number) => {
     setSelectedSubject(year, 0, "")
   }
@@ -46,6 +51,13 @@ export function WorkspaceHome() {
     if (selectedYear && selectedSemester) {
       setSelectedSubject(selectedYear, selectedSemester, subjectId)
     }
+  }
+
+  const handleGenerate = () => {
+    try {
+      sessionStorage.setItem("paperflow.paperMarks", String(paperMarks))
+    } catch {}
+    navigate("/workspace/blueprint")
   }
 
   return (
@@ -88,13 +100,44 @@ export function WorkspaceHome() {
                 <Button
                   size="lg"
                   className="gap-2 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35 w-full sm:w-auto"
-                  onClick={() => navigate("/workspace/generate-paper")}
+                  onClick={() => navigate("/workspace/blueprint")}
                 >
                   <FilePlus2 className="size-4" aria-hidden="true" />
                   Generate Question Paper
                 </Button>
               </div>
             </div>
+          </motion.div>
+
+          <motion.div variants={item}>
+            <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm sm:p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <FileText className="size-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-base font-semibold tracking-tight text-foreground">Paper Configuration</h2>
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">Set the total marks for the paper you want to generate.</p>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <Select
+                  aria-label="Paper total marks"
+                  value={String(paperMarks)}
+                  onValueChange={(v) => setPaperMarks(Number(v))}
+                  options={TOTAL_MARKS_PRESETS.map((m) => ({ value: String(m), label: `${m} marks` }))}
+                  placeholder="Select marks"
+                />
+                <Button
+                  size="lg"
+                  className="gap-2 shadow-lg shadow-primary/25 transition-shadow hover:shadow-primary/35 w-full sm:w-auto"
+                  onClick={handleGenerate}
+                >
+                  <FilePlus2 className="size-4" aria-hidden="true" />
+                  Generate Question Paper
+                </Button>
+              </div>
+            </section>
           </motion.div>
 
           <motion.div variants={item}>

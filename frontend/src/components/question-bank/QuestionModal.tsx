@@ -6,6 +6,7 @@ import {
   DIFFICULTY_OPTIONS,
   QUESTION_TYPE_OPTIONS,
   SUBJECT_OPTIONS,
+  getCOOptions,
   getUnitsForSubject,
   type BloomLevel,
   type Difficulty,
@@ -31,6 +32,8 @@ interface DraftQuestion {
   co: string
   keywords: string
   source: string
+  sourcePage: string
+  questionNumber: string
 }
 
 const EMPTY_DRAFT: DraftQuestion = {
@@ -45,6 +48,8 @@ const EMPTY_DRAFT: DraftQuestion = {
   co: "",
   keywords: "",
   source: "",
+  sourcePage: "",
+  questionNumber: "",
 }
 
 function draftFromQuestion(question: Question): DraftQuestion {
@@ -60,6 +65,8 @@ function draftFromQuestion(question: Question): DraftQuestion {
     co: question.co,
     keywords: question.keywords.join(", "),
     source: question.source,
+    sourcePage: question.sourcePage ? String(question.sourcePage) : "",
+    questionNumber: question.questionNumber ?? "",
   }
 }
 
@@ -101,6 +108,11 @@ export function QuestionModal({
     [draft.subject],
   )
 
+  const coOptions = useMemo(
+    () => getCOOptions(draft.subject),
+    [draft.subject],
+  )
+
   const isValid = draft.text.trim().length > 0 && draft.subject.length > 0
 
   function update(key: keyof DraftQuestion, next: string) {
@@ -125,6 +137,8 @@ export function QuestionModal({
           co: draft.co.trim(),
           keywords: parseKeywords(draft.keywords),
           source: draft.source.trim(),
+          sourcePage: draft.sourcePage ? Number(draft.sourcePage) : undefined,
+          questionNumber: draft.questionNumber.trim() || undefined,
           updatedAt: date,
           recentEdits: [
             { id: crypto.randomUUID(), action: "Question updated", date },
@@ -146,6 +160,8 @@ export function QuestionModal({
           co: draft.co.trim(),
           keywords: parseKeywords(draft.keywords),
           source: draft.source.trim(),
+          sourcePage: draft.sourcePage ? Number(draft.sourcePage) : undefined,
+          questionNumber: draft.questionNumber.trim() || undefined,
           createdAt: date,
           updatedAt: date,
           usageCount: 0,
@@ -268,13 +284,14 @@ export function QuestionModal({
             />
           </FormField>
 
-          <FormField label="CO Mapping" htmlFor="qb-co" hint="e.g. CO1, CO2">
-            <Input
+          <FormField label="CO Mapping" htmlFor="qb-co" hint="Select from subject's course outcomes.">
+            <Select
               id="qb-co"
               value={draft.co}
-              placeholder="e.g. CO1"
-              autoComplete="off"
-              onChange={(event) => update("co", event.target.value)}
+              onValueChange={(next) => update("co", next)}
+              options={coOptions.length > 0 ? coOptions : [{ value: draft.co, label: draft.co || "Select CO" }]}
+              placeholder={draft.subject ? "Select CO" : "Select subject first"}
+              disabled={!draft.subject}
             />
           </FormField>
 
@@ -282,9 +299,30 @@ export function QuestionModal({
             <Input
               id="qb-source"
               value={draft.source}
-              placeholder="e.g. DS Paper 2024"
+              placeholder="e.g. RTMNU Winter 2023"
               autoComplete="off"
               onChange={(event) => update("source", event.target.value)}
+            />
+          </FormField>
+
+          <FormField label="Question Number" htmlFor="qb-question-number" hint="Question number in the source paper.">
+            <Input
+              id="qb-question-number"
+              value={draft.questionNumber}
+              placeholder="e.g. 1(a)"
+              autoComplete="off"
+              onChange={(event) => update("questionNumber", event.target.value)}
+            />
+          </FormField>
+
+          <FormField label="Source Page" htmlFor="qb-source-page" hint="Page number in the source PDF.">
+            <Input
+              id="qb-source-page"
+              value={draft.sourcePage}
+              inputMode="numeric"
+              pattern="[0-9]*"
+              placeholder="e.g. 3"
+              onChange={(event) => update("sourcePage", event.target.value.replace(/\D/g, ""))}
             />
           </FormField>
         </div>

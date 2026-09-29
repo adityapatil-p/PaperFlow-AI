@@ -2,6 +2,8 @@ import type {
   Blueprint,
 } from "@/lib/blueprint"
 import { paperToText } from "@/lib/paper-editor"
+import { getSubjectById } from "@/lib/academic-subjects"
+import type { Question } from "@/lib/question-bank"
 
 export type PaperSet = "A" | "B" | "C"
 
@@ -189,7 +191,19 @@ export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQue
   })
 }
 
-export function generatePaper(blueprint: Blueprint, set: PaperSet): GeneratedPaper {
+export function generatePaper(blueprint: Blueprint, set: PaperSet, subjectId?: string, questions: Question[] = []): GeneratedPaper {
+  // Filter questions for the selected subject
+  const subjectQuestions = questions.filter(q => q.subject === subjectId || q.subjectId === subjectId)
+  
+  if (subjectQuestions.length === 0) {
+    throw new Error(`No questions available for subject ${subjectId}`)
+  }
+
+  // For now, we do not implement full blueprint-driven selection.
+  // Generation is blocked until real question-bank integration.
+  throw new Error('Question-bank driven generation not yet implemented. Please add questions to the Question Bank.')
+
+  // The following code is kept for future implementation but unreachable.
   let poolOffset = SET_INDEX[set] * 7
   const usedIndicesPerPool: Record<string, Set<number>> = {
     mcq: new Set(),
@@ -234,14 +248,14 @@ export function generatePaper(blueprint: Blueprint, set: PaperSet): GeneratedPap
 
   return {
     set,
-    metadata: buildMetadata(blueprint, questionGroups),
+    metadata: buildMetadata(blueprint, questionGroups, subjectId),
     blueprint,
     questionGroups,
     generatedAt: new Date().toLocaleString(),
   }
 }
 
-export function buildMetadata(blueprint: Blueprint, questionGroups?: PaperQuestionGroup[]): PaperMetadata {
+export function buildMetadata(blueprint: Blueprint, questionGroups?: PaperQuestionGroup[], subjectId?: string): PaperMetadata {
   let instructionText = "Solve as per instructions."
   if (questionGroups) {
     const orPairs: string[] = []
@@ -258,6 +272,8 @@ export function buildMetadata(blueprint: Blueprint, questionGroups?: PaperQuesti
     }
   }
 
+  const subject = subjectId ? getSubjectById(subjectId) : null
+
   return {
     logo: "",
     college: "Nagpur Institute of Technology",
@@ -265,11 +281,11 @@ export function buildMetadata(blueprint: Blueprint, questionGroups?: PaperQuesti
     examination: "Mid Semester Test - 1",
     programme: "B.Tech",
     branch: "Computer Sci. & Engineering",
-    semester: "Semester - VII",
+    semester: subject ? `Semester - ${subject.semester}` : "Semester - VII",
     scheme: "CBCS",
-    subject: "Data Structures & Algorithms",
-    subjectCode: "CS-401",
-    date: "29/07/2026",
+    subject: subject?.name ?? "Subject",
+    subjectCode: subject?.code ?? "CODE",
+    date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }),
     time: "10 AM to 11:30 AM",
     maximumMarks: blueprint.maximumMarks,
     instructions: [
@@ -279,11 +295,7 @@ export function buildMetadata(blueprint: Blueprint, questionGroups?: PaperQuesti
       "Draw neat and labelled diagrams wherever necessary.",
     ],
     showCourseOutcomes: false,
-    courseOutcomes: [
-      "CO1: Apply basic data structure operations.",
-      "CO2: Analyze algorithm complexity.",
-      "CO3: Design tree and graph algorithms.",
-    ],
+    courseOutcomes: subject?.courseOutcomes?.map((co) => `${co.code}: ${co.description}`) ?? [],
     footerText: "**** Best Luck ****",
   }
 }

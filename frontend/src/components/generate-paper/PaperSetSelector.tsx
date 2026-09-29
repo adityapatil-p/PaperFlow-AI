@@ -18,7 +18,7 @@ export function PaperSetSelector({
 }: {
   value: PaperSet
   onChange: (set: PaperSet) => void
-  status: "idle" | "generating" | "ready"
+  status: "idle" | "generating" | "ready" | "error"
   onGenerate: () => void
 }) {
   const disabled = status === "generating"
