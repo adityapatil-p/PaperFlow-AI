@@ -38,7 +38,9 @@ function today() {
 export function GeneratedPapersPage() {
   const navigate = useNavigate()
 
-  const [records, setRecords] = useState<GeneratedPaperRecord[]>(GENERATED_PAPER_SEED)
+  // Filter out demo records - only show real generated papers
+  const initialRecords = GENERATED_PAPER_SEED.filter((r) => !r.isDemo)
+  const [records, setRecords] = useState<GeneratedPaperRecord[]>(initialRecords)
   const [filters, setFilters] = useState<GeneratedPaperFiltersState>(
     EMPTY_GENERATED_PAPER_FILTERS,
   )

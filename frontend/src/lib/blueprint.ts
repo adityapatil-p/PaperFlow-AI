@@ -1,4 +1,7 @@
-import type { BloomLevel, Difficulty } from "@/lib/question-bank"
+import {
+  type BloomLevel,
+  type Difficulty,
+} from "@/lib/question-bank"
 import {
   findPattern,
   patternValidationErrors,
@@ -8,6 +11,8 @@ import {
 } from "@/lib/paper-pattern"
 
 export type { QuestionGroupType, SubQuestionType }
+export type { BloomLevel } from "@/lib/question-bank"
+export { BLOOM_LEVEL_OPTIONS } from "@/lib/question-bank"
 
 export interface BlueprintSubQuestion {
   label: string
@@ -31,6 +36,55 @@ export interface BlueprintQuestionGroup {
   totalMarks: number
 }
 
+// ===== New Blueprint Engine Types =====
+
+export type QuestionType = 
+  | "mcq"
+  | "very-short-answer"
+  | "short-answer"
+  | "long-answer"
+  | "descriptive"
+  | "case-study"
+
+export interface BlueprintSection {
+  id: string
+  label: string
+  questionType: QuestionType
+  questionCount: number
+  marksPerQuestion: number
+  totalMarks: number
+}
+
+export interface UnitDistribution {
+  unitId: string
+  unitLabel: string
+  marks: number
+}
+
+export interface BloomDistribution {
+  bloomLevel: BloomLevel
+  marks: number
+}
+
+export interface CoDistribution {
+  coCode: string
+  coDescription: string
+  marks: number
+}
+
+export interface FeasibilityItem {
+  requirement: string
+  required: number
+  available: number
+  status: "ok" | "warning" | "insufficient"
+}
+
+export interface BlueprintFeasibility {
+  items: FeasibilityItem[]
+  overall: "ok" | "warning" | "insufficient"
+  message: string
+}
+
 export interface Blueprint {
   patternId: string
   patternLabel: string
@@ -47,6 +101,29 @@ export interface Blueprint {
   validationErrors: string[]
   /** Canonical subject ID this blueprint belongs to */
   subjectId?: string
+  /** Whether the blueprint is locked for paper generation */
+  locked?: boolean
+  /** The pattern value used when blueprint was locked, for validation */
+  lockedPatternValue?: string
+  /** The total marks when blueprint was locked, for validation */
+  lockedTotalMarks?: number
+  // ===== New fields for teacher-defined blueprint =====
+  /** Teacher-defined sections (paper structure) */
+  sections?: BlueprintSection[]
+  /** Unit-wise marks distribution */
+  unitDistribution?: UnitDistribution[]
+  /** Bloom-level marks distribution */
+  bloomDistribution?: BloomDistribution[]
+  /** Course Outcome marks distribution */
+  coDistribution?: CoDistribution[]
+  /** Feasibility check against Question Bank */
+  feasibility?: BlueprintFeasibility
+  /** Whether teacher has enabled unit distribution */
+  unitDistributionEnabled?: boolean
+  /** Whether teacher has enabled bloom distribution */
+  bloomDistributionEnabled?: boolean
+  /** Whether teacher has enabled CO distribution */
+  coDistributionEnabled?: boolean
 }
 
 const BLOOM_DEFAULTS: BloomLevel[] = ["remember", "understand", "apply", "analyze", "evaluate", "create"]
@@ -160,6 +237,278 @@ function validateBlueprint(
     }
   }
   return errors
+}
+
+// ===== New Validation Functions for Teacher-Defined Blueprint =====
+
+export function calculateSectionTotals(sections: BlueprintSection[]): number {
+  return sections.reduce((sum, s) => sum + s.totalMarks, 0)
+}
+
+export function validateSections(sections: BlueprintSection[], totalMarks: number): string[] {
+  const errors: string[] = []
+  if (sections.length === 0) {
+    errors.push("At least one section is required.")
+    return errors
+  }
+  for (const section of sections) {
+    if (section.questionCount <= 0) {
+      errors.push(`Section "${section.label}": question count must be greater than 0.`)
+    }
+    if (section.marksPerQuestion <= 0) {
+      errors.push(`Section "${section.label}": marks per question must be greater than 0.`)
+    }
+    const expectedTotal = section.questionCount * section.marksPerQuestion
+    if (section.totalMarks !== expectedTotal) {
+      errors.push(`Section "${section.label}": total marks (${section.totalMarks}) does not match questionCount × marksPerQuestion (${expectedTotal}).`)
+    }
+  }
+  const sectionsTotal = calculateSectionTotals(sections)
+  if (sectionsTotal !== totalMarks) {
+    errors.push(`Sections total (${sectionsTotal}) does not equal paper total marks (${totalMarks}).`)
+  }
+  return errors
+}
+
+export function validateUnitDistribution(
+  distribution: UnitDistribution[],
+  totalMarks: number,
+  enabled: boolean,
+): string[] {
+  if (!enabled) return []
+  const errors: string[] = []
+  if (distribution.length === 0) {
+    errors.push("Unit distribution is enabled but no units have been assigned marks.")
+    return errors
+  }
+  const sum = distribution.reduce((s, d) => s + d.marks, 0)
+  if (sum !== totalMarks) {
+    errors.push(`Unit distribution total (${sum}) does not equal paper total marks (${totalMarks}).`)
+  }
+  for (const d of distribution) {
+    if (d.marks < 0) {
+      errors.push(`Unit "${d.unitLabel}": marks cannot be negative.`)
+    }
+  }
+  return errors
+}
+
+export function validateBloomDistribution(
+  distribution: BloomDistribution[],
+  totalMarks: number,
+  enabled: boolean,
+): string[] {
+  if (!enabled) return []
+  const errors: string[] = []
+  if (distribution.length === 0) {
+    errors.push("Bloom distribution is enabled but no levels have been assigned marks.")
+    return errors
+  }
+  const sum = distribution.reduce((s, d) => s + d.marks, 0)
+  if (sum !== totalMarks) {
+    errors.push(`Bloom distribution total (${sum}) does not equal paper total marks (${totalMarks}).`)
+  }
+  for (const d of distribution) {
+    if (d.marks < 0) {
+      errors.push(`Bloom level "${d.bloomLevel}": marks cannot be negative.`)
+    }
+  }
+  return errors
+}
+
+export function validateCoDistribution(
+  distribution: CoDistribution[],
+  totalMarks: number,
+  enabled: boolean,
+): string[] {
+  if (!enabled) return []
+  const errors: string[] = []
+  if (distribution.length === 0) {
+    errors.push("Course Outcome distribution is enabled but no COs have been assigned marks.")
+    return errors
+  }
+  const sum = distribution.reduce((s, d) => s + d.marks, 0)
+  if (sum !== totalMarks) {
+    errors.push(`CO distribution total (${sum}) does not equal paper total marks (${totalMarks}).`)
+  }
+  for (const d of distribution) {
+    if (d.marks < 0) {
+      errors.push(`CO "${d.coCode}": marks cannot be negative.`)
+    }
+  }
+  return errors
+}
+
+// ===== Feasibility Checking =====
+
+import { getSubjectById } from "@/lib/academic-subjects"
+import { SEED_QUESTIONS } from "@/lib/question-bank"
+
+export function checkFeasibility(
+  blueprint: Blueprint,
+  questions: typeof SEED_QUESTIONS,
+): BlueprintFeasibility {
+  const subjectId = blueprint.subjectId
+  const subject = subjectId ? getSubjectById(subjectId) : undefined
+  const items: FeasibilityItem[] = []
+
+  // If no questions at all, return pending
+  if (questions.length === 0) {
+    return {
+      items: [],
+      overall: "warning",
+      message: "Question Bank feasibility is pending because no questions are currently available for this subject.",
+    }
+  }
+
+  // Filter questions for this subject
+  const subjectQuestions = questions.filter(
+    (q) => q.subjectId === subjectId || q.subject === subjectId,
+  )
+
+  if (subjectQuestions.length === 0) {
+    return {
+      items: [],
+      overall: "warning",
+      message: `No questions found in Question Bank for subject "${subject?.name ?? subjectId}".`,
+    }
+  }
+
+  // Determine required question count from blueprint structure
+  let requiredOverall = 0
+  if (blueprint.sections && blueprint.sections.length > 0) {
+    requiredOverall = blueprint.sections.reduce((sum, s) => sum + s.questionCount, 0)
+  } else {
+    // Fallback to pattern-derived total questions
+    requiredOverall = blueprint.totalQuestions ?? 0
+  }
+
+  // Overall feasibility item
+  items.push({
+    requirement: `Overall questions required (from blueprint)`,
+    required: requiredOverall,
+    available: subjectQuestions.length,
+    status: subjectQuestions.length >= requiredOverall ? "ok" : "insufficient",
+  })
+
+  // If any distribution constraints are enabled, note that per-dimension mapping is not yet supported
+  const anyDistEnabled = blueprint.unitDistributionEnabled || blueprint.bloomDistributionEnabled || blueprint.coDistributionEnabled
+  if (anyDistEnabled) {
+    items.push({
+      requirement: "Per-dimension feasibility (Unit / Bloom / CO)",
+      required: 0,
+      available: 0,
+      status: "warning",
+    })
+  }
+
+  // Overall status
+  const hasInsufficient = items.some((i) => i.status === "insufficient")
+  const overall = hasInsufficient ? "insufficient" : items.some((i) => i.status === "warning") ? "warning" : "ok"
+  const message = hasInsufficient
+    ? "Some blueprint requirements cannot be satisfied with current Question Bank."
+    : anyDistEnabled
+    ? "Overall question count feasible. Per-dimension feasibility requires Section×Unit×Bloom×CO mapping (future phase)."
+    : "Overall question count feasible."
+
+  return { items, overall, message }
+}
+
+// ===== Teacher Blueprint Builder =====
+
+export function buildTeacherBlueprint(params: {
+  subjectId: string
+  totalMarks: number
+  sections: BlueprintSection[]
+  unitDistribution?: UnitDistribution[]
+  bloomDistribution?: BloomDistribution[]
+  coDistribution?: CoDistribution[]
+  unitDistributionEnabled?: boolean
+  bloomDistributionEnabled?: boolean
+  coDistributionEnabled?: boolean
+  patternId?: string
+  patternLabel?: string
+  university?: string
+  duration?: string
+  instructions?: string[]
+}): Blueprint {
+  const {
+    subjectId,
+    totalMarks,
+    sections,
+    unitDistribution = [],
+    bloomDistribution = [],
+    coDistribution = [],
+    unitDistributionEnabled = false,
+    bloomDistributionEnabled = false,
+    coDistributionEnabled = false,
+    patternId = "custom",
+    patternLabel = "Custom Blueprint",
+    university = "",
+    duration = "3 Hours",
+    instructions = [],
+  } = params
+
+  const subject = getSubjectById(subjectId)
+  const totalUnits = subject?.units.length ?? 0
+
+  // Validate
+  const validationErrors = [
+    ...validateSections(sections, totalMarks),
+    ...validateUnitDistribution(unitDistribution, totalMarks, unitDistributionEnabled),
+    ...validateBloomDistribution(bloomDistribution, totalMarks, bloomDistributionEnabled),
+    ...validateCoDistribution(coDistribution, totalMarks, coDistributionEnabled),
+  ]
+
+  // Build a minimal questionGroups from sections for backward compatibility
+  const questionGroups: BlueprintQuestionGroup[] = sections.map((section, idx) => ({
+    number: idx + 1,
+    unit: subject?.units[idx] ?? `Section ${idx + 1}`,
+    type: "compulsory" as QuestionGroupType,
+    questions: [
+      {
+        label: `Q${idx + 1}`,
+        marks: section.totalMarks,
+        subQuestions: Array.from({ length: section.questionCount }, (_, i) => ({
+          label: `${String.fromCharCode(97 + i)}`,
+          marks: section.marksPerQuestion,
+          type: "compulsory" as SubQuestionType,
+        })),
+      },
+    ],
+    totalMarks: section.totalMarks,
+  }))
+
+  const totalQuestions = sections.reduce((sum, s) => sum + s.questionCount, 0)
+  const choiceQuestions = 0
+
+  const blueprint: Blueprint = {
+    patternId,
+    patternLabel,
+    university,
+    maximumMarks: totalMarks,
+    totalMarks,
+    duration,
+    totalUnits,
+    instructions,
+    questionGroups,
+    totalQuestions,
+    choiceQuestions,
+    validationErrors,
+    subjectId,
+    sections,
+    unitDistribution,
+    bloomDistribution,
+    coDistribution,
+    unitDistributionEnabled,
+    bloomDistributionEnabled,
+    coDistributionEnabled,
+  }
+
+  // Feasibility
+  blueprint.feasibility = checkFeasibility(blueprint, SEED_QUESTIONS)
+
+  return blueprint
 }
 
 const BLUEPRINT_STORAGE_KEY = "paperflow.blueprint.latest"

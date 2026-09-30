@@ -2,7 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
 
-import { buildBlueprint, loadBlueprint, saveBlueprint, validateTotalMarks } from "@/lib/blueprint"
+import {
+  buildBlueprint,
+  buildTeacherBlueprint,
+  loadBlueprint,
+  saveBlueprint,
+  validateTotalMarks,
+  type BlueprintSection,
+  type UnitDistribution,
+  type BloomDistribution,
+  type CoDistribution,
+} from "@/lib/blueprint"
+import { findCompatiblePattern, findPattern, hasCompatiblePattern } from "@/lib/paper-pattern"
 import { BlueprintCharts } from "@/components/blueprint/BlueprintCharts"
 import { BlueprintControls } from "@/components/blueprint/BlueprintControls"
 import { BlueprintFooter } from "@/components/blueprint/BlueprintFooter"
@@ -12,6 +23,12 @@ import { BlueprintSummaryCards } from "@/components/blueprint/BlueprintSummaryCa
 import { BlueprintSummaryPanel } from "@/components/blueprint/BlueprintSummaryPanel"
 import { BlueprintTable } from "@/components/blueprint/BlueprintTable"
 import { BlueprintValidation } from "@/components/blueprint/BlueprintValidation"
+import { SectionEditor } from "@/components/blueprint/SectionEditor"
+import { UnitDistributionEditor } from "@/components/blueprint/UnitDistributionEditor"
+import { BloomDistributionEditor } from "@/components/blueprint/BloomDistributionEditor"
+import { CoDistributionEditor } from "@/components/blueprint/CoDistributionEditor"
+import { FeasibilityPanel } from "@/components/blueprint/FeasibilityPanel"
+import { BlueprintSummary } from "@/components/blueprint/BlueprintSummary"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 
 const container: Variants = {
@@ -41,13 +58,29 @@ export function BlueprintPage() {
   }, [])
 
   const initialMarks = storedPaperMarks ?? 70
-  const initialPattern = initialMarks === 35 ? "rtmnu-btech-35" : "rtmnu-btech-70"
+  const initialPattern = hasCompatiblePattern(initialMarks)
+    ? findCompatiblePattern(initialMarks)!.value
+    : "rtmnu-btech-70"
 
   const [patternValue, setPatternValue] = useState(initialPattern)
   const [totalMarks, setTotalMarks] = useState<number | null>(initialMarks)
   const [marksError, setMarksError] = useState("")
-  const [locked, setLocked] = useState(false)
+  const [locked, setLocked] = useState(() => {
+    const pb = loadBlueprint()
+    return pb?.locked ?? false
+  })
   const [subjectMismatch, setSubjectMismatch] = useState(false)
+  const [noCompatiblePattern, setNoCompatiblePattern] = useState(false)
+
+  // Custom blueprint state
+  const [customMode, setCustomMode] = useState(false)
+  const [sections, setSections] = useState<BlueprintSection[]>([])
+  const [unitDistribution, setUnitDistribution] = useState<UnitDistribution[]>([])
+  const [bloomDistribution, setBloomDistribution] = useState<BloomDistribution[]>([])
+  const [coDistribution, setCoDistribution] = useState<CoDistribution[]>([])
+  const [unitDistEnabled, setUnitDistEnabled] = useState(false)
+  const [bloomDistEnabled, setBloomDistEnabled] = useState(false)
+  const [coDistEnabled, setCoDistEnabled] = useState(false)
 
   const effectiveTotalMarks = useMemo(() => {
     if (totalMarks !== null && totalMarks > 0) return totalMarks
@@ -62,16 +95,138 @@ export function BlueprintPage() {
     } else {
       setSubjectMismatch(false)
     }
+    // Restore custom blueprint state if present
+    if (persistedBlueprint && persistedBlueprint.sections) {
+      setCustomMode(true)
+      setSections(persistedBlueprint.sections)
+      setUnitDistribution(persistedBlueprint.unitDistribution ?? [])
+      setBloomDistribution(persistedBlueprint.bloomDistribution ?? [])
+      setCoDistribution(persistedBlueprint.coDistribution ?? [])
+      setUnitDistEnabled(persistedBlueprint.unitDistributionEnabled ?? false)
+      setBloomDistEnabled(persistedBlueprint.bloomDistributionEnabled ?? false)
+      setCoDistEnabled(persistedBlueprint.coDistributionEnabled ?? false)
+    }
   }, [persistedBlueprint, selectedSubjectId])
 
-  const blueprint = useMemo(
-    () => buildBlueprint(patternValue, effectiveTotalMarks ?? undefined, selectedSubjectId ?? undefined),
-    [patternValue, effectiveTotalMarks, selectedSubjectId],
-  )
-
+  // Auto-select compatible pattern when totalMarks changes (only in pattern mode)
   useEffect(() => {
-    saveBlueprint(blueprint)
-  }, [blueprint])
+    if (!customMode && effectiveTotalMarks !== null) {
+      if (hasCompatiblePattern(effectiveTotalMarks)) {
+        const compatiblePattern = findCompatiblePattern(effectiveTotalMarks)!
+        if (patternValue !== compatiblePattern.value) {
+          setPatternValue(compatiblePattern.value)
+          setNoCompatiblePattern(false)
+        }
+      } else {
+        setNoCompatiblePattern(true)
+      }
+    }
+  }, [customMode, effectiveTotalMarks, patternValue])
+
+  // Invalidate lock when subject or total marks change
+  useEffect(() => {
+    if (locked && (subjectMismatch || (persistedBlueprint && persistedBlueprint.subjectId !== selectedSubjectId))) {
+      setLocked(false)
+    }
+    if (locked && effectiveTotalMarks !== null && persistedBlueprint && persistedBlueprint.lockedTotalMarks !== effectiveTotalMarks) {
+      setLocked(false)
+    }
+    if (locked && patternValue !== persistedBlueprint?.lockedPatternValue) {
+      setLocked(false)
+    }
+    // Also invalidate if custom blueprint validation errors exist
+    if (locked && customMode) {
+      const customBlueprint = buildTeacherBlueprint({
+        subjectId: selectedSubjectId ?? "",
+        totalMarks: effectiveTotalMarks ?? 0,
+        sections,
+        unitDistribution,
+        bloomDistribution,
+        coDistribution,
+        unitDistributionEnabled: unitDistEnabled,
+        bloomDistributionEnabled: bloomDistEnabled,
+        coDistributionEnabled: coDistEnabled,
+      })
+      if (customBlueprint.validationErrors.length > 0) {
+        setLocked(false)
+      }
+    }
+  }, [
+    locked,
+    subjectMismatch,
+    selectedSubjectId,
+    effectiveTotalMarks,
+    patternValue,
+    persistedBlueprint,
+    customMode,
+    sections,
+    unitDistribution,
+    bloomDistribution,
+    coDistribution,
+    unitDistEnabled,
+    bloomDistEnabled,
+    coDistEnabled,
+  ])
+
+  // Clear stale blueprint from sessionStorage when pattern or totalMarks changes incompatibly
+  useEffect(() => {
+    if (persistedBlueprint && effectiveTotalMarks !== null) {
+      const pattern = findPattern(patternValue)
+      if (pattern && pattern.maximumMarks !== effectiveTotalMarks) {
+        try {
+          sessionStorage.removeItem("paperflow.blueprint.latest")
+        } catch {
+          // storage unavailable
+        }
+      }
+    }
+  }, [persistedBlueprint, patternValue, effectiveTotalMarks])
+
+  // Build blueprint based on mode
+  const blueprint = useMemo(() => {
+    if (customMode && selectedSubjectId && effectiveTotalMarks !== null) {
+      return buildTeacherBlueprint({
+        subjectId: selectedSubjectId,
+        totalMarks: effectiveTotalMarks,
+        sections,
+        unitDistribution,
+        bloomDistribution,
+        coDistribution,
+        unitDistributionEnabled: unitDistEnabled,
+        bloomDistributionEnabled: bloomDistEnabled,
+        coDistributionEnabled: coDistEnabled,
+        patternId: "custom",
+        patternLabel: "Custom Blueprint",
+        university: "Custom",
+        duration: "3 Hours",
+        instructions: [],
+      })
+    }
+    return buildBlueprint(patternValue, effectiveTotalMarks ?? undefined, selectedSubjectId ?? undefined)
+  }, [
+    customMode,
+    selectedSubjectId,
+    effectiveTotalMarks,
+    sections,
+    unitDistribution,
+    bloomDistribution,
+    coDistribution,
+    unitDistEnabled,
+    bloomDistEnabled,
+    coDistEnabled,
+    patternValue,
+  ])
+
+  // Save blueprint with lock state
+  useEffect(() => {
+    const blueprintWithLock = {
+      ...blueprint,
+      locked,
+      lockedPatternValue: locked ? (customMode ? "custom" : patternValue) : undefined,
+      lockedTotalMarks: locked ? effectiveTotalMarks ?? undefined : undefined,
+    }
+    saveBlueprint(blueprintWithLock)
+  }, [blueprint, locked, customMode, patternValue, effectiveTotalMarks])
 
   const handleTotalMarksChange = useCallback(
     (marks: number) => {
@@ -97,7 +252,27 @@ export function BlueprintPage() {
 
   const handlePatternChange = useCallback((pattern: string) => {
     setPatternValue(pattern)
+    setCustomMode(false)
   }, [])
+
+  const handleToggleCustomMode = useCallback((enabled: boolean) => {
+    setCustomMode(enabled)
+    if (enabled) {
+      // Initialize sections with a default if empty
+      if (sections.length === 0 && effectiveTotalMarks !== null) {
+        setSections([
+          {
+            id: crypto.randomUUID(),
+            label: "Section A",
+            questionType: "short-answer",
+            questionCount: Math.max(1, Math.floor(effectiveTotalMarks / 10)),
+            marksPerQuestion: 10,
+            totalMarks: Math.max(1, Math.floor(effectiveTotalMarks / 10)) * 10,
+          },
+        ])
+      }
+    }
+  }, [sections.length, effectiveTotalMarks])
 
   function handleGenerate() {
     navigate("/workspace/generate-paper")
@@ -113,6 +288,13 @@ export function BlueprintPage() {
       {subjectMismatch && (
         <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           Blueprint subject (<strong>{persistedBlueprint?.subjectId}</strong>) does not match the currently selected subject (<strong>{selectedSubjectId}</strong>). Please review or create a new blueprint for this subject.
+        </motion.div>
+      )}
+
+      {noCompatiblePattern && effectiveTotalMarks !== null && !customMode && (
+        <motion.div variants={item} className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          <strong>No compatible paper pattern is available for {effectiveTotalMarks} marks.</strong>
+          Please select a different total marks value (35 or 70) or create a custom blueprint.
         </motion.div>
       )}
 
@@ -143,6 +325,8 @@ export function BlueprintPage() {
           onPatternChange={handlePatternChange}
           onTotalMarksChange={handleTotalMarksChange}
           onCustomMarksChange={handleCustomMarksChange}
+          customMode={customMode}
+          onToggleCustomMode={handleToggleCustomMode}
         />
       </motion.div>
 
@@ -163,34 +347,92 @@ export function BlueprintPage() {
         />
       </motion.div>
 
-      <motion.div
-        variants={item}
-        className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
-      >
-        <div className="min-w-0">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                Question Group Blueprint
-              </h2>
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                Structure, marks and Bloom levels mapped per question group.
-              </p>
+      {customMode ? (
+        <>
+          <motion.div variants={item}>
+            <SectionEditor
+              sections={sections}
+              onChange={setSections}
+              locked={locked}
+              totalMarks={effectiveTotalMarks ?? 0}
+            />
+          </motion.div>
+
+          <motion.div variants={item}>
+            <UnitDistributionEditor
+              subjectId={selectedSubjectId}
+              distribution={unitDistribution}
+              onChange={setUnitDistribution}
+              enabled={unitDistEnabled}
+              onToggleEnabled={setUnitDistEnabled}
+              totalMarks={effectiveTotalMarks ?? 0}
+              locked={locked}
+            />
+          </motion.div>
+
+          <motion.div variants={item}>
+            <BloomDistributionEditor
+              distribution={bloomDistribution}
+              onChange={setBloomDistribution}
+              enabled={bloomDistEnabled}
+              onToggleEnabled={setBloomDistEnabled}
+              totalMarks={effectiveTotalMarks ?? 0}
+              locked={locked}
+            />
+          </motion.div>
+
+          <motion.div variants={item}>
+            <CoDistributionEditor
+              subjectId={selectedSubjectId}
+              distribution={coDistribution}
+              onChange={setCoDistribution}
+              enabled={coDistEnabled}
+              onToggleEnabled={setCoDistEnabled}
+              totalMarks={effectiveTotalMarks ?? 0}
+              locked={locked}
+            />
+          </motion.div>
+
+          <motion.div variants={item}>
+            <FeasibilityPanel feasibility={blueprint.feasibility} />
+          </motion.div>
+
+          <motion.div variants={item}>
+            <BlueprintSummary blueprint={blueprint} />
+          </motion.div>
+        </>
+      ) : (
+        <>
+          <motion.div
+            variants={item}
+            className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+          >
+            <div className="min-w-0">
+              <div className="mb-4 flex items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    Question Group Blueprint
+                  </h2>
+                  <p className="mt-1 text-[13px] text-muted-foreground">
+                    Structure, marks and Bloom levels mapped per question group.
+                  </p>
+                </div>
+              </div>
+              <BlueprintTable blueprint={blueprint} />
             </div>
-          </div>
-          <BlueprintTable blueprint={blueprint} />
-        </div>
 
-        <BlueprintSummaryPanel blueprint={blueprint} />
-      </motion.div>
+            <BlueprintSummaryPanel blueprint={blueprint} />
+          </motion.div>
 
-      <motion.div variants={item}>
-        <BlueprintPreview blueprint={blueprint} />
-      </motion.div>
+          <motion.div variants={item}>
+            <BlueprintPreview blueprint={blueprint} />
+          </motion.div>
 
-      <motion.div variants={item}>
-        <BlueprintCharts blueprint={blueprint} />
-      </motion.div>
+          <motion.div variants={item}>
+            <BlueprintCharts blueprint={blueprint} />
+          </motion.div>
+        </>
+      )}
 
       <motion.div variants={item}>
         <BlueprintFooter
@@ -199,6 +441,7 @@ export function BlueprintPage() {
           onEdit={() => setLocked(false)}
           onLock={() => setLocked(true)}
           onGenerate={handleGenerate}
+          disabled={customMode ? blueprint.validationErrors.length > 0 : false}
         />
       </motion.div>
     </motion.div>

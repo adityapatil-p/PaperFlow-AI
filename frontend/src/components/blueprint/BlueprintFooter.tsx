@@ -8,12 +8,14 @@ export function BlueprintFooter({
   onEdit,
   onLock,
   onGenerate,
+  disabled = false,
 }: {
   locked: boolean
   maximumMarks: number
   onEdit: () => void
   onLock: () => void
   onGenerate: () => void
+  disabled?: boolean
 }) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-clay-sm lg:flex-row lg:items-center lg:justify-between">
@@ -33,6 +35,8 @@ export function BlueprintFooter({
           <span className="text-[12px] text-muted-foreground">
             {locked
               ? `${maximumMarks}-mark blueprint is locked and ready for paper generation.`
+              : disabled
+              ? "Fix validation errors before locking."
               : "Lock the blueprint to enable paper generation."}
           </span>
         </div>
@@ -43,7 +47,7 @@ export function BlueprintFooter({
           <Pencil className="size-4" aria-hidden="true" />
           Edit Blueprint
         </Button>
-        <Button type="button" variant="secondary" onClick={onLock} disabled={locked}>
+        <Button type="button" variant="secondary" onClick={onLock} disabled={locked || disabled}>
           <Lock className="size-4" aria-hidden="true" />
           Lock Blueprint
         </Button>

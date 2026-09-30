@@ -42,6 +42,7 @@ export function GeneratePaperPage() {
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null)
   const [subjectMismatch, setSubjectMismatch] = useState(false)
   const [generationError, setGenerationError] = useState<string | null>(null)
+  const [blueprintNotLocked, setBlueprintNotLocked] = useState(false)
 
   // Filter questions for the selected subject
   const subjectQuestions = useMemo(() => {
@@ -55,6 +56,19 @@ export function GeneratePaperPage() {
       setSubjectMismatch(true)
     } else {
       setSubjectMismatch(false)
+    }
+    // Check if blueprint is locked and valid
+    if (persistedBlueprint && persistedBlueprint.locked) {
+      const patternValid = persistedBlueprint.lockedPatternValue === persistedBlueprint.patternId
+      const marksValid = persistedBlueprint.lockedTotalMarks === persistedBlueprint.totalMarks
+      const subjectValid = !selectedSubjectId || persistedBlueprint.subjectId === selectedSubjectId
+      if (patternValid && marksValid && subjectValid) {
+        setBlueprintNotLocked(false)
+      } else {
+        setBlueprintNotLocked(true)
+      }
+    } else {
+      setBlueprintNotLocked(true)
     }
   }, [persistedBlueprint, selectedSubjectId])
 
@@ -142,7 +156,13 @@ export function GeneratePaperPage() {
         </motion.div>
       )}
 
-      {activeSubject && !subjectMismatch && !generationError && (
+      {blueprintNotLocked && !subjectMismatch && !generationError && (
+        <motion.div variants={item} className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          <strong>Blueprint not locked.</strong> Please lock a valid blueprint in the Blueprint page before generating a paper.
+        </motion.div>
+      )}
+
+      {activeSubject && !subjectMismatch && !generationError && !blueprintNotLocked && (
         <motion.div variants={item} className="text-xs text-muted-foreground">
           Active subject: <strong>{activeSubject.name}</strong> ({activeSubject.code}) · Semester {activeSubject.semester}
         </motion.div>
@@ -159,7 +179,7 @@ export function GeneratePaperPage() {
       </motion.div>
 
       <motion.div variants={item}>
-        <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} />
+        <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} blueprintLocked={!blueprintNotLocked} />
       </motion.div>
 
       {status === "generating" ? (

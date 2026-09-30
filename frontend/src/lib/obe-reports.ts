@@ -51,6 +51,7 @@ export interface ObeReport {
   difficulty: Record<Difficulty, number>
   types: TypeSlice[]
   coAttainment: CoAttainment[]
+  hasRealData: boolean
 }
 
 function question(
@@ -131,7 +132,10 @@ function percentageMap<T extends string>(counts: Record<T, number>, keys: readon
   return result
 }
 
-export function buildObeReport(): ObeReport {
+export function buildObeReport(questions: ObeQuestion[] = []): ObeReport {
+  const hasRealData = questions.length > 0
+  const dataSource = hasRealData ? questions : OBE_QUESTIONS
+
   const bloomCounts = {} as Record<BloomLevel, number>
   const difficultyCounts = {} as Record<Difficulty, number>
   const typeCounts = {} as Record<QuestionType, number>
@@ -139,25 +143,27 @@ export function buildObeReport(): ObeReport {
   for (const option of DIFFICULTY_OPTIONS) difficultyCounts[option.value as Difficulty] = 0
   for (const option of QUESTION_TYPE_OPTIONS) typeCounts[option.value as QuestionType] = 0
 
-  for (const item of OBE_QUESTIONS) {
+  for (const item of dataSource) {
     bloomCounts[item.bloom] += 1
     difficultyCounts[item.difficulty] += 1
     typeCounts[item.type] += 1
   }
 
-  const totalQuestions = OBE_QUESTIONS.length
-  const readyQuestions = OBE_QUESTIONS.filter((item) => item.status === "ready").length
-  const unitsCovered = new Set(OBE_QUESTIONS.map((item) => `${item.subject}|${item.unit}`)).size
+  const totalQuestions = dataSource.length
+  const readyQuestions = dataSource.filter((item) => item.status === "ready").length
+  const unitsCovered = new Set(dataSource.map((item) => `${item.subject}|${item.unit}`)).size
   const totalUnits = SUBJECTS.reduce((sum, subject) => sum + subject.units.length, 0)
   const bloomCoverage = BLOOM_LEVEL_OPTIONS.filter(
     (option) => bloomCounts[option.value as BloomLevel] > 0,
   ).length
-  const averageConfidence = Math.round(
-    OBE_QUESTIONS.reduce((sum, item) => sum + item.confidence, 0) / totalQuestions,
-  )
-  const overallAttainment = Math.round(
-    CO_ATTAINMENT.reduce((sum, item) => sum + item.attainment, 0) / CO_ATTAINMENT.length,
-  )
+  const averageConfidence = totalQuestions > 0
+    ? Math.round(dataSource.reduce((sum, item) => sum + item.confidence, 0) / totalQuestions)
+    : 0
+  const overallAttainment = hasRealData
+    ? Math.round(
+        CO_ATTAINMENT.reduce((sum, item) => sum + item.attainment, 0) / CO_ATTAINMENT.length,
+      )
+    : 0
 
   const types: TypeSlice[] = QUESTION_TYPE_OPTIONS.map((option) => ({
     value: option.value as QuestionType,
@@ -181,16 +187,17 @@ export function buildObeReport(): ObeReport {
     totalQuestions,
     readyQuestions,
     draftQuestions: totalQuestions - readyQuestions,
-    subjects: new Set(OBE_QUESTIONS.map((item) => item.subject)).size,
-    unitsCovered,
+    subjects: hasRealData ? new Set(dataSource.map((item) => item.subject)).size : 0,
+    unitsCovered: hasRealData ? unitsCovered : 0,
     totalUnits,
-    bloomCoverage,
+    bloomCoverage: hasRealData ? bloomCoverage : 0,
     averageConfidence,
     overallAttainment,
     bloom: percentageMap(bloomCounts, BLOOM_LEVEL_OPTIONS.map((option) => option.value)),
     difficulty: percentageMap(difficultyCounts, DIFFICULTY_OPTIONS.map((option) => option.value)),
     types,
-    coAttainment: CO_ATTAINMENT,
+    coAttainment: hasRealData ? CO_ATTAINMENT : [],
+    hasRealData,
   }
 }
 

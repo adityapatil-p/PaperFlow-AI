@@ -72,7 +72,7 @@ function buildChoiceGroup(
 const RTMNU_BTECH_70: PaperPattern = {
   id: "rtmnu-btech-70",
   value: "rtmnu-btech-70",
-  label: "RTMNU B.Tech — 70 Marks",
+  label: "Standard 70-Mark Structure",
   university: "Rashtrasant Tukadoji Maharaj Nagpur University",
   program: "B.Tech",
   maximumMarks: 70,
@@ -97,7 +97,7 @@ const RTMNU_BTECH_70: PaperPattern = {
 const RTMNU_BTECH_35: PaperPattern = {
   id: "rtmnu-btech-35",
   value: "rtmnu-btech-35",
-  label: "RTMNU B.Tech — 35 Marks",
+  label: "Standard 35-Mark Structure",
   university: "Rashtrasant Tukadoji Maharaj Nagpur University",
   program: "B.Tech",
   maximumMarks: 35,
@@ -108,13 +108,29 @@ const RTMNU_BTECH_35: PaperPattern = {
     "In each group, attempt EITHER Question 1 OR Question 2.",
     "Each sub-question carries the marks indicated.",
     "Figures to the right indicate full marks.",
+    "Draw neat and labelled diagrams wherever necessary.",
   ],
   questionGroups: [
-    buildChoiceGroup(1, "Unit I", ["a", "b", "c"], 2),
-    buildChoiceGroup(2, "Unit II", ["a", "b", "c"], 2),
-    buildChoiceGroup(3, "Unit III", ["a", "b", "c"], 2),
-    buildChoiceGroup(4, "Unit IV", ["a", "b", "c"], 2),
-    buildChoiceGroup(5, "Unit V", ["a", "b"], 3),
+    { number: 1, unit: "Unit I", type: "choice", questions: [
+      { label: "Q.1", marks: 8, subQuestions: buildSubQuestions(["a", "b"], 4) },
+      { label: "Q.1", marks: 8, subQuestions: buildSubQuestions(["a", "b"], 4) },
+    ]},
+    { number: 2, unit: "Unit II", type: "choice", questions: [
+      { label: "Q.2", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
+      { label: "Q.2", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
+    ]},
+    { number: 3, unit: "Unit III", type: "choice", questions: [
+      { label: "Q.3", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
+      { label: "Q.3", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
+    ]},
+    { number: 4, unit: "Unit IV", type: "choice", questions: [
+      { label: "Q.4", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
+      { label: "Q.4", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
+    ]},
+    { number: 5, unit: "Unit V", type: "choice", questions: [
+      { label: "Q.5", marks: 6, subQuestions: buildSubQuestions(["a", "b"], 3) },
+      { label: "Q.5", marks: 6, subQuestions: buildSubQuestions(["a", "b"], 3) },
+    ]},
   ],
 }
 
@@ -129,6 +145,14 @@ export const PAPER_PATTERN_OPTIONS: PaperPatternOption[] = PAPER_PATTERNS.map((p
 
 export function findPattern(value: string): PaperPattern | undefined {
   return PAPER_PATTERNS.find((pattern) => pattern.value === value)
+}
+
+export function findCompatiblePattern(totalMarks: number): PaperPattern | undefined {
+  return PAPER_PATTERNS.find((pattern) => pattern.maximumMarks === totalMarks)
+}
+
+export function hasCompatiblePattern(totalMarks: number): boolean {
+  return PAPER_PATTERNS.some((pattern) => pattern.maximumMarks === totalMarks)
 }
 
 export function groupMarks(group: QuestionGroupConfig): number {

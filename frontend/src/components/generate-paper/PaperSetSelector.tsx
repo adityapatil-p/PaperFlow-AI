@@ -15,13 +15,15 @@ export function PaperSetSelector({
   onChange,
   status,
   onGenerate,
+  blueprintLocked,
 }: {
   value: PaperSet
   onChange: (set: PaperSet) => void
   status: "idle" | "generating" | "ready" | "error"
   onGenerate: () => void
+  blueprintLocked: boolean
 }) {
-  const disabled = status === "generating"
+  const disabled = status === "generating" || !blueprintLocked
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm sm:p-6">
@@ -83,7 +85,9 @@ export function PaperSetSelector({
         <p className="text-[12px] text-muted-foreground">
           {status === "ready"
             ? "Set changed — regenerate to refresh the preview."
-            : "Lock the blueprint first, then generate the paper."}
+            : !blueprintLocked
+            ? "Lock the blueprint first, then generate the paper."
+            : "Select a set and generate the paper."}
         </p>
         <Button type="button" size="lg" onClick={onGenerate} disabled={disabled}>
           {disabled ? (

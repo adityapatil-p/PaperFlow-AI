@@ -1,4 +1,4 @@
-import { FileText, Lock, SlidersHorizontal, Target } from "lucide-react"
+import { FileText, Lock, SlidersHorizontal, Target, Sparkles } from "lucide-react"
 
 import { PAPER_PATTERN_OPTIONS } from "@/lib/paper-pattern"
 import { TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
@@ -15,6 +15,8 @@ export function BlueprintControls({
   onPatternChange,
   onTotalMarksChange,
   onCustomMarksChange,
+  customMode,
+  onToggleCustomMode,
 }: {
   patternValue: string
   totalMarks: number | null
@@ -23,6 +25,8 @@ export function BlueprintControls({
   onPatternChange: (pattern: string) => void
   onTotalMarksChange: (marks: number) => void
   onCustomMarksChange: (value: string) => void
+  customMode: boolean
+  onToggleCustomMode: (enabled: boolean) => void
 }) {
   const isCustom = totalMarks !== null && !TOTAL_MARKS_PRESETS.includes(totalMarks)
 
@@ -45,6 +49,8 @@ export function BlueprintControls({
           <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
             {locked
               ? "Blueprint is locked. Click Edit Blueprint in the footer to make changes."
+              : customMode
+              ? "Define your paper structure, unit/Bloom/CO distributions."
               : "Set total marks first, then select a paper pattern."}
           </p>
         </div>
@@ -118,21 +124,59 @@ export function BlueprintControls({
           )}
         </FormField>
 
-        {/* ── Paper Pattern ── */}
-        <FormField label="Paper Pattern" htmlFor="bp-pattern" hint="University and marks configuration.">
-          <Select
-            id="bp-pattern"
-            aria-label="Paper Pattern"
-            icon={FileText}
-            value={patternValue}
-            onValueChange={onPatternChange}
-            options={PAPER_PATTERN_OPTIONS.map((option) => ({
-              value: option.value,
-              label: option.label,
-            }))}
-            disabled={locked}
-          />
+        {/* ── Blueprint Mode ── */}
+        <FormField label="Blueprint Mode" htmlFor="bp-mode" hint="Choose between preset pattern or custom structure.">
+          <div className="flex gap-3">
+            <button
+              type="button"
+              disabled={locked}
+              onClick={() => onToggleCustomMode(false)}
+              className={cn(
+                "flex-1 py-3 px-4 rounded-xl border text-sm font-medium transition-all",
+                !customMode
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-background hover:border-primary/40",
+                locked && "cursor-not-allowed opacity-50",
+              )}
+            >
+              <FileText className="size-4 mr-2 inline" />
+              Preset Pattern
+            </button>
+            <button
+              type="button"
+              disabled={locked}
+              onClick={() => onToggleCustomMode(true)}
+              className={cn(
+                "flex-1 py-3 px-4 rounded-xl border text-sm font-medium transition-all",
+                customMode
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-background hover:border-primary/40",
+                locked && "cursor-not-allowed opacity-50",
+              )}
+            >
+              <Sparkles className="size-4 mr-2 inline" />
+              Custom Structure
+            </button>
+          </div>
         </FormField>
+
+        {/* ── Paper Pattern (only in preset mode) ── */}
+        {!customMode && (
+          <FormField label="Paper Pattern" htmlFor="bp-pattern" hint="Paper structure for the selected total marks.">
+            <Select
+              id="bp-pattern"
+              aria-label="Paper Pattern"
+              icon={FileText}
+              value={patternValue}
+              onValueChange={onPatternChange}
+              options={PAPER_PATTERN_OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.label,
+              }))}
+              disabled={locked}
+            />
+          </FormField>
+        )}
       </div>
     </section>
   )

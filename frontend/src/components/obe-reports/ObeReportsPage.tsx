@@ -1,11 +1,13 @@
 import { useMemo, useRef, useState } from "react"
 import { motion, type Variants } from "framer-motion"
 
-import { buildObeReport, exportObeReport } from "@/lib/obe-reports"
+import { buildObeReport, exportObeReport, type ObeQuestion } from "@/lib/obe-reports"
 import { BloomCoverageChart, CoMappingChart, DifficultyDistributionChart, QuestionTypeChart } from "@/components/obe-reports/ObeCharts"
 import { ObeReportsHero } from "@/components/obe-reports/ObeReportsHero"
 import { ObeReportsToolbar } from "@/components/obe-reports/ObeReportsToolbar"
 import { ObeSummaryCards } from "@/components/obe-reports/ObeSummaryCards"
+import { SEED_QUESTIONS } from "@/lib/question-bank"
+import { QuestionEmptyState } from "@/components/question-bank/QuestionEmptyState"
 
 const container: Variants = {
   hidden: {},
@@ -19,11 +21,29 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
 }
 
+function mapQuestionToObe(q: (typeof SEED_QUESTIONS)[0]): ObeQuestion {
+  return {
+    id: q.id,
+    subject: q.subjectId ?? q.subject,
+    unit: q.unit,
+    co: q.co,
+    bloom: q.bloomLevel,
+    difficulty: q.difficulty,
+    type: q.type,
+    marks: q.marks,
+    status: q.status === "archived" ? "draft" : q.status,
+    confidence: 85,
+  }
+}
+
 export function ObeReportsPage() {
   const [exporting, setExporting] = useState(false)
   const exportTimerRef = useRef<number | null>(null)
 
-  const report = useMemo(() => buildObeReport(), [])
+  // Convert real questions from question bank to OBE format
+  const obeQuestions = useMemo(() => SEED_QUESTIONS.map(mapQuestionToObe), [])
+
+  const report = useMemo(() => buildObeReport(obeQuestions), [obeQuestions])
 
   function handleExport() {
     if (exporting) return
@@ -33,6 +53,27 @@ export function ObeReportsPage() {
       exportObeReport(report)
       setExporting(false)
     }, 900)
+  }
+
+  // Show empty state when no real data
+  if (!report.hasRealData) {
+    return (
+      <motion.div
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
+      >
+        <motion.div variants={item}>
+          <QuestionEmptyState
+            variant="all"
+            title="No OBE Data Available Yet"
+            description="Add or classify questions in the Question Bank with Bloom levels, difficulty, and CO mapping to generate OBE reports."
+            onAction={() => {}}
+          />
+        </motion.div>
+      </motion.div>
+    )
   }
 
   return (
