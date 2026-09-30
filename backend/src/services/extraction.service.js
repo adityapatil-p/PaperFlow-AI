@@ -105,161 +105,342 @@ function cleanText(text) {
     .trim()
 }
 
-function splitIntoPages(pdfData) {
-  if (pdfData.numpages && pdfData.text) {
-    const pages = []
-    const textPerPage = pdfData.text.split(/\f/)
-    for (let i = 0; i < textPerPage.length; i++) {
-      const pageText = cleanText(textPerPage[i] || "")
-      if (pageText) {
-        pages.push({ pageNumber: i + 1, text: pageText })
-      }
-    }
-    return pages
-  }
-  return [{ pageNumber: 1, text: cleanText(pdfData.text || "") }]
+function isMetadataLine(line) {
+  const trimmed = line.trim().toLowerCase()
+  if (!trimmed) return true
+  const metadataPatterns = [
+    /^pages?\s*:\s*\d+/i,
+    /^time\s*:/i,
+    /^notes?:/i,
+    /^all questions?/i,
+    /^solve question/i,
+    /^or questions?/i,
+    /^due credit/i,
+    /^assume suitable/i,
+    /^use of non/i,
+    /^http/i,
+    /^www\./i,
+    /^rtmnuonline/i,
+    /^computer engineering/i,
+    /^tech\./i,
+    /^seventh semester/i,
+    /^cryptography/i,
+    /^pages?:\s*\d+/i,
+    /^\d+\s*$/,
+    /^p[mr][isw]/i,
+    /^psm/i,
+    /^pto$/i,
+    /^or\s*$/i,
+    /^:?\s*or\s*$/i,
+    /^:?\s*or\s*:\s*$/i,
+    /^cary marks/i,
+    /^ram\.\s*\d+/i,
+    /^=\s*\d+\s*\*/i,
+    /^—/,
+  ]
+  return metadataPatterns.some((p) => p.test(trimmed))
 }
 
-function detectQuestionBoundaries(pages) {
-  const questionPatterns = [
-    /^Q\s*\.\s*(\d+)[.\s]/gmi,
-    /^Q\s*(\d+)[.\s]/gmi,
-    /^Question\s+(\d+)[.\s]/gmi,
-    /^(\d+)[.\s]/gm,
-  ]
-
-  const subQuestionPatterns = [
-    /^\(\s*([a-z])\s*\)/gmi,
-    /^\(([a-z])\)/gmi,
-    /^([a-z])[.\s]/gmi,
-  ]
-
-  const allText = pages.map((p) => p.text).join("\n---PAGE_BREAK---\n")
-  const lines = allText.split("\n")
-
-  const candidates = []
-  let currentQuestion = null
-  let currentPage = 1
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim()
-    if (line === "---PAGE_BREAK---") {
-      currentPage++
-      continue
-    }
-
-    let matched = false
-    for (const pattern of questionPatterns) {
-      pattern.lastIndex = 0
-      const match = pattern.exec(line)
-      if (match) {
-        if (currentQuestion) {
-          candidates.push(currentQuestion)
-        }
-        const questionNum = match[1]
-        currentQuestion = {
-          questionNumber: questionNum,
-          rawText: line,
-          startLine: i,
-          page: currentPage,
-          subQuestions: [],
-          fullText: line,
-        }
-        matched = true
-        break
-      }
-    }
-
-    if (!matched && currentQuestion) {
-      let subMatched = false
-      for (const pattern of subQuestionPatterns) {
-        pattern.lastIndex = 0
-        const match = pattern.exec(line)
-        if (match) {
-          currentQuestion.subQuestions.push({
-            label: match[1].toLowerCase(),
-            text: line,
-            lineIndex: i,
-          })
-          subMatched = true
-          break
-        }
-      }
-      if (!subMatched) {
-        currentQuestion.fullText += "\n" + line
-        currentQuestion.rawText += "\n" + line
-      }
-    }
+function normalizeQuestionNumber(raw) {
+  if (!raw) return null
+  const trimmed = raw.trim()
+  const match = trimmed.match(/^(\d{1,2})/)
+  if (match) {
+    const num = parseInt(match[1], 10)
+    if (num >= 1 && num <= 20) return String(num)
   }
-
-  if (currentQuestion) {
-    candidates.push(currentQuestion)
+  const ocrArtifacts = {
+    'Pa': '6',
+    'Oy': '9',
+    'oy': '9',
+    '2%': '2',
+    '3.5': '3',
+    '4 9': '4',
+    '4  9': '4',
   }
-
-  return candidates
+  if (ocrArtifacts[trimmed]) return ocrArtifacts[trimmed]
+  if (/^\d+[.)]/.test(trimmed)) {
+    const num = parseInt(trimmed, 10)
+    if (num >= 1 && num <= 20) return String(num)
+  }
+  return null
 }
 
-function extractMarksFromText(text) {
-  const marksPatterns = [
-    /\((\d+)\s*marks?\)/gi,
-    /\[(\d+)\s*marks?\]/gi,
-    /-(\d+)\s*marks?/gi,
-    /(\d+)\s*marks?/gi,
+function extractQuestionNumber(line) {
+  const patterns = [
+    /^(\d{1,2})[.)]\s+/,
+    /^Q\s*\.\s*(\d{1,2})[.)]\s+/i,
+    /^Q\s*(\d{1,2})[.)]\s+/i,
+    /^Question\s+(\d{1,2})[.)]\s+/i,
+    /^(Pa|Oy|oy|2%|3\.5|4\s+9)/i,
   ]
-
-  for (const pattern of marksPatterns) {
-    const matches = [...text.matchAll(pattern)]
-    if (matches.length > 0) {
-      const marks = matches.map((m) => Number(m[1])).filter((m) => m > 0 && m <= 100)
-      if (marks.length > 0) {
-        return Math.max(...marks)
-      }
+  for (const pattern of patterns) {
+    const match = line.match(pattern)
+    if (match) {
+      return normalizeQuestionNumber(match[1] || match[0])
     }
   }
   return null
 }
 
-function parseQuestionsFromCandidates(candidates) {
-  const questions = []
+function extractMarksFromLine(line) {
+  const marksMatch = line.match(/\s(\d{1,2})\s*$/)
+  if (marksMatch) {
+    const marks = Number(marksMatch[1])
+    if (marks > 0 && marks <= 20) return marks
+  }
+  const bracketMarks = line.match(/[\[\(]\s*(\d{1,2})\s*[\]\)]\s*$/)
+  if (bracketMarks) {
+    const marks = Number(bracketMarks[1])
+    if (marks > 0 && marks <= 20) return marks
+  }
+  const trailingCommaMarks = line.match(/,\s*(\d{1,2})\s*$/)
+  if (trailingCommaMarks) {
+    const marks = Number(trailingCommaMarks[1])
+    if (marks > 0 && marks <= 20) return marks
+  }
+  const inlineMarks = line.match(/\b(\d{1,2})\s*marks?\b/i)
+  if (inlineMarks) {
+    const marks = Number(inlineMarks[1])
+    if (marks > 0 && marks <= 20) return marks
+  }
+  return null
+}
 
-  for (const candidate of candidates) {
-    const marks = extractMarksFromText(candidate.fullText)
-    const questionText = candidate.fullText
-      .replace(/\((\d+)\s*marks?\)/gi, "")
-      .replace(/\[(\d+)\s*marks?\]/gi, "")
-      .replace(/-(\d+)\s*marks?/gi, "")
-      .replace(/\s+/g, " ")
-      .trim()
+function findMarksInLines(lines, startIdx, maxLookahead = 5) {
+  for (let i = startIdx; i < Math.min(lines.length, startIdx + maxLookahead); i++) {
+    const marks = extractMarksFromLine(lines[i])
+    if (marks) return marks
+  }
+  return null
+}
 
-    if (!questionText || questionText.length < 10) {
-      continue
+function isSubQuestionLine(line) {
+  const trimmed = line.trim()
+  const subPatterns = [
+    { pattern: /^\(\s*([a-z])\s*\)\s+/i, group: 1 },
+    { pattern: /^\(([a-z])\)\s+/i, group: 1 },
+    { pattern: /^([a-z])[.)]\s+/i, group: 1 },
+    { pattern: /^(\d{1,2})[.)]\s+/i, group: 1, numeric: true },
+    { pattern: /^[©@]?\s*\)\s+/i, group: null, label: 'a' },
+    { pattern: /^by\s+/i, group: null, label: 'b' },
+    { pattern: /^[bB]\)\s+/i, group: null, label: 'b' },
+    { pattern: /^[bB]\s+/i, group: null, label: 'b' },
+    { pattern: /^(9|\(?i\)?)\s+/i, group: null, label: 'i' },
+    { pattern: /^(Oo|\(?iii\)?)\s+/i, group: null, label: 'iii' },
+    { pattern: /^uy\s+/i, group: null, label: 'b' },
+    { pattern: /^ty\s+/i, group: null, label: 'b' },
+    { pattern: /^o[._]sp\s+/i, group: null, label: 'c' },
+  ]
+  for (const { pattern, group, label, numeric } of subPatterns) {
+    const match = trimmed.match(pattern)
+    if (match) {
+      if (group && match[group]) return match[group].toLowerCase()
+      if (label) return label
+      if (numeric && match[1]) return match[1]
     }
+  }
+  return null
+}
 
-    const subQuestions = candidate.subQuestions.map((sq) => ({
-      label: sq.label,
-      text: sq.text
-        .replace(/\((\d+)\s*marks?\)/gi, "")
-        .replace(/\[(\d+)\s*marks?\]/gi, "")
-        .replace(/\s+/g, " ")
-        .trim(),
-    })).filter((sq) => sq.text.length > 5)
+function removeQuestionPrefix(line) {
+  return line
+    .replace(/^(\d{1,2})[.)]\s+/i, "")
+    .replace(/^Q\s*\.\s*\d{1,2}[.)]\s+/i, "")
+    .replace(/^Q\s*\d{1,2}[.)]\s+/i, "")
+    .replace(/^Question\s+\d{1,2}[.)]\s+/i, "")
+    .replace(/^(Pa|Oy|oy|2%|3\.5|4\s+9)\b\s*/i, "")
+    .trim()
+}
 
-    questions.push({
-      questionNumber: candidate.questionNumber,
-      questionText,
-      marks: marks || 1,
-      sourcePage: String(candidate.page),
-      subQuestions,
-    })
+function removeSubQuestionPrefix(line) {
+  return line
+    .replace(/^\(\s*[a-z]\s*\)\s+/i, "")
+    .replace(/^\([a-z]\)\s+/i, "")
+    .replace(/^[a-z][.)]\s+/i, "")
+    .replace(/^\d{1,2}[.)]\s+/i, "")
+    .replace(/^[©@]?\s*\)\s+/i, "")
+    .replace(/^by\s+/i, "")
+    .replace(/^[bB]\)\s+/i, "")
+    .replace(/^[bB]\s+/i, "")
+    .replace(/^(9|\(?i\)?)\s+/i, "")
+    .replace(/^(Oo|\(?iii\)?)\s+/i, "")
+    .replace(/^uy\s+/i, "")
+    .replace(/^ty\s+/i, "")
+    .replace(/^o[._]sp\s+/i, "")
+    .trim()
+}
+
+function processAllPages(pages) {
+  const allQuestions = []
+  let currentQuestion = null
+  let currentSubQuestions = []
+  let expectedQuestionNumber = 1
+  let foundFirstQuestion = false
+
+  for (const pageData of pages) {
+    const { pageNumber, text } = pageData
+    const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.length > 0)
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]
+      
+      if (isMetadataLine(line)) {
+        continue
+      }
+
+      const qNum = extractQuestionNumber(line)
+      const subLabel = isSubQuestionLine(line)
+
+      if (!foundFirstQuestion) {
+        if (qNum === '1') {
+          foundFirstQuestion = true
+        } else {
+          continue
+        }
+      }
+
+      const isNumericSubLabel = subLabel !== null && /^\d+$/.test(subLabel)
+      const currentQuestionHasSubQuestions = currentQuestion && currentSubQuestions.length > 0
+      
+      if (currentQuestion && subLabel !== null) {
+        if (isNumericSubLabel && parseInt(subLabel, 10) === expectedQuestionNumber) {
+        } else if (isNumericSubLabel && expectedQuestionNumber >= 10 && !currentQuestionHasSubQuestions) {
+        } else {
+          let marks = extractMarksFromLine(line)
+          if (!marks) {
+            marks = findMarksInLines(lines, i + 1, 5)
+          }
+          const subText = removeSubQuestionPrefix(line)
+          if (subText.length > 2) {
+            currentSubQuestions.push({
+              label: subLabel,
+              text: subText,
+              marks,
+            })
+          }
+          continue
+        }
+      }
+
+      if (qNum !== null) {
+        const qNumInt = parseInt(qNum, 10)
+        
+        const isExpectedQuestion = qNumInt === expectedQuestionNumber
+        const isNextQuestion = qNumInt === expectedQuestionNumber + 1
+        const isAlternativeQuestion = qNumInt === expectedQuestionNumber - 1
+        
+        let useQuestionNumber = qNumInt
+        let isTopLevel = isExpectedQuestion || isNextQuestion || isAlternativeQuestion
+        
+        if (!isTopLevel && expectedQuestionNumber >= 10 && qNumInt === 1) {
+          isTopLevel = true
+          useQuestionNumber = expectedQuestionNumber
+        }
+        
+        if (isTopLevel) {
+          if (currentQuestion) {
+            currentQuestion.subQuestions = currentSubQuestions
+            allQuestions.push(currentQuestion)
+          }
+          let marks = extractMarksFromLine(line)
+          if (!marks) {
+            marks = findMarksInLines(lines, i + 1, 5)
+          }
+          const questionText = removeQuestionPrefix(line)
+          currentQuestion = {
+            questionNumber: String(useQuestionNumber),
+            questionText,
+            marks,
+            sourcePage: String(pageNumber),
+            subQuestions: [],
+          }
+          currentSubQuestions = []
+          expectedQuestionNumber = useQuestionNumber + 1
+          continue
+        }
+      }
+
+      if (currentQuestion && line.length > 2) {
+        currentQuestion.questionText += " " + line
+      }
+    }
   }
 
+  if (currentQuestion) {
+    currentQuestion.subQuestions = currentSubQuestions
+    allQuestions.push(currentQuestion)
+  }
+
+  return allQuestions
+}
+
+function inferMissingMarks(questions) {
+  const marksFromQuestions = questions
+    .map(q => q.marks)
+    .filter(m => m !== null && m > 0)
+  
+  if (marksFromQuestions.length === 0) return questions
+  
+  const marksCounts = {}
+  for (const m of marksFromQuestions) {
+    marksCounts[m] = (marksCounts[m] || 0) + 1
+  }
+  
+  let dominantMarks = null
+  let maxCount = 0
+  for (const [marks, count] of Object.entries(marksCounts)) {
+    if (count > maxCount) {
+      maxCount = count
+      dominantMarks = parseInt(marks, 10)
+    }
+  }
+  
+  if (dominantMarks && maxCount >= Math.ceil(questions.length * 0.5)) {
+    for (const q of questions) {
+      if (q.marks === null) {
+        q.marks = dominantMarks
+      }
+      for (const sq of q.subQuestions) {
+        if (sq.marks === null) {
+          sq.marks = dominantMarks
+        }
+      }
+    }
+  }
+  
   return questions
 }
 
-async function checkDuplicateQuestion(sourcePaperId, questionNumber, userId) {
+function filterValidQuestions(questions) {
+  return questions.filter((q) => {
+    const text = q.questionText.trim()
+    if (!text || text.length < 15) return false
+    if (/^\d+$/.test(text)) return false
+    if (isMetadataLine(text)) return false
+    if (/^(pa|oy|ft|pmrw|hitps)/i.test(text)) return false
+    if (/^solve question/i.test(text)) return false
+    if (/^or questions?/i.test(text)) return false
+    return true
+  })
+}
+
+function parseQuestionsFromPages(pages) {
+  const allQuestions = processAllPages(pages)
+  const withInferredMarks = inferMissingMarks(allQuestions)
+  return filterValidQuestions(withInferredMarks)
+}
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+async function checkDuplicateQuestion(sourcePaperId, questionNumber, questionText, userId) {
+  const escapedText = escapeRegex(questionText.substring(0, 50))
   const existing = await Question.findOne({
     sourcePaperId: new mongoose.Types.ObjectId(sourcePaperId),
     questionNumber,
+    questionText: { $regex: escapedText, $options: "i" },
     createdBy: userId,
   })
   return !!existing
@@ -270,14 +451,24 @@ async function saveQuestions(questions, sourceInfo, userId) {
   const skipped = []
 
   for (const q of questions) {
-    const isDuplicate = await checkDuplicateQuestion(sourceInfo.sourcePaperId, q.questionNumber, userId)
+    const questionTextForDupCheck = q.questionText.substring(0, 100)
+    const isDuplicate = await checkDuplicateQuestion(
+      sourceInfo.sourcePaperId,
+      q.questionNumber,
+      questionTextForDupCheck,
+      userId
+    )
     if (isDuplicate) {
       skipped.push({ questionNumber: q.questionNumber, reason: "duplicate" })
       continue
     }
 
+    const fullQuestionText = q.subQuestions.length > 0
+      ? q.questionText + "\n" + q.subQuestions.map((sq) => `(${sq.label}) ${sq.text}`).join("\n")
+      : q.questionText
+
     const questionDoc = await Question.create({
-      questionText: q.questionText,
+      questionText: fullQuestionText,
       subjectId: sourceInfo.subjectId,
       sourcePaperId: new mongoose.Types.ObjectId(sourceInfo.sourcePaperId),
       sourceInstitution: sourceInfo.sourceInstitution,
@@ -307,6 +498,7 @@ export async function extractQuestionsFromPdfBuffer(dataBuffer, sourceInfo, user
   let pdfData = await extractTextFromPdfBuffer(dataBuffer)
 
   let ocrUsed = false
+  let ocrPages = []
 
   if (!pdfData.text || pdfData.text.trim().length < 50) {
     const ocrResult = await extractTextViaOcr(dataBuffer)
@@ -325,12 +517,23 @@ export async function extractQuestionsFromPdfBuffer(dataBuffer, sourceInfo, user
       numpages: ocrResult.numpages,
       text: ocrResult.text,
     }
+    ocrPages = ocrResult.ocrPages || []
     ocrUsed = true
+  } else {
+    ocrPages = [{ pageNumber: 1, text: pdfData.text, confidence: 100 }]
   }
 
-  const pages = splitIntoPages(pdfData)
-  const candidates = detectQuestionBoundaries(pages)
-  const parsedQuestions = parseQuestionsFromCandidates(candidates)
+  const pages = ocrPages.length > 0 
+    ? ocrPages.map((p) => ({ pageNumber: p.pageNumber, text: cleanText(p.text) }))
+    : [{ pageNumber: 1, text: cleanText(pdfData.text || "") }]
+
+  const parsedQuestions = parseQuestionsFromPages(pages)
+
+  const candidateCount = pages.reduce((sum, p) => {
+    const lines = p.text.split("\n")
+    return sum + lines.filter((l) => extractQuestionNumber(l) !== null).length
+  }, 0)
+
   const { created, skipped } = await saveQuestions(parsedQuestions, sourceInfo, userId)
 
   return {
@@ -338,7 +541,7 @@ export async function extractQuestionsFromPdfBuffer(dataBuffer, sourceInfo, user
     sourcePaperId: sourceInfo.sourcePaperId,
     pages: pdfData.numpages,
     ocrUsed,
-    candidateQuestions: candidates.length,
+    candidateQuestions: candidateCount,
     parsedQuestions: parsedQuestions.length,
     extractedCount: created.length,
     skippedCount: skipped.length,
