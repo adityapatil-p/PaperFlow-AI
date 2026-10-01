@@ -131,10 +131,10 @@ export function BlueprintPage() {
     if (locked && (subjectMismatch || (persistedBlueprint && persistedBlueprint.subjectId !== selectedSubjectId))) {
       setLocked(false)
     }
-    if (locked && effectiveTotalMarks !== null && persistedBlueprint && persistedBlueprint.lockedTotalMarks !== effectiveTotalMarks) {
+    if (locked && effectiveTotalMarks !== null && persistedBlueprint?.locked && persistedBlueprint.lockedTotalMarks !== effectiveTotalMarks) {
       setLocked(false)
     }
-    if (locked && patternValue !== persistedBlueprint?.lockedPatternValue) {
+    if (locked && persistedBlueprint?.locked && patternValue !== persistedBlueprint.lockedPatternValue) {
       setLocked(false)
     }
     // Also invalidate if custom blueprint validation errors exist
@@ -230,7 +230,15 @@ export function BlueprintPage() {
         questionCount: s.questionCount,
         marksPerQuestion: s.marksPerQuestion,
         questionType: s.questionType,
-      })) ?? []
+      })) ?? bp.questionGroups.map((group) => {
+        const questionCount = Math.max(1, group.questions[0]?.subQuestions.length ?? 1)
+        return {
+          label: group.unit || `Group ${group.number}`,
+          questionCount,
+          marksPerQuestion: group.questions[0]?.subQuestions[0]?.marks ?? Math.max(1, Math.round(group.totalMarks / questionCount)),
+          questionType: "short-answer",
+        }
+      })
 
       await apiCreateBlueprint({
         name: customMode ? "Custom Blueprint" : `${bp.patternLabel} Blueprint`,

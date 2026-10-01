@@ -5,13 +5,13 @@ import { TriangleAlert } from "lucide-react"
 import {
   EMPTY_FILTERS,
   EMPTY_SOURCE_FILTERS,
-  SEED_QUESTIONS,
   exportQuestionsCsv,
   getSourceFilteredQuestions,
   type Question,
   type QuestionFiltersState,
   type SourceFiltersState,
 } from "@/lib/question-bank"
+import { apiGetQuestions, type ApiQuestion } from "@/lib/api"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { Button } from "@/components/ui/button"
@@ -43,11 +43,46 @@ function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
+function apiQuestionToQuestion(question: ApiQuestion): Question {
+  return {
+    id: question._id,
+    text: question.questionText,
+    modelAnswer: "",
+    subject: question.subjectId,
+    subjectId: question.subjectId,
+    unit: question.unit ?? "",
+    bloomLevel: question.bloomLevel && question.bloomLevel !== "Unclassified" ? question.bloomLevel.toLowerCase() as Question["bloomLevel"] : "understand",
+    difficulty: "medium",
+    marks: Number(question.marks ?? 0),
+    type: question.questionType ? question.questionType.toLowerCase().replace(/\s+/g, "-") as Question["type"] : "short-answer",
+    status: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "ready" : question.reviewStatus === "Rejected" ? "archived" : "draft",
+    verificationStatus: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "verified" : question.reviewStatus === "Rejected" ? "needs-review" : "pending",
+    co: question.courseOutcome ?? "Unmapped",
+    keywords: [],
+    source: question.sourceInstitution ?? "Source paper",
+    sourcePaperId: question.sourcePaperId ?? undefined,
+    sourceInstitution: question.sourceInstitution ?? undefined,
+    sourceExamType: question.sourceExamType as any,
+    sourceSession: question.sourceSession as any,
+    sourceYear: question.sourceYear ?? undefined,
+    topic: question.topic ?? undefined,
+    extractionStatus: question.extractionStatus === "Verified" ? "verified" : question.extractionStatus === "Extracted" ? "pending" : "unavailable",
+    sourcePage: question.sourcePage ? Number(question.sourcePage) : undefined,
+    questionNumber: question.questionNumber ?? undefined,
+    createdAt: question.createdAt ?? new Date().toISOString(),
+    updatedAt: question.updatedAt ?? new Date().toISOString(),
+    usageCount: 0,
+    teacherNotes: "",
+    usageHistory: [],
+    recentEdits: [],
+  }
+}
+
 export function QuestionBankPage() {
   const isMobile = useMediaQuery("(max-width: 767px)")
   const { selectedSubjectId } = useWorkspace()
 
-  const [questions, setQuestions] = useState<Question[]>(SEED_QUESTIONS)
+  const [questions, setQuestions] = useState<Question[]>([])
   const [filters, setFilters] = useState<QuestionFiltersState>(EMPTY_FILTERS)
   const [sourceFilters, setSourceFilters] = useState<SourceFiltersState>(EMPTY_SOURCE_FILTERS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -64,6 +99,32 @@ export function QuestionBankPage() {
       setFilters((prev) => ({ ...prev, subject: selectedSubjectId }))
     } else {
       setFilters((prev) => ({ ...prev, subject: "" }))
+    }
+  }, [selectedSubjectId])
+
+  useEffect(() => {
+    let active = true
+
+    async function loadQuestions() {
+      if (!selectedSubjectId) {
+        setQuestions([])
+        return
+      }
+
+      try {
+        const response = await apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
+        if (!active) return
+        setQuestions(response.questions.map(apiQuestionToQuestion))
+      } catch {
+        if (active) {
+          setQuestions([])
+        }
+      }
+    }
+
+    loadQuestions()
+    return () => {
+      active = false
     }
   }, [selectedSubjectId])
 

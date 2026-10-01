@@ -13,7 +13,8 @@ import { GenerationProgress } from "@/components/generate-paper/GenerationProgre
 import { PaperEditor } from "@/components/generate-paper/PaperEditor"
 import { PaperSetSelector } from "@/components/generate-paper/PaperSetSelector"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
-import { SEED_QUESTIONS } from "@/lib/question-bank"
+import { apiGetQuestions, type ApiQuestion } from "@/lib/api"
+import type { Question } from "@/lib/question-bank"
 import { AlertCircle } from "lucide-react"
 
 const container: Variants = {
@@ -30,6 +31,41 @@ const item: Variants = {
 
 const GENERATION_DURATION = 3600
 
+function apiQuestionToQuestion(question: ApiQuestion): Question {
+  return {
+    id: question._id,
+    text: question.questionText,
+    modelAnswer: "",
+    subject: question.subjectId,
+    subjectId: question.subjectId,
+    unit: question.unit ?? "",
+    bloomLevel: question.bloomLevel && question.bloomLevel !== "Unclassified" ? question.bloomLevel.toLowerCase() as Question["bloomLevel"] : "understand",
+    difficulty: "medium",
+    marks: Number(question.marks ?? 0),
+    type: question.questionType ? question.questionType.toLowerCase().replace(/\s+/g, "-") as Question["type"] : "short-answer",
+    status: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "ready" : question.reviewStatus === "Rejected" ? "archived" : "draft",
+    verificationStatus: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "verified" : question.reviewStatus === "Rejected" ? "needs-review" : "pending",
+    co: question.courseOutcome ?? "Unmapped",
+    keywords: [],
+    source: question.sourceInstitution ?? "Source paper",
+    sourcePaperId: question.sourcePaperId ?? undefined,
+    sourceInstitution: question.sourceInstitution ?? undefined,
+    sourceExamType: question.sourceExamType as any,
+    sourceSession: question.sourceSession as any,
+    sourceYear: question.sourceYear ?? undefined,
+    topic: question.topic ?? undefined,
+    extractionStatus: question.extractionStatus === "Verified" ? "verified" : question.extractionStatus === "Extracted" ? "pending" : "unavailable",
+    sourcePage: question.sourcePage ? Number(question.sourcePage) : undefined,
+    questionNumber: question.questionNumber ?? undefined,
+    createdAt: question.createdAt ?? new Date().toISOString(),
+    updatedAt: question.updatedAt ?? new Date().toISOString(),
+    usageCount: 0,
+    teacherNotes: "",
+    usageHistory: [],
+    recentEdits: [],
+  }
+}
+
 export function GeneratePaperPage() {
   const { selectedSubjectId, activeSubject } = useWorkspace()
   const [set, setSet] = useState<PaperSet>("A")
@@ -45,11 +81,38 @@ export function GeneratePaperPage() {
   const [blueprintNotLocked, setBlueprintNotLocked] = useState(false)
   const [noValidBlueprint, setNoValidBlueprint] = useState(false)
 
-  // Filter questions for the selected subject
+  const [realQuestions, setRealQuestions] = useState<Question[]>([])
+
+  useEffect(() => {
+    let active = true
+
+    async function loadQuestions() {
+      if (!selectedSubjectId) {
+        setRealQuestions([])
+        return
+      }
+
+      try {
+        const response = await apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
+        if (!active) return
+        setRealQuestions(response.questions.map(apiQuestionToQuestion))
+      } catch {
+        if (active) {
+          setRealQuestions([])
+        }
+      }
+    }
+
+    loadQuestions()
+    return () => {
+      active = false
+    }
+  }, [selectedSubjectId])
+
   const subjectQuestions = useMemo(() => {
     if (!selectedSubjectId) return []
-    return SEED_QUESTIONS.filter(q => q.subject === selectedSubjectId || q.subjectId === selectedSubjectId)
-  }, [selectedSubjectId])
+    return realQuestions.filter((q) => q.subject === selectedSubjectId || q.subjectId === selectedSubjectId)
+  }, [selectedSubjectId, realQuestions])
 
   const persistedBlueprint = useMemo(() => loadBlueprint(), [])
   useEffect(() => {

@@ -81,6 +81,51 @@ export async function apiGetMe() {
   return request<MeResponse>("/api/auth/me")
 }
 
+/* ── Questions ── */
+
+export interface ApiQuestion {
+  _id: string
+  questionText: string
+  subjectId: string
+  marks: number
+  unit?: string
+  topic?: string
+  bloomLevel?: string
+  courseOutcome?: string
+  questionType?: string
+  questionNumber?: string
+  sourcePaperId?: string | null
+  sourceInstitution?: string
+  sourceExamType?: string
+  sourceSession?: string
+  sourceYear?: number | null
+  sourcePage?: string
+  extractionStatus?: string
+  reviewStatus?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+interface QuestionListResponse {
+  questions: ApiQuestion[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
+export async function apiGetQuestions(params?: { subjectId?: string; page?: number; limit?: number; search?: string }) {
+  const searchParams = new URLSearchParams()
+  if (params?.subjectId) searchParams.set("subjectId", params.subjectId)
+  if (params?.page) searchParams.set("page", String(params.page))
+  if (params?.limit) searchParams.set("limit", String(params.limit))
+  if (params?.search) searchParams.set("search", params.search)
+  const query = searchParams.toString()
+  return request<QuestionListResponse>(`/api/questions${query ? `?${query}` : ""}`)
+}
+
 /* ── Workspaces ── */
 
 export interface ApiWorkspace {

@@ -933,7 +933,7 @@ export function PaperEditor({
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success">
                   <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-                  Matches Blueprint
+                  Marks Match
                 </span>
               )}
               <span className="text-[12px] text-muted-foreground">
