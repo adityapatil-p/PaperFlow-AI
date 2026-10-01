@@ -22,6 +22,11 @@ const blueprintRowSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    questionType: {
+      type: String,
+      enum: ["mcq", "very-short-answer", "short-answer", "long-answer", "descriptive", "case-study"],
+      default: "short-answer",
+    },
   },
   { _id: true }
 )
@@ -30,6 +35,71 @@ blueprintRowSchema.pre("validate", function calculateRowTotal(next) {
   this.totalMarks = this.questionCount * this.marksPerQuestion
   next()
 })
+
+const unitDistributionSchema = new mongoose.Schema(
+  {
+    unitId: { type: String, required: true, trim: true },
+    unitLabel: { type: String, required: true, trim: true },
+    marks: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+)
+
+const bloomDistributionSchema = new mongoose.Schema(
+  {
+    bloomLevel: {
+      type: String,
+      enum: ["remember", "understand", "apply", "analyze", "evaluate", "create"],
+      required: true,
+    },
+    marks: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+)
+
+const coDistributionSchema = new mongoose.Schema(
+  {
+    coCode: { type: String, required: true, trim: true },
+    coDescription: { type: String, required: true, trim: true },
+    marks: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+)
+
+const feasibilityItemSchema = new mongoose.Schema(
+  {
+    requirement: { type: String, required: true, trim: true },
+    required: { type: Number, required: true, min: 0 },
+    available: { type: Number, required: true, min: 0 },
+    status: { type: String, enum: ["ok", "warning", "insufficient"], required: true },
+  },
+  { _id: false }
+)
+
+const feasibilitySchema = new mongoose.Schema(
+  {
+    items: { type: [feasibilityItemSchema], default: [] },
+    overall: { type: String, enum: ["ok", "warning", "insufficient"], default: "warning" },
+    message: { type: String, default: "" },
+  },
+  { _id: false }
+)
+
+const sectionSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true },
+    label: { type: String, required: true, trim: true },
+    questionType: {
+      type: String,
+      enum: ["mcq", "very-short-answer", "short-answer", "long-answer", "descriptive", "case-study"],
+      required: true,
+    },
+    questionCount: { type: Number, required: true, min: 1 },
+    marksPerQuestion: { type: Number, required: true, min: 1 },
+    totalMarks: { type: Number, required: true, min: 1 },
+  },
+  { _id: false }
+)
 
 const blueprintSchema = new mongoose.Schema(
   {
@@ -74,6 +144,29 @@ const blueprintSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Extended fields for full blueprint persistence
+    patternId: { type: String, trim: true },
+    patternLabel: { type: String, trim: true },
+    university: { type: String, trim: true },
+    maximumMarks: { type: Number, min: 0 },
+    duration: { type: String, trim: true },
+    totalUnits: { type: Number, min: 0 },
+    instructions: [{ type: String, trim: true }],
+    questionGroups: { type: mongoose.Schema.Types.Mixed, default: [] },
+    totalQuestions: { type: Number, min: 0 },
+    choiceQuestions: { type: Number, min: 0 },
+    validationErrors: [{ type: String, trim: true }],
+    locked: { type: Boolean, default: false },
+    lockedPatternValue: { type: String, trim: true },
+    lockedTotalMarks: { type: Number },
+    sections: { type: [sectionSchema], default: [] },
+    unitDistribution: { type: [unitDistributionSchema], default: [] },
+    bloomDistribution: { type: [bloomDistributionSchema], default: [] },
+    coDistribution: { type: [coDistributionSchema], default: [] },
+    feasibility: { type: feasibilitySchema, default: () => ({}) },
+    unitDistributionEnabled: { type: Boolean, default: false },
+    bloomDistributionEnabled: { type: Boolean, default: false },
+    coDistributionEnabled: { type: Boolean, default: false },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

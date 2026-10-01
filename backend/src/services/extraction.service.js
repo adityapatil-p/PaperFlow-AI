@@ -221,7 +221,7 @@ function isSubQuestionLine(line) {
     { pattern: /^\(\s*([a-z])\s*\)\s+/i, group: 1 },
     { pattern: /^\(([a-z])\)\s+/i, group: 1 },
     { pattern: /^([a-z])[.)]\s+/i, group: 1 },
-    { pattern: /^(\d{1,2})[.)]\s+/i, group: 1, numeric: true },
+    { pattern: /^(\d{1,2})[.)]\s+(?![a-z]\))/i, group: 1, numeric: true },
     { pattern: /^[©@]?\s*\)\s+/i, group: null, label: 'a' },
     { pattern: /^by\s+/i, group: null, label: 'b' },
     { pattern: /^[bB]\)\s+/i, group: null, label: 'b' },
@@ -290,7 +290,6 @@ function processAllPages(pages) {
       }
 
       const qNum = extractQuestionNumber(line)
-      const subLabel = isSubQuestionLine(line)
 
       if (!foundFirstQuestion) {
         if (qNum === '1') {
@@ -300,67 +299,66 @@ function processAllPages(pages) {
         }
       }
 
-      const isNumericSubLabel = subLabel !== null && /^\d+$/.test(subLabel)
-      const currentQuestionHasSubQuestions = currentQuestion && currentSubQuestions.length > 0
-      
-      if (currentQuestion && subLabel !== null) {
-        if (isNumericSubLabel && parseInt(subLabel, 10) === expectedQuestionNumber) {
-        } else if (isNumericSubLabel && expectedQuestionNumber >= 10 && !currentQuestionHasSubQuestions) {
-        } else {
-          let marks = extractMarksFromLine(line)
-          if (!marks) {
-            marks = findMarksInLines(lines, i + 1, 5)
-          }
-          const subText = removeSubQuestionPrefix(line)
-          if (subText.length > 2) {
-            currentSubQuestions.push({
-              label: subLabel,
-              text: subText,
-              marks,
-            })
-          }
-          continue
-        }
-      }
-
+      // Determine if this line is a top-level question
+      let isTopLevel = false
+      let useQuestionNumber = null
       if (qNum !== null) {
         const qNumInt = parseInt(qNum, 10)
-        
         const isExpectedQuestion = qNumInt === expectedQuestionNumber
         const isNextQuestion = qNumInt === expectedQuestionNumber + 1
         const isAlternativeQuestion = qNumInt === expectedQuestionNumber - 1
         
-        let useQuestionNumber = qNumInt
-        let isTopLevel = isExpectedQuestion || isNextQuestion || isAlternativeQuestion
+        isTopLevel = isExpectedQuestion || isNextQuestion || isAlternativeQuestion
         
-        if (!isTopLevel && expectedQuestionNumber >= 10 && qNumInt === 1) {
+        if (!isTopLevel && expectedQuestionNumber === 10 && qNumInt === 1) {
           isTopLevel = true
           useQuestionNumber = expectedQuestionNumber
-        }
-        
-        if (isTopLevel) {
-          if (currentQuestion) {
-            currentQuestion.subQuestions = currentSubQuestions
-            allQuestions.push(currentQuestion)
-          }
-          let marks = extractMarksFromLine(line)
-          if (!marks) {
-            marks = findMarksInLines(lines, i + 1, 5)
-          }
-          const questionText = removeQuestionPrefix(line)
-          currentQuestion = {
-            questionNumber: String(useQuestionNumber),
-            questionText,
-            marks,
-            sourcePage: String(pageNumber),
-            subQuestions: [],
-          }
-          currentSubQuestions = []
-          expectedQuestionNumber = useQuestionNumber + 1
-          continue
+        } else {
+          useQuestionNumber = qNumInt
         }
       }
 
+      if (isTopLevel) {
+        if (currentQuestion) {
+          currentQuestion.subQuestions = currentSubQuestions
+          allQuestions.push(currentQuestion)
+        }
+        let marks = extractMarksFromLine(line)
+        if (!marks) {
+          marks = findMarksInLines(lines, i + 1, 5)
+        }
+        const questionText = removeQuestionPrefix(line)
+        currentQuestion = {
+          questionNumber: String(useQuestionNumber),
+          questionText,
+          marks,
+          sourcePage: String(pageNumber),
+          subQuestions: [],
+        }
+        currentSubQuestions = []
+        expectedQuestionNumber = useQuestionNumber + 1
+        continue
+      }
+
+      // Not a top-level question: handle sub-questions
+      const subLabel = isSubQuestionLine(line)
+      if (currentQuestion && subLabel !== null) {
+        let marks = extractMarksFromLine(line)
+        if (!marks) {
+          marks = findMarksInLines(lines, i + 1, 5)
+        }
+        const subText = removeSubQuestionPrefix(line)
+        if (subText.length > 2) {
+          currentSubQuestions.push({
+            label: subLabel,
+            text: subText,
+            marks,
+          })
+        }
+        continue
+      }
+
+      // Continuation of current question text
       if (currentQuestion && line.length > 2) {
         currentQuestion.questionText += " " + line
       }

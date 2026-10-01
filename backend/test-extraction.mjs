@@ -49,10 +49,10 @@ async function runTest() {
     console.log("Created paper:", paper._id)
   }
 
-  // Clean up old test questions for this paper
-  console.log("Cleaning up old questions...")
-  const deleteResult = await Question.deleteMany({ sourcePaperId: paperId, createdBy: user._id })
-  console.log(`Deleted ${deleteResult.deletedCount} old questions`)
+  // Clean up old test questions for this paper (disabled for non-destructive test)
+  // console.log("Cleaning up old questions...")
+  // const deleteResult = await Question.deleteMany({ sourcePaperId: paperId, createdBy: user._id })
+  // console.log(`Deleted ${deleteResult.deletedCount} old questions`)
 
   const sourceInfo = {
     sourcePaperId: paperId,
