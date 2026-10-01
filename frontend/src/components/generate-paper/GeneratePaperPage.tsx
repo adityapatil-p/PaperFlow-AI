@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { motion, type Variants } from "framer-motion"
 
-import { buildBlueprint, loadBlueprint } from "@/lib/blueprint"
+import { loadBlueprint } from "@/lib/blueprint"
 import {
   downloadPaper,
   generatePaper,
@@ -43,6 +43,7 @@ export function GeneratePaperPage() {
   const [subjectMismatch, setSubjectMismatch] = useState(false)
   const [generationError, setGenerationError] = useState<string | null>(null)
   const [blueprintNotLocked, setBlueprintNotLocked] = useState(false)
+  const [noValidBlueprint, setNoValidBlueprint] = useState(false)
 
   // Filter questions for the selected subject
   const subjectQuestions = useMemo(() => {
@@ -64,21 +65,25 @@ export function GeneratePaperPage() {
       const subjectValid = !selectedSubjectId || persistedBlueprint.subjectId === selectedSubjectId
       if (patternValid && marksValid && subjectValid) {
         setBlueprintNotLocked(false)
+        setNoValidBlueprint(false)
       } else {
         setBlueprintNotLocked(true)
+        setNoValidBlueprint(true)
       }
     } else {
       setBlueprintNotLocked(true)
+      setNoValidBlueprint(true)
     }
   }, [persistedBlueprint, selectedSubjectId])
 
   const blueprint = useMemo(
-    () => loadBlueprint() ?? buildBlueprint("rtmnu-btech-70", undefined, selectedSubjectId ?? undefined),
-    [selectedSubjectId],
+    () => loadBlueprint(),
+    [],
   )
 
   useEffect(() => {
     if (status !== "generating") return
+    if (!blueprint) return
     let elapsed = 0
     const interval = window.setInterval(() => {
       elapsed += 40
@@ -107,6 +112,11 @@ export function GeneratePaperPage() {
 
   function startGenerate() {
     if (subjectMismatch || !selectedSubjectId) return
+    if (!blueprint || !blueprint.locked) {
+      setGenerationError("No valid locked blueprint. Please create and lock a blueprint first.")
+      setStatus("error")
+      return
+    }
     if (subjectQuestions.length === 0) {
       setGenerationError("No questions are currently available for this subject. Add or extract questions into the Question Bank before generating the paper.")
       setStatus("error")
@@ -162,44 +172,60 @@ export function GeneratePaperPage() {
         </motion.div>
       )}
 
-      {activeSubject && !subjectMismatch && !generationError && !blueprintNotLocked && (
+      {noValidBlueprint && !subjectMismatch && !generationError && !blueprintNotLocked && (
+        <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          <strong>No valid blueprint found.</strong> Please create and lock a blueprint in the Blueprint page before generating a paper.
+        </motion.div>
+      )}
+
+      {activeSubject && !subjectMismatch && !generationError && !blueprintNotLocked && !noValidBlueprint && (
         <motion.div variants={item} className="text-xs text-muted-foreground">
           Active subject: <strong>{activeSubject.name}</strong> ({activeSubject.code}) · Semester {activeSubject.semester}
         </motion.div>
       )}
 
-      <motion.div variants={item}>
-        <GeneratePaperHero maximumMarks={blueprint.maximumMarks} set={set} />
-      </motion.div>
+      {blueprint ? (
+        <>
+          <motion.div variants={item}>
+            <GeneratePaperHero maximumMarks={blueprint.maximumMarks} set={set} />
+          </motion.div>
 
-      <motion.div variants={item}>
-        <div className="rounded-2xl border border-border/60 bg-muted/30 px-5 py-3 text-[13px] text-muted-foreground">
-          Pattern: {blueprint.patternLabel} · {blueprint.questionGroups.length} groups · {blueprint.maximumMarks} marks · Set {set}
-        </div>
-      </motion.div>
+          <motion.div variants={item}>
+            <div className="rounded-2xl border border-border/60 bg-muted/30 px-5 py-3 text-[13px] text-muted-foreground">
+              Pattern: {blueprint.patternLabel} · {blueprint.questionGroups.length} groups · {blueprint.maximumMarks} marks · Set {set}
+            </div>
+          </motion.div>
 
-      <motion.div variants={item}>
-        <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} blueprintLocked={!blueprintNotLocked} />
-      </motion.div>
+          <motion.div variants={item}>
+            <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} blueprintLocked={!blueprintNotLocked} />
+          </motion.div>
 
-      {status === "generating" ? (
-        <motion.div variants={item}>
-          <GenerationProgress blueprint={blueprint} set={set} stage={stage} progress={progress} />
+          {status === "generating" ? (
+            <motion.div variants={item}>
+              <GenerationProgress blueprint={blueprint} set={set} stage={stage} progress={progress} />
+            </motion.div>
+          ) : null}
+
+          {status === "ready" && editedPaper ? (
+            <motion.div variants={item}>
+              <PaperEditor
+                paper={editedPaper}
+                originalPaper={originalPaper ?? undefined}
+                onChange={setEditedPaper}
+                onDownload={handleDownload}
+                onGenerateAnother={startGenerate}
+                downloading={downloading}
+              />
+            </motion.div>
+          ) : null}
+        </>
+      ) : (
+        <motion.div variants={item} className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+          <p className="text-sm text-muted-foreground">
+            No blueprint loaded. Please create and lock a blueprint in the Blueprint page first.
+          </p>
         </motion.div>
-      ) : null}
-
-      {status === "ready" && editedPaper ? (
-        <motion.div variants={item}>
-          <PaperEditor
-            paper={editedPaper}
-            originalPaper={originalPaper ?? undefined}
-            onChange={setEditedPaper}
-            onDownload={handleDownload}
-            onGenerateAnother={startGenerate}
-            downloading={downloading}
-          />
-        </motion.div>
-      ) : null}
+      )}
     </motion.div>
   )
 }

@@ -164,3 +164,198 @@ export async function apiDeleteWorkspace(id: string) {
     method: "DELETE",
   })
 }
+
+/* ── Blueprints ── */
+
+export interface ApiBlueprint {
+  _id: string
+  name: string
+  description: string
+  subjectId: string
+  totalMarks: number
+  rows: Array<{
+    _id: string
+    label: string
+    questionCount: number
+    marksPerQuestion: number
+    totalMarks: number
+    questionType?: string
+  }>
+  calculatedTotal: number
+  isValid: boolean
+  // Extended fields
+  patternId?: string
+  patternLabel?: string
+  university?: string
+  maximumMarks?: number
+  duration?: string
+  totalUnits?: number
+  instructions?: string[]
+  questionGroups?: any[]
+  totalQuestions?: number
+  choiceQuestions?: number
+  validationErrors?: string[]
+  locked?: boolean
+  lockedPatternValue?: string
+  lockedTotalMarks?: number
+  sections?: Array<{
+    id: string
+    label: string
+    questionType: string
+    questionCount: number
+    marksPerQuestion: number
+    totalMarks: number
+  }>
+  unitDistribution?: Array<{
+    unitId: string
+    unitLabel: string
+    marks: number
+  }>
+  bloomDistribution?: Array<{
+    bloomLevel: string
+    marks: number
+  }>
+  coDistribution?: Array<{
+    coCode: string
+    coDescription: string
+    marks: number
+  }>
+  feasibility?: {
+    items: Array<{
+      requirement: string
+      required: number
+      available: number
+      status: "ok" | "warning" | "insufficient"
+    }>
+    overall: "ok" | "warning" | "insufficient"
+    message: string
+  }
+  unitDistributionEnabled?: boolean
+  bloomDistributionEnabled?: boolean
+  coDistributionEnabled?: boolean
+  createdBy: string
+  createdAt: string
+  updatedAt: string
+}
+
+interface BlueprintListResponse {
+  blueprints: ApiBlueprint[]
+  total: number
+  page: number
+  limit: number
+}
+
+interface BlueprintSingleResponse {
+  blueprint: ApiBlueprint
+}
+
+interface BlueprintDeleteResponse {
+  message: string
+}
+
+export async function apiGetBlueprints(params?: { subjectId?: string; page?: number; limit?: number }) {
+  const searchParams = new URLSearchParams()
+  if (params?.subjectId) searchParams.set("subjectId", params.subjectId)
+  if (params?.page) searchParams.set("page", String(params.page))
+  if (params?.limit) searchParams.set("limit", String(params.limit))
+  const query = searchParams.toString()
+  return request<BlueprintListResponse>(`/api/blueprints${query ? `?${query}` : ""}`)
+}
+
+export async function apiGetBlueprint(id: string) {
+  return request<BlueprintSingleResponse>(`/api/blueprints/${id}`)
+}
+
+export async function apiCreateBlueprint(data: {
+  name: string
+  description?: string
+  subjectId: string
+  totalMarks: number
+  rows: Array<{
+    label: string
+    questionCount: number
+    marksPerQuestion: number
+    questionType?: string
+  }>
+  // Extended fields
+  patternId?: string
+  patternLabel?: string
+  university?: string
+  maximumMarks?: number
+  duration?: string
+  totalUnits?: number
+  instructions?: string[]
+  questionGroups?: any[]
+  totalQuestions?: number
+  choiceQuestions?: number
+  validationErrors?: string[]
+  locked?: boolean
+  lockedPatternValue?: string
+  lockedTotalMarks?: number
+  sections?: Array<{
+    id: string
+    label: string
+    questionType: string
+    questionCount: number
+    marksPerQuestion: number
+    totalMarks: number
+  }>
+  unitDistribution?: Array<{
+    unitId: string
+    unitLabel: string
+    marks: number
+  }>
+  bloomDistribution?: Array<{
+    bloomLevel: string
+    marks: number
+  }>
+  coDistribution?: Array<{
+    coCode: string
+    coDescription: string
+    marks: number
+  }>
+  feasibility?: {
+    items: Array<{
+      requirement: string
+      required: number
+      available: number
+      status: "ok" | "warning" | "insufficient"
+    }>
+    overall: "ok" | "warning" | "insufficient"
+    message: string
+  }
+  unitDistributionEnabled?: boolean
+  bloomDistributionEnabled?: boolean
+  coDistributionEnabled?: boolean
+}) {
+  return request<BlueprintSingleResponse>("/api/blueprints", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function apiUpdateBlueprint(
+  id: string,
+  data: Partial<{
+    name: string
+    description: string
+    subjectId: string
+    totalMarks: number
+    rows: Array<{
+      label: string
+      questionCount: number
+      marksPerQuestion: number
+    }>
+  }>,
+) {
+  return request<BlueprintSingleResponse>(`/api/blueprints/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function apiDeleteBlueprint(id: string) {
+  return request<BlueprintDeleteResponse>(`/api/blueprints/${id}`, {
+    method: "DELETE",
+  })
+}

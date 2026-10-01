@@ -8,8 +8,6 @@ import {
   getUniqueSessions,
   getUniqueYears,
   type PreviousPaper,
-  type ExamType,
-  type Session,
 } from "@/lib/previous-papers"
 
 export interface PreviousPaperFiltersState {

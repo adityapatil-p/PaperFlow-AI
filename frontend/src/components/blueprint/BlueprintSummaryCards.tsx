@@ -48,12 +48,26 @@ export function BlueprintSummaryCards({
   duration: string
   totalUnits: number
 }) {
+  // Calculate required vs optional questions
+  // In choice groups, only 1 of 2 questions is required (the other is OR alternative)
+  // totalQuestions = required + optional (where optional = choiceQuestions)
+  const requiredQuestions = totalQuestions - choiceQuestions
+  const optionalQuestions = choiceQuestions
+
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
       <StatCard icon={Sigma} label="Max Marks" value={maximumMarks} />
-      <StatCard icon={ListChecks} label="Sub-Questions" value={totalQuestions} />
+      <StatCard
+        icon={ListChecks}
+        label="Required Questions"
+        value={requiredQuestions}
+      >
+        <p className="text-[11px] text-muted-foreground">
+          {optionalQuestions > 0 ? `${optionalQuestions} OR alternatives` : "All compulsory"}
+        </p>
+      </StatCard>
       <StatCard icon={FileText} label="Question Groups" value={groups} />
-      <StatCard icon={Shuffle} label="OR Choices" value={choiceQuestions} />
+      <StatCard icon={Shuffle} label="OR Choices" value={optionalQuestions} />
       <StatCard icon={Clock} label="Duration" value={duration} />
       <StatCard icon={BookOpenCheck} label="Units Covered" value={totalUnits} />
     </div>

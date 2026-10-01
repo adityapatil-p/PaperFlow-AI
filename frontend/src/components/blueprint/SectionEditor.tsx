@@ -39,9 +39,13 @@ export function SectionEditor({
   function updateSection(id: string, field: keyof BlueprintSection, value: string | number) {
     if (locked) return
     onChange(
-      sections.map((s) =>
-        s.id === id ? { ...s, [field]: value, totalMarks: s.questionCount * s.marksPerQuestion } : s,
-      ),
+      sections.map((s) => {
+        if (s.id !== id) return s
+        const next = { ...s, [field]: value }
+        const qc = field === "questionCount" ? Number(value) : next.questionCount
+        const mpq = field === "marksPerQuestion" ? Number(value) : next.marksPerQuestion
+        return { ...next, totalMarks: qc * mpq }
+      }),
     )
   }
 

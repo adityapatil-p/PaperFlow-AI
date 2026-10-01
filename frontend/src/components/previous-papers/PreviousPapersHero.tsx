@@ -1,7 +1,5 @@
 import { ScrollText } from "lucide-react"
 
-import { cn } from "@/lib/utils"
-
 export function PreviousPapersHero() {
   return (
     <section className="relative overflow-hidden rounded-[20px] border border-border bg-card shadow-clay-sm">

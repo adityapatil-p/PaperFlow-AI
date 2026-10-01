@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Layers, Target, Award, Clock } from "lucide-react"
+import { Layers, Target, Award, Clock, FileText } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 

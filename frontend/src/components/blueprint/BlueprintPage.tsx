@@ -30,6 +30,9 @@ import { CoDistributionEditor } from "@/components/blueprint/CoDistributionEdito
 import { FeasibilityPanel } from "@/components/blueprint/FeasibilityPanel"
 import { BlueprintSummary } from "@/components/blueprint/BlueprintSummary"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
+import {
+  apiCreateBlueprint,
+} from "@/lib/api"
 
 const container: Variants = {
   hidden: {},
@@ -78,7 +81,7 @@ export function BlueprintPage() {
   const [unitDistribution, setUnitDistribution] = useState<UnitDistribution[]>([])
   const [bloomDistribution, setBloomDistribution] = useState<BloomDistribution[]>([])
   const [coDistribution, setCoDistribution] = useState<CoDistribution[]>([])
-  const [unitDistEnabled, setUnitDistEnabled] = useState(false)
+  const [unitDistEnabled, setUnitDistEnabled] = useState(true) // Unit distribution is now mandatory
   const [bloomDistEnabled, setBloomDistEnabled] = useState(false)
   const [coDistEnabled, setCoDistEnabled] = useState(false)
 
@@ -217,7 +220,53 @@ export function BlueprintPage() {
     patternValue,
   ])
 
-  // Save blueprint with lock state
+  // Save blueprint with lock state (both sessionStorage and backend)
+  const saveToBackend = useCallback(async (bp: typeof blueprint) => {
+    if (!selectedSubjectId || !effectiveTotalMarks) return
+    try {
+      // Convert blueprint sections to API rows format
+      const rows = bp.sections?.map((s) => ({
+        label: s.label,
+        questionCount: s.questionCount,
+        marksPerQuestion: s.marksPerQuestion,
+        questionType: s.questionType,
+      })) ?? []
+
+      await apiCreateBlueprint({
+        name: customMode ? "Custom Blueprint" : `${bp.patternLabel} Blueprint`,
+        description: "",
+        subjectId: selectedSubjectId,
+        totalMarks: effectiveTotalMarks,
+        rows,
+        // Extended fields for full blueprint persistence
+        patternId: bp.patternId,
+        patternLabel: bp.patternLabel,
+        university: bp.university,
+        maximumMarks: bp.maximumMarks,
+        duration: bp.duration,
+        totalUnits: bp.totalUnits,
+        instructions: bp.instructions,
+        questionGroups: bp.questionGroups,
+        totalQuestions: bp.totalQuestions,
+        choiceQuestions: bp.choiceQuestions,
+        validationErrors: bp.validationErrors,
+        locked: bp.locked,
+        lockedPatternValue: bp.lockedPatternValue,
+        lockedTotalMarks: bp.lockedTotalMarks,
+        sections: bp.sections,
+        unitDistribution: bp.unitDistribution,
+        bloomDistribution: bp.bloomDistribution,
+        coDistribution: bp.coDistribution,
+        feasibility: bp.feasibility,
+        unitDistributionEnabled: bp.unitDistributionEnabled,
+        bloomDistributionEnabled: bp.bloomDistributionEnabled,
+        coDistributionEnabled: bp.coDistributionEnabled,
+      })
+    } catch (err) {
+      console.error("Failed to save blueprint to backend:", err)
+    }
+  }, [selectedSubjectId, effectiveTotalMarks, customMode])
+
   useEffect(() => {
     const blueprintWithLock = {
       ...blueprint,
@@ -226,7 +275,10 @@ export function BlueprintPage() {
       lockedTotalMarks: locked ? effectiveTotalMarks ?? undefined : undefined,
     }
     saveBlueprint(blueprintWithLock)
-  }, [blueprint, locked, customMode, patternValue, effectiveTotalMarks])
+    if (locked && selectedSubjectId && effectiveTotalMarks) {
+      saveToBackend(blueprintWithLock)
+    }
+  }, [blueprint, locked, customMode, patternValue, effectiveTotalMarks, selectedSubjectId, saveToBackend])
 
   const handleTotalMarksChange = useCallback(
     (marks: number) => {
@@ -441,7 +493,14 @@ export function BlueprintPage() {
           onEdit={() => setLocked(false)}
           onLock={() => setLocked(true)}
           onGenerate={handleGenerate}
-          disabled={customMode ? blueprint.validationErrors.length > 0 : false}
+          disabled={
+            blueprint.validationErrors.length > 0 ||
+            (unitDistEnabled && blueprint.unitDistribution && blueprint.unitDistribution.reduce((sum, d) => sum + d.marks, 0) !== effectiveTotalMarks) ||
+            (bloomDistEnabled && blueprint.bloomDistribution && blueprint.bloomDistribution.reduce((sum, d) => sum + d.marks, 0) !== effectiveTotalMarks) ||
+            (coDistEnabled && blueprint.coDistribution && blueprint.coDistribution.reduce((sum, d) => sum + d.marks, 0) !== effectiveTotalMarks) ||
+            !selectedSubjectId ||
+            !effectiveTotalMarks
+          }
         />
       </motion.div>
     </motion.div>

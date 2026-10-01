@@ -1,6 +1,7 @@
 import { Clock, Lock, Sigma } from "lucide-react"
 
 import type { Blueprint, BlueprintQuestionGroup } from "@/lib/blueprint"
+import { getSubjectById } from "@/lib/academic-subjects"
 
 function QuestionGroupPreview({ group }: { group: BlueprintQuestionGroup }) {
   if (group.type === "choice") {
@@ -57,6 +58,9 @@ function QuestionGroupPreview({ group }: { group: BlueprintQuestionGroup }) {
 }
 
 export function BlueprintPreview({ blueprint }: { blueprint: Blueprint }) {
+  const subject = blueprint.subjectId ? getSubjectById(blueprint.subjectId) : null
+  const subjectDisplayName = subject?.name ?? blueprint.subjectId ?? "Subject not selected"
+
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-clay-sm">
       <div className="border-b border-border/60 bg-muted/30 px-5 py-3 sm:px-6">
@@ -64,7 +68,7 @@ export function BlueprintPreview({ blueprint }: { blueprint: Blueprint }) {
           Live Blueprint Preview
         </h2>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
-          RTMNU-style question paper structure that updates as you adjust the pattern.
+          Question paper structure that updates as you adjust the blueprint.
         </p>
       </div>
 
@@ -78,7 +82,7 @@ export function BlueprintPreview({ blueprint }: { blueprint: Blueprint }) {
               {blueprint.patternLabel.replace(/.*—\s*/, "")} Examination
             </h3>
             <p className="mt-1 text-[13px] text-muted-foreground">
-              Subject: <span className="font-medium text-foreground">Workspace Subject</span> ·{" "}
+              Subject: <span className="font-medium text-foreground">{subjectDisplayName}</span> ·{" "}
               {blueprint.questionGroups.length} Question Groups
             </p>
             <div className="mt-3 flex items-center justify-center gap-4 text-[12px] font-medium text-muted-foreground">

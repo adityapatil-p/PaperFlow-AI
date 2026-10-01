@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { ScrollText, Search } from "lucide-react"
+import { useCallback, useMemo, useState } from "react"
+import { ScrollText } from "lucide-react"
 
 import { useWorkspace } from "@/contexts/WorkspaceContext"
-import { subjectLabel } from "@/lib/question-bank"
 import {
   SEED_PAPERS,
   applyPaperFilters,
@@ -14,7 +13,6 @@ import { PreviousPapersHero } from "@/components/previous-papers/PreviousPapersH
 import { PreviousPaperCard } from "@/components/previous-papers/PreviousPaperCard"
 import { PreviousPaperFilters } from "@/components/previous-papers/PreviousPaperFilters"
 import { PreviousPaperDetail } from "@/components/previous-papers/PreviousPaperDetail"
-import { EmptyState } from "@/components/workspace/EmptyState"
 
 export function PreviousPapersPage() {
   const { activeSubject, selectedSubjectId } = useWorkspace()
