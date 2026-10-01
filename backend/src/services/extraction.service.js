@@ -423,10 +423,30 @@ function filterValidQuestions(questions) {
   })
 }
 
+function normalizeDuplicateKey(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 80)
+}
+
+function deduplicateQuestions(questions) {
+  const seen = new Set()
+
+  return questions.filter((question) => {
+    const key = normalizeDuplicateKey(question.questionNumber)
+    if (!key) return true
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 function parseQuestionsFromPages(pages) {
   const allQuestions = processAllPages(pages)
   const withInferredMarks = inferMissingMarks(allQuestions)
-  return filterValidQuestions(withInferredMarks)
+  const validQuestions = filterValidQuestions(withInferredMarks)
+  return deduplicateQuestions(validQuestions)
 }
 
 function escapeRegex(text) {
