@@ -11,7 +11,7 @@ import {
   type QuestionFiltersState,
   type SourceFiltersState,
 } from "@/lib/question-bank"
-import { apiGetQuestions, type ApiQuestion } from "@/lib/api"
+import { apiGetQuestions, apiBulkApproveVerify, type ApiQuestion } from "@/lib/api"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { Button } from "@/components/ui/button"
@@ -259,6 +259,18 @@ export function QuestionBankPage() {
     setSelectedIds(new Set())
   }
 
+  async function handleBulkApproveVerify() {
+    if (!selectedSubjectId) return
+    try {
+      await apiBulkApproveVerify(selectedSubjectId)
+      // reload questions
+      const response = await apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
+      setQuestions(response.questions.map(apiQuestionToQuestion))
+    } catch (err) {
+      console.error("Bulk approve/verify failed", err)
+    }
+  }
+
   return (
     <motion.div
       variants={container}
@@ -283,6 +295,8 @@ export function QuestionBankPage() {
           selectedCount={selectedIds.size}
           selectedMarks={selectedMarks}
           onClearSelection={handleClearSelection}
+          selectedSubjectId={selectedSubjectId}
+          onBulkApproveVerify={handleBulkApproveVerify}
         />
       </motion.div>
 

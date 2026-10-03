@@ -12,7 +12,7 @@ import { GenerationProgress } from "@/components/generate-paper/GenerationProgre
 import { PaperEditor } from "@/components/generate-paper/PaperEditor"
 import { PaperSetSelector } from "@/components/generate-paper/PaperSetSelector"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
-import { apiGetQuestions, type ApiQuestion } from "@/lib/api"
+import { apiGetQuestions, apiGetSharedQuestions, type ApiQuestion, ApiError } from "@/lib/api"
 import type { Question } from "@/lib/question-bank"
 import { AlertCircle } from "lucide-react"
 import {
@@ -190,25 +190,44 @@ export function GeneratePaperPage() {
     setPaperMarks(marks)
   }
 
-  function startGenerate() {
+  async function ensureQuestionsLoaded() {
+    console.log("[GeneratePaper DEBUG] ensureQuestionsLoaded called", { effectiveSubjectId, subjectQuestionsCount: subjectQuestions.length })
+    if (subjectQuestions.length > 0) return subjectQuestions
+    if (!effectiveSubjectId) {
+      console.log("[GeneratePaper DEBUG] no effectiveSubjectId")
+      return []
+    }
+    try {
+      console.log("[GeneratePaper DEBUG] fetching questions for", effectiveSubjectId)
+      const response = await apiGetSharedQuestions({ subjectId: effectiveSubjectId, limit: 100 })
+      console.log("[GeneratePaper DEBUG] API response", response)
+      const mapped = response.questions.map(apiQuestionToQuestion)
+      console.log("[GeneratePaper DEBUG] mapped questions count", mapped.length)
+      setRealQuestions(mapped)
+      setGenerationError(null)
+      const filtered = mapped.filter((q) => q.subject === effectiveSubjectId || q.subjectId === effectiveSubjectId)
+      console.log("[GeneratePaper DEBUG] filtered count", filtered.length)
+      return filtered
+    } catch (err) {
+      console.error("[GeneratePaper DEBUG] API fetch failed", err)
+      if (err instanceof ApiError && err.status === 401) {
+        setGenerationError("Authentication required. Please log in.")
+      }
+      return []
+    }
+  }
+
+  async function startGenerate() {
+    console.log("[GeneratePaper DEBUG] startGenerate", { effectiveSubjectId, effectivePaperMarks })
     if (!effectiveSubjectId || !effectivePaperMarks) return
-    if (subjectQuestions.length === 0) {
-      setGenerationError("No questions are currently available for this subject. Add or extract questions into the Question Bank before generating the paper.")
+    const questions = await ensureQuestionsLoaded()
+    console.log("[GeneratePaper DEBUG] questions for generation", questions.length)
+    if (questions.length === 0) {
+      setGenerationError("Questions are available, but none have been approved and verified for generation yet. Review and verify questions in the Question Bank.")
       setStatus("error")
       return
     }
-    const validQuestions = subjectQuestions.filter((q) => Number(q.marks ?? 0) > 0 && q.text?.trim())
-    if (validQuestions.length === 0) {
-      setGenerationError("No usable questions are available for this subject.")
-      setStatus("error")
-      return
-    }
-    const totalAvailableMarks = validQuestions.reduce((sum, q) => sum + Number(q.marks ?? 0), 0)
-    if (totalAvailableMarks < effectivePaperMarks) {
-      setGenerationError(`Insufficient approved questions: need ${effectivePaperMarks} marks, only ${totalAvailableMarks} marks available.`)
-      setStatus("error")
-      return
-    }
+    // No longer require source marks; blueprint will provide slot marks
     setGenerationError(null)
     setStatus("generating")
     setProgress(0)
@@ -302,7 +321,6 @@ return (
             <p className="font-medium mb-2">PaperFlow automatically prepares the paper using:</p>
             <ul className="list-disc list-inside space-y-1">
               <li>Syllabus & approved Question Bank</li>
-              <li>Academic blueprint rules</li>
               <li>Bloom / CO metadata where available</li>
             </ul>
             <p className="mt-3">

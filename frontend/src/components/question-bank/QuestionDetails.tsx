@@ -34,6 +34,8 @@ import {
 import { QuestionStatusBadge } from "@/components/question-bank/QuestionStatusBadge"
 import { QuestionTag } from "@/components/question-bank/QuestionTag"
 import { Button } from "@/components/ui/button"
+import { apiUpdateQuestion } from "@/lib/api"
+import { CheckCircle, ShieldCheck } from "lucide-react"
 
 function SectionLabel({
   icon: Icon,
@@ -99,6 +101,36 @@ export function QuestionDetails({
             </p>
           </div>
         </div>
+        {question ? (
+          <div className="flex items-center gap-2">
+            {question.verificationStatus !== "verified" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await apiUpdateQuestion(question.id, { reviewStatus: "Approved" })
+                  window.location.reload()
+                }}
+              >
+                <CheckCircle className="size-3.5" aria-hidden="true" />
+                Approve
+              </Button>
+            )}
+            {question.extractionStatus !== "verified" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await apiUpdateQuestion(question.id, { extractionStatus: "Verified" })
+                  window.location.reload()
+                }}
+              >
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                Verify Extraction
+              </Button>
+            )}
+          </div>
+        ) : null}
         {onClose ? (
           <button
             type="button"

@@ -126,6 +126,32 @@ export async function apiGetQuestions(params?: { subjectId?: string; page?: numb
   return request<QuestionListResponse>(`/api/questions${query ? `?${query}` : ""}`)
 }
 
+export async function apiGetSharedQuestions(params?: { subjectId?: string; page?: number; limit?: number }) {
+  const searchParams = new URLSearchParams()
+  if (params?.subjectId) searchParams.set("subjectId", params.subjectId)
+  if (params?.page) searchParams.set("page", String(params.page))
+  if (params?.limit) searchParams.set("limit", String(params.limit))
+  const query = searchParams.toString()
+  return request<QuestionListResponse>(`/api/questions/shared${query ? `?${query}` : ""}`)
+}
+
+export async function apiUpdateQuestion(id: string, data: Partial<ApiQuestion>) {
+  return request<{ success: boolean; data: { question: ApiQuestion } }>(`/api/questions/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function apiBulkApproveVerify(subjectId: string, sourcePaperId?: string) {
+  return request<{ success: boolean; data: { matchedCount: number; modifiedCount: number } }>(
+    "/api/questions/bulk-approve-verify",
+    {
+      method: "POST",
+      body: JSON.stringify({ subjectId, sourcePaperId }),
+    }
+  )
+}
+
 /* ── Workspaces ── */
 
 export interface ApiWorkspace {

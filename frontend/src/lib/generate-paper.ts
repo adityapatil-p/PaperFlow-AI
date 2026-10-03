@@ -1,8 +1,6 @@
 import { paperToText } from "@/lib/paper-editor"
 import { getSubjectById } from "@/lib/academic-subjects"
 import type { Question } from "@/lib/question-bank"
-import { findCompatiblePattern } from "@/lib/paper-pattern"
-import { buildBlueprint } from "@/lib/blueprint"
 
 export type PaperSet = "A" | "B" | "C"
 
@@ -72,96 +70,59 @@ export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQue
   })
 }
 
-function chooseQuestionSet(questionPool: Question[], targetMarks: number): Question[] {
-  const validQuestions = questionPool.filter((question) => Number(question.marks ?? 0) > 0)
-  if (validQuestions.length === 0) return []
-
-  const sorted = [...validQuestions].sort((a, b) => (Number(b.marks ?? 0) - Number(a.marks ?? 0)))
-  const chosen: Question[] = []
-  let total = 0
-
-  for (const question of sorted) {
-    const marks = Number(question.marks ?? 0)
-    if (total + marks > targetMarks && total !== targetMarks) {
-      continue
+function buildUnitBlueprint(targetMarks: number, questions: Question[]): any {
+  // Group approved questions by unit
+  const byUnit: Record<string, Question[]> = {}
+  for (const q of questions) {
+    const unit = q.unit || 'General'
+    if (!byUnit[unit]) byUnit[unit] = []
+    byUnit[unit].push(q)
+  }
+  const units = Object.keys(byUnit).sort()
+  const unitCount = units.length
+  if (unitCount === 0) {
+    throw new Error('No units found in approved questions')
+  }
+  // Determine questions per unit to reach targetMarks with equal slot marks
+  // Assume 2 questions per unit as default for 5 units -> 10 questions
+  const questionsPerUnit = 2
+  const adjustedSlotMarks = Math.floor(targetMarks / (units.length * questionsPerUnit))
+  const remainder = targetMarks - adjustedSlotMarks * units.length * questionsPerUnit
+  // Build blueprint groups per unit
+  const questionGroups = units.map((unit: string, idx: number) => {
+    const unitQuestions = byUnit[unit]
+    const needed = questionsPerUnit
+    const selected = unitQuestions.slice(0, needed)
+    if (selected.length < needed) {
+      throw new Error(`Not enough approved questions in unit ${unit} (need ${needed}, have ${unitQuestions.length})`)
     }
-    chosen.push(question)
-    total += marks
-    if (total >= targetMarks) break
-  }
-
-  if (total === targetMarks) return chosen
-  if (chosen.length === 0) return [sorted[0]!]
-  return chosen
-}
-
-function buildAutoBlueprint(subjectId: string, targetMarks: number, questions: Question[]): any {
-  const pattern = findCompatiblePattern(targetMarks)
-  if (pattern) {
-    return buildBlueprint(pattern.value, targetMarks, subjectId, questions)
-  }
-
-  const validQuestions = questions.filter((q) => Number(q.marks ?? 0) > 0)
-  if (validQuestions.length === 0) {
+    const subQuestions = selected.map((q: Question, si: number) => ({
+      label: String.fromCharCode(97 + si),
+      text: q.text || q.modelAnswer || 'Question text unavailable',
+      marks: adjustedSlotMarks + (idx * questionsPerUnit + si < remainder ? 1 : 0),
+      bloomLevel: q.bloomLevel,
+      difficulty: q.difficulty,
+      co: q.co,
+    }))
+    const groupMarks = subQuestions.reduce((s, sq) => s + sq.marks, 0)
     return {
-      patternId: "auto",
-      patternLabel: "Auto-generated",
-      university: "",
-      maximumMarks: targetMarks,
-      totalMarks: targetMarks,
-      duration: "3 Hours",
-      totalUnits: 0,
-      instructions: ["Auto-generated blueprint - no compatible pattern found"],
-      questionGroups: [],
-      totalQuestions: 0,
-      choiceQuestions: 0,
-      validationErrors: [`No compatible pattern for ${targetMarks} marks`],
-      subjectId,
-    }
-  }
-
-  const marksPerQuestion = validQuestions[0]?.marks ?? 7
-  const questionsNeeded = Math.ceil(targetMarks / marksPerQuestion)
-  const groupsNeeded = Math.max(1, questionsNeeded)
-
-  const questionGroups = Array.from({ length: groupsNeeded }, (_, i) => {
-    const subQLabels = ["a", "b"].slice(0, Math.max(1, Math.ceil(marksPerQuestion / 7)))
-    const subQMarks = Math.ceil(marksPerQuestion / subQLabels.length)
-    return {
-      number: i + 1,
-      unit: validQuestions[i]?.unit || `Unit ${i + 1}`,
-      type: "compulsory",
+      number: idx + 1,
+      unit,
+      type: 'compulsory',
       questions: [{
-        label: `Q.${i + 1}`,
-        marks: subQLabels.length * subQMarks,
-        subQuestions: subQLabels.map((label) => ({
-          label,
-          marks: subQMarks,
-          type: "compulsory",
-          bloomLevel: validQuestions[i]?.bloomLevel ?? "understand",
-          difficulty: "medium",
-        })),
+        label: `Q.${idx + 1}`,
+        marks: groupMarks,
+        subQuestions,
       }],
-      totalMarks: subQLabels.length * subQMarks,
+      totalMarks: groupMarks,
     }
   })
-
-  const totalQuestions = questionGroups.reduce((sum, g) => sum + g.questions[0].subQuestions.length, 0)
-
   return {
-    patternId: "auto",
-    patternLabel: "Auto-generated",
-    university: "",
+    patternId: 'auto-unit',
+    patternLabel: 'Auto unit-wise',
     maximumMarks: targetMarks,
     totalMarks: targetMarks,
-    duration: "3 Hours",
-    totalUnits: groupsNeeded,
-    instructions: ["Auto-generated blueprint based on available questions"],
     questionGroups,
-    totalQuestions,
-    choiceQuestions: 0,
-    validationErrors: [],
-    subjectId,
   }
 }
 
@@ -172,57 +133,28 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
     throw new Error(`No questions available for subject ${subjectId}`)
   }
 
-  const selectedQuestions = chooseQuestionSet(subjectQuestions, targetMarks)
+  // Build unit-aware blueprint
+  const blueprint = buildUnitBlueprint(targetMarks, subjectQuestions)
 
-  if (selectedQuestions.length === 0) {
-    throw new Error(`No valid real questions found for ${subjectId}`)
-  }
-
-  const selectedMarks = selectedQuestions.reduce((sum, question) => sum + Number(question.marks ?? 0), 0)
-  if (selectedMarks !== targetMarks) {
-    throw new Error(`Real questions total ${selectedMarks} marks; required exactly ${targetMarks}.`)
-  }
-
-  // Build auto blueprint for metadata and structure
-  const blueprint = buildAutoBlueprint(subjectId, targetMarks, subjectQuestions)
-
-  let selectedIndex = 0
-  const questionGroups: PaperQuestionGroup[] = blueprint.questionGroups.map((blueprintGroup: any, groupIndex: number) => {
-    const blueprintQuestion = blueprintGroup.questions[0]
-    const subQuestionTemplates = blueprintQuestion?.subQuestions ?? []
-    const groupQuestionCount = Math.max(1, subQuestionTemplates.length)
-    const groupQuestions = selectedQuestions.slice(selectedIndex, selectedIndex + groupQuestionCount)
-    selectedIndex += groupQuestions.length
-
-    if (groupQuestions.length !== groupQuestionCount) {
-      throw new Error(`Not enough real questions to fill blueprint group ${blueprintGroup.number}.`)
+  // Flatten selected questions in order of blueprint groups
+  const selectedQuestions: Question[] = []
+  for (const group of blueprint.questionGroups) {
+    const unit = group.unit
+    const unitQuestions = subjectQuestions.filter(q => q.unit === unit)
+    // pick first needed questions not already used
+    for (const q of unitQuestions) {
+      if (!selectedQuestions.some(sq => sq.id === q.id)) {
+        selectedQuestions.push(q)
+        if (selectedQuestions.length >= group.questions[0].subQuestions.length) break
+      }
     }
-
-    const subQuestions = groupQuestions.map((question, subIndex) => ({
-      label: String.fromCharCode(97 + subIndex),
-      text: question.text || question.modelAnswer || "Question text unavailable",
-      marks: Number(question.marks ?? 0),
-      bloomLevel: question.bloomLevel,
-      difficulty: question.difficulty,
-      co: question.co,
-    }))
-
-    return {
-      number: groupIndex + 1,
-      unit: blueprintGroup.unit || groupQuestions[0]?.unit || `Group ${groupIndex + 1}`,
-      type: "compulsory",
-      questions: [{
-        label: blueprintQuestion?.label ?? `Q.${groupIndex + 1}`,
-        marks: subQuestions.reduce((sum, subQuestion) => sum + subQuestion.marks, 0),
-        subQuestions,
-      }],
-      totalMarks: subQuestions.reduce((sum, subQuestion) => sum + subQuestion.marks, 0),
-    }
-  })
-
-  if (selectedIndex !== selectedQuestions.length) {
-    throw new Error("The real question bank does not contain enough records to match the blueprint structure.")
   }
+
+  // Build final questionGroups using blueprint groups (already have subQuestions with marks)
+  const questionGroups = blueprint.questionGroups.map((group: any, idx: number) => ({
+    ...group,
+    number: idx + 1,
+  }))
 
   const normalizedGroups = normalizeQuestionNumbers(questionGroups)
 
