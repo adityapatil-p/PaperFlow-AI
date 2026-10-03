@@ -12,6 +12,7 @@ import { getSubjectById, type AcademicSubject } from "@/lib/academic-subjects"
 
 const ACTIVE_WORKSPACE_KEY = "paperflow.activeWorkspaceId"
 const ACTIVE_SUBJECT_KEY = "paperflow.activeSubjectId"
+const ACTIVE_PAPER_MARKS_KEY = "paperflow.activePaperMarks"
 
 interface WorkspaceState {
   workspaces: ApiWorkspace[]
@@ -29,6 +30,8 @@ interface WorkspaceState {
   selectedSemester: number | null
   /** Subject ID from subject selection */
   selectedSubjectId: string
+  /** Selected paper marks for generation */
+  paperMarks: number
   createWorkspace: (data: {
     name: string
     description?: string
@@ -64,6 +67,8 @@ interface WorkspaceState {
   setSelectedSubject: (year: number, semester: number, subjectId: string) => void
   /** Clear the selected subject */
   clearSelectedSubject: () => void
+  /** Set the selected paper marks */
+  setPaperMarks: (marks: number) => void
 }
 
 const WorkspaceContext = createContext<WorkspaceState | null>(null)
@@ -115,6 +120,33 @@ function writeActiveSubject(year: number | null, semester: number | null, subjec
   }
 }
 
+function readActivePaperMarks(): number | null {
+  try {
+    const stored = localStorage.getItem(ACTIVE_PAPER_MARKS_KEY)
+    if (stored) {
+      const parsed = Number(stored)
+      if (!Number.isNaN(parsed) && parsed > 0) {
+        return parsed
+      }
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return null
+}
+
+function writeActivePaperMarks(marks: number | null) {
+  try {
+    if (marks && marks > 0) {
+      localStorage.setItem(ACTIVE_PAPER_MARKS_KEY, String(marks))
+    } else {
+      localStorage.removeItem(ACTIVE_PAPER_MARKS_KEY)
+    }
+  } catch {
+    // storage unavailable
+  }
+}
+
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
   const [workspaces, setWorkspaces] = useState<ApiWorkspace[]>([])
@@ -130,6 +162,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [selectedYear, setSelectedYear] = useState<number | null>(storedSubject?.year ?? null)
   const [selectedSemester, setSelectedSemester] = useState<number | null>(storedSubject?.semester ?? null)
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(storedSubject?.subjectId ?? "")
+
+  const storedPaperMarks = readActivePaperMarks()
+  const [paperMarks, setPaperMarksState] = useState<number>(storedPaperMarks ?? 70)
 
   const activeSubject = useMemo(() => {
     if (!selectedSubjectId) return null
@@ -265,6 +300,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     writeActiveSubject(null, null, null)
   }, [])
 
+  const setPaperMarks = useCallback((marks: number) => {
+    setPaperMarksState(marks)
+    writeActivePaperMarks(marks)
+  }, [])
+
   const value = useMemo(
     () => ({
       workspaces,
@@ -278,6 +318,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       selectedYear,
       selectedSemester,
       selectedSubjectId,
+      paperMarks,
       createWorkspace,
       updateWorkspace,
       deleteWorkspace: deleteWorkspaceFn,
@@ -286,6 +327,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       clearError,
       setSelectedSubject,
       clearSelectedSubject,
+      setPaperMarks,
     }),
     [
       workspaces,
@@ -299,6 +341,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       selectedYear,
       selectedSemester,
       selectedSubjectId,
+      paperMarks,
       createWorkspace,
       updateWorkspace,
       deleteWorkspaceFn,
@@ -307,6 +350,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       clearError,
       setSelectedSubject,
       clearSelectedSubject,
+      setPaperMarks,
     ],
   )
 

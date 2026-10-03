@@ -1,9 +1,8 @@
-import type {
-  Blueprint,
-} from "@/lib/blueprint"
 import { paperToText } from "@/lib/paper-editor"
 import { getSubjectById } from "@/lib/academic-subjects"
 import type { Question } from "@/lib/question-bank"
+import { findCompatiblePattern } from "@/lib/paper-pattern"
+import { buildBlueprint } from "@/lib/blueprint"
 
 export type PaperSet = "A" | "B" | "C"
 
@@ -53,7 +52,7 @@ export interface PaperMetadata {
 export interface GeneratedPaper {
   set: PaperSet
   metadata: PaperMetadata
-  blueprint: Blueprint
+  blueprint: any
   questionGroups: PaperQuestionGroup[]
   generatedAt: string
 }
@@ -96,14 +95,83 @@ function chooseQuestionSet(questionPool: Question[], targetMarks: number): Quest
   return chosen
 }
 
-export function generatePaper(blueprint: Blueprint, set: PaperSet, subjectId?: string, questions: Question[] = []): GeneratedPaper {
+function buildAutoBlueprint(subjectId: string, targetMarks: number, questions: Question[]): any {
+  const pattern = findCompatiblePattern(targetMarks)
+  if (pattern) {
+    return buildBlueprint(pattern.value, targetMarks, subjectId, questions)
+  }
+
+  const validQuestions = questions.filter((q) => Number(q.marks ?? 0) > 0)
+  if (validQuestions.length === 0) {
+    return {
+      patternId: "auto",
+      patternLabel: "Auto-generated",
+      university: "",
+      maximumMarks: targetMarks,
+      totalMarks: targetMarks,
+      duration: "3 Hours",
+      totalUnits: 0,
+      instructions: ["Auto-generated blueprint - no compatible pattern found"],
+      questionGroups: [],
+      totalQuestions: 0,
+      choiceQuestions: 0,
+      validationErrors: [`No compatible pattern for ${targetMarks} marks`],
+      subjectId,
+    }
+  }
+
+  const marksPerQuestion = validQuestions[0]?.marks ?? 7
+  const questionsNeeded = Math.ceil(targetMarks / marksPerQuestion)
+  const groupsNeeded = Math.max(1, questionsNeeded)
+
+  const questionGroups = Array.from({ length: groupsNeeded }, (_, i) => {
+    const subQLabels = ["a", "b"].slice(0, Math.max(1, Math.ceil(marksPerQuestion / 7)))
+    const subQMarks = Math.ceil(marksPerQuestion / subQLabels.length)
+    return {
+      number: i + 1,
+      unit: validQuestions[i]?.unit || `Unit ${i + 1}`,
+      type: "compulsory",
+      questions: [{
+        label: `Q.${i + 1}`,
+        marks: subQLabels.length * subQMarks,
+        subQuestions: subQLabels.map((label) => ({
+          label,
+          marks: subQMarks,
+          type: "compulsory",
+          bloomLevel: validQuestions[i]?.bloomLevel ?? "understand",
+          difficulty: "medium",
+        })),
+      }],
+      totalMarks: subQLabels.length * subQMarks,
+    }
+  })
+
+  const totalQuestions = questionGroups.reduce((sum, g) => sum + g.questions[0].subQuestions.length, 0)
+
+  return {
+    patternId: "auto",
+    patternLabel: "Auto-generated",
+    university: "",
+    maximumMarks: targetMarks,
+    totalMarks: targetMarks,
+    duration: "3 Hours",
+    totalUnits: groupsNeeded,
+    instructions: ["Auto-generated blueprint based on available questions"],
+    questionGroups,
+    totalQuestions,
+    choiceQuestions: 0,
+    validationErrors: [],
+    subjectId,
+  }
+}
+
+export function generatePaper(subjectId: string, targetMarks: number, set: PaperSet, questions: Question[] = []): GeneratedPaper {
   const subjectQuestions = questions.filter((q) => q.subject === subjectId || q.subjectId === subjectId)
 
   if (subjectQuestions.length === 0) {
     throw new Error(`No questions available for subject ${subjectId}`)
   }
 
-  const targetMarks = Number(blueprint.maximumMarks ?? blueprint.totalMarks ?? 0)
   const selectedQuestions = chooseQuestionSet(subjectQuestions, targetMarks)
 
   if (selectedQuestions.length === 0) {
@@ -112,11 +180,14 @@ export function generatePaper(blueprint: Blueprint, set: PaperSet, subjectId?: s
 
   const selectedMarks = selectedQuestions.reduce((sum, question) => sum + Number(question.marks ?? 0), 0)
   if (selectedMarks !== targetMarks) {
-    throw new Error(`Real questions total ${selectedMarks} marks; the locked blueprint requires exactly ${targetMarks}.`)
+    throw new Error(`Real questions total ${selectedMarks} marks; required exactly ${targetMarks}.`)
   }
 
+  // Build auto blueprint for metadata and structure
+  const blueprint = buildAutoBlueprint(subjectId, targetMarks, subjectQuestions)
+
   let selectedIndex = 0
-  const questionGroups: PaperQuestionGroup[] = blueprint.questionGroups.map((blueprintGroup, groupIndex) => {
+  const questionGroups: PaperQuestionGroup[] = blueprint.questionGroups.map((blueprintGroup: any, groupIndex: number) => {
     const blueprintQuestion = blueprintGroup.questions[0]
     const subQuestionTemplates = blueprintQuestion?.subQuestions ?? []
     const groupQuestionCount = Math.max(1, subQuestionTemplates.length)
@@ -164,7 +235,7 @@ export function generatePaper(blueprint: Blueprint, set: PaperSet, subjectId?: s
   }
 }
 
-export function buildMetadata(blueprint: Blueprint, questionGroups?: PaperQuestionGroup[], subjectId?: string): PaperMetadata {
+export function buildMetadata(blueprint: any, questionGroups?: PaperQuestionGroup[], subjectId?: string): PaperMetadata {
   let instructionText = "Solve as per instructions."
   if (questionGroups) {
     const orPairs: string[] = []

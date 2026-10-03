@@ -1,12 +1,15 @@
 import { buildBlueprint } from "@/lib/blueprint"
 import {
   downloadPaper,
-  generatePaper,
   type GeneratedPaper,
   type PaperSet,
+  normalizeQuestionNumbers,
+  type PaperQuestionGroup,
+  buildMetadata,
 } from "@/lib/generate-paper"
 import { PAPER_PATTERNS, type PaperPattern } from "@/lib/paper-pattern"
 import { formatDateLabel, subjectLabel } from "@/lib/question-bank"
+import { getSubjectById } from "@/lib/academic-subjects"
 
 export type GeneratedPaperStatus = "ready" | "draft" | "archived"
 
@@ -174,9 +177,49 @@ export function buildPaperFromRecord(
   record: GeneratedPaperRecord,
   set: PaperSet,
 ): GeneratedPaper {
-  const blueprint = buildBlueprint(record.patternValue)
-  const paper = generatePaper(blueprint, set)
-  return { ...paper, generatedAt: formatDateLabel(record.createdAt) }
+  // For historical records, reconstruct paper from the saved blueprint pattern
+  const subject = getSubjectById(record.subject)
+  const subjectId = subject?.id ?? record.subject
+  
+  // Build blueprint from the pattern
+  const blueprint = buildBlueprint(record.patternValue, record.marks, subjectId, [])
+  
+  // Build paper structure directly from blueprint (without needing questions)
+  // This mirrors the old generatePaper logic for historical records
+  const questionGroups: PaperQuestionGroup[] = blueprint.questionGroups.map((blueprintGroup, groupIndex) => {
+    const blueprintQuestion = blueprintGroup.questions[0]
+    const subQuestionTemplates = blueprintQuestion?.subQuestions ?? []
+    
+    const subQuestions = subQuestionTemplates.map((sq) => ({
+      label: sq.label,
+      text: `[Question ${groupIndex + 1}.${sq.label} - ${sq.marks} marks]`,
+      marks: sq.marks,
+      bloomLevel: sq.bloomLevel,
+      difficulty: sq.difficulty,
+    }))
+
+    return {
+      number: groupIndex + 1,
+      unit: blueprintGroup.unit || `Group ${groupIndex + 1}`,
+      type: blueprintGroup.type,
+      questions: [{
+        label: blueprintQuestion?.label ?? `Q.${groupIndex + 1}`,
+        marks: subQuestions.reduce((sum, subQuestion) => sum + subQuestion.marks, 0),
+        subQuestions,
+      }],
+      totalMarks: subQuestions.reduce((sum, subQuestion) => sum + subQuestion.marks, 0),
+    }
+  })
+
+  const normalizedGroups = normalizeQuestionNumbers(questionGroups)
+
+  return {
+    set,
+    metadata: buildMetadata(blueprint, normalizedGroups, subjectId),
+    blueprint,
+    questionGroups: normalizedGroups,
+    generatedAt: formatDateLabel(record.createdAt),
+  }
 }
 
 export function downloadRecord(record: GeneratedPaperRecord, set: PaperSet): void {

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { motion, type Variants } from "framer-motion"
 
-import { loadBlueprint } from "@/lib/blueprint"
 import {
   downloadPaper,
   generatePaper,
@@ -16,6 +15,14 @@ import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { apiGetQuestions, type ApiQuestion } from "@/lib/api"
 import type { Question } from "@/lib/question-bank"
 import { AlertCircle } from "lucide-react"
+import {
+  AVAILABLE_YEARS,
+  getSemesterOptions,
+  getSubjectOptions,
+  getSubjectById,
+} from "@/lib/academic-subjects"
+import { TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
+import { Select } from "@/components/ui/select"
 
 const container: Variants = {
   hidden: {},
@@ -67,7 +74,7 @@ function apiQuestionToQuestion(question: ApiQuestion): Question {
 }
 
 export function GeneratePaperPage() {
-  const { selectedSubjectId, activeSubject } = useWorkspace()
+  const { selectedSubjectId, activeSubject, paperMarks, setSelectedSubject, setPaperMarks, selectedYear, selectedSemester } = useWorkspace()
   const [set, setSet] = useState<PaperSet>("A")
   const [status, setStatus] = useState<"idle" | "generating" | "ready" | "error">("idle")
   const [stage, setStage] = useState(0)
@@ -76,24 +83,63 @@ export function GeneratePaperPage() {
   const [originalPaper, setOriginalPaper] = useState<GeneratedPaper | null>(null)
   const [runId, setRunId] = useState(0)
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null)
-  const [subjectMismatch, setSubjectMismatch] = useState(false)
   const [generationError, setGenerationError] = useState<string | null>(null)
-  const [blueprintNotLocked, setBlueprintNotLocked] = useState(false)
-  const [noValidBlueprint, setNoValidBlueprint] = useState(false)
 
   const [realQuestions, setRealQuestions] = useState<Question[]>([])
+
+  // Local state for subject selection UI (when not yet selected)
+  const [localYear, setLocalYear] = useState<number | null>(selectedYear)
+  const [localSemester, setLocalSemester] = useState<number | null>(selectedSemester)
+  const [localSubjectId, setLocalSubjectId] = useState<string>("")
+  const [localPaperMarks, setLocalPaperMarks] = useState<number>(paperMarks || 70)
+
+  useEffect(() => {
+    if (selectedYear !== null) setLocalYear(selectedYear)
+  }, [selectedYear])
+
+  useEffect(() => {
+    if (selectedSemester !== null) setLocalSemester(selectedSemester)
+  }, [selectedSemester])
+
+  useEffect(() => {
+    if (selectedSubjectId) setLocalSubjectId(selectedSubjectId)
+  }, [selectedSubjectId])
+
+  useEffect(() => {
+    if (paperMarks) setLocalPaperMarks(paperMarks)
+  }, [paperMarks])
+
+  const effectiveSubjectId = selectedSubjectId || localSubjectId
+  const effectivePaperMarks = paperMarks || localPaperMarks
+  const effectiveYear = selectedYear ?? localYear
+  const effectiveSemester = selectedSemester ?? localSemester
+
+  const availableSemesters = useMemo(() => {
+    if (!effectiveYear) return []
+    return getSemesterOptions(effectiveYear)
+  }, [effectiveYear])
+
+  const availableSubjects = useMemo(() => {
+    if (!effectiveYear || !effectiveSemester) return []
+    return getSubjectOptions(effectiveYear, effectiveSemester)
+  }, [effectiveYear, effectiveSemester])
+
+  const selectedSubject = useMemo(() => {
+    if (!effectiveSubjectId) return null
+    return getSubjectById(effectiveSubjectId) ?? null
+  }, [effectiveSubjectId])
 
   useEffect(() => {
     let active = true
 
     async function loadQuestions() {
-      if (!selectedSubjectId) {
+      if (!effectiveSubjectId) {
         setRealQuestions([])
         return
       }
 
       try {
-        const response = await apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
+        const response = await apiGetQuestions({ subjectId: effectiveSubjectId, limit: 100 })
         if (!active) return
         setRealQuestions(response.questions.map(apiQuestionToQuestion))
       } catch {
@@ -107,46 +153,72 @@ export function GeneratePaperPage() {
     return () => {
       active = false
     }
-  }, [selectedSubjectId])
+  }, [effectiveSubjectId])
 
   const subjectQuestions = useMemo(() => {
-    if (!selectedSubjectId) return []
-    return realQuestions.filter((q) => q.subject === selectedSubjectId || q.subjectId === selectedSubjectId)
-  }, [selectedSubjectId, realQuestions])
+    if (!effectiveSubjectId) return []
+    return realQuestions.filter((q) => q.subject === effectiveSubjectId || q.subjectId === effectiveSubjectId)
+  }, [effectiveSubjectId, realQuestions])
 
-  const persistedBlueprint = useMemo(() => loadBlueprint(), [])
-  useEffect(() => {
-    if (persistedBlueprint && selectedSubjectId && persistedBlueprint.subjectId && persistedBlueprint.subjectId !== selectedSubjectId) {
-      setSubjectMismatch(true)
-    } else {
-      setSubjectMismatch(false)
+  function handleYearChange(year: number) {
+    setLocalYear(year)
+    setLocalSemester(null)
+    setLocalSubjectId("")
+    if (!selectedYear) {
+      setSelectedSubject(year, 0, "")
     }
-    // Check if blueprint is locked and valid
-    if (persistedBlueprint && persistedBlueprint.locked) {
-      const patternValid = persistedBlueprint.lockedPatternValue === persistedBlueprint.patternId
-      const marksValid = persistedBlueprint.lockedTotalMarks === persistedBlueprint.totalMarks
-      const subjectValid = !selectedSubjectId || persistedBlueprint.subjectId === selectedSubjectId
-      if (patternValid && marksValid && subjectValid) {
-        setBlueprintNotLocked(false)
-        setNoValidBlueprint(false)
-      } else {
-        setBlueprintNotLocked(true)
-        setNoValidBlueprint(true)
-      }
-    } else {
-      setBlueprintNotLocked(true)
-      setNoValidBlueprint(true)
-    }
-  }, [persistedBlueprint, selectedSubjectId])
+  }
 
-  const blueprint = useMemo(
-    () => loadBlueprint(),
-    [],
-  )
+  function handleSemesterChange(semester: number) {
+    setLocalSemester(semester)
+    setLocalSubjectId("")
+    if (selectedYear && !selectedSemester) {
+      setSelectedSubject(selectedYear, semester, "")
+    }
+  }
+
+  function handleSubjectChange(subjectId: string) {
+    setLocalSubjectId(subjectId)
+    const subject = getSubjectById(subjectId)
+    if (subject && effectiveYear && effectiveSemester) {
+      setSelectedSubject(effectiveYear, effectiveSemester, subjectId)
+    }
+  }
+
+  function handleMarksChange(marks: number) {
+    setLocalPaperMarks(marks)
+    setPaperMarks(marks)
+  }
+
+  function startGenerate() {
+    if (!effectiveSubjectId || !effectivePaperMarks) return
+    if (subjectQuestions.length === 0) {
+      setGenerationError("No questions are currently available for this subject. Add or extract questions into the Question Bank before generating the paper.")
+      setStatus("error")
+      return
+    }
+    const validQuestions = subjectQuestions.filter((q) => Number(q.marks ?? 0) > 0 && q.text?.trim())
+    if (validQuestions.length === 0) {
+      setGenerationError("No usable questions are available for this subject.")
+      setStatus("error")
+      return
+    }
+    const totalAvailableMarks = validQuestions.reduce((sum, q) => sum + Number(q.marks ?? 0), 0)
+    if (totalAvailableMarks < effectivePaperMarks) {
+      setGenerationError(`Insufficient approved questions: need ${effectivePaperMarks} marks, only ${totalAvailableMarks} marks available.`)
+      setStatus("error")
+      return
+    }
+    setGenerationError(null)
+    setStatus("generating")
+    setProgress(0)
+    setStage(0)
+    setRunId((current) => current + 1)
+  }
 
   useEffect(() => {
     if (status !== "generating") return
-    if (!blueprint) return
+    if (!effectiveSubjectId || !effectivePaperMarks) return
     let elapsed = 0
     const interval = window.setInterval(() => {
       elapsed += 40
@@ -156,7 +228,7 @@ export function GeneratePaperPage() {
       if (elapsed >= GENERATION_DURATION) {
         window.clearInterval(interval)
         try {
-          const generated = generatePaper(blueprint, set, selectedSubjectId ?? undefined, subjectQuestions)
+          const generated = generatePaper(effectiveSubjectId, effectivePaperMarks, set, subjectQuestions)
           const cloned = structuredClone(generated)
           setOriginalPaper(cloned)
           setEditedPaper(cloned)
@@ -171,26 +243,7 @@ export function GeneratePaperPage() {
       }
     }, 40)
     return () => window.clearInterval(interval)
-  }, [status, runId, blueprint, set, selectedSubjectId, subjectQuestions])
-
-  function startGenerate() {
-    if (subjectMismatch || !selectedSubjectId) return
-    if (!blueprint || !blueprint.locked) {
-      setGenerationError("No valid locked blueprint. Please create and lock a blueprint first.")
-      setStatus("error")
-      return
-    }
-    if (subjectQuestions.length === 0) {
-      setGenerationError("No questions are currently available for this subject. Add or extract questions into the Question Bank before generating the paper.")
-      setStatus("error")
-      return
-    }
-    setGenerationError(null)
-    setStatus("generating")
-    setProgress(0)
-    setStage(0)
-    setRunId((current) => current + 1)
-  }
+  }, [status, runId, effectiveSubjectId, effectivePaperMarks, set, subjectQuestions])
 
   function handleSetChange(next: PaperSet) {
     setSet(next)
@@ -206,19 +259,13 @@ export function GeneratePaperPage() {
     }, 900)
   }
 
-  return (
+return (
     <motion.div
       variants={container}
       initial="hidden"
       animate="show"
       className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
     >
-      {subjectMismatch && (
-        <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          Blueprint subject (<strong>{persistedBlueprint?.subjectId}</strong>) does not match the currently selected subject (<strong>{selectedSubjectId}</strong>). Please review or create a new blueprint for this subject.
-        </motion.div>
-      )}
-
       {generationError && (
         <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 flex items-start gap-3 text-sm text-destructive">
           <AlertCircle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -229,47 +276,50 @@ export function GeneratePaperPage() {
         </motion.div>
       )}
 
-      {blueprintNotLocked && !subjectMismatch && !generationError && (
-        <motion.div variants={item} className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
-          <strong>Blueprint not locked.</strong> Please lock a valid blueprint in the Blueprint page before generating a paper.
-        </motion.div>
-      )}
-
-      {noValidBlueprint && !subjectMismatch && !generationError && !blueprintNotLocked && (
-        <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          <strong>No valid blueprint found.</strong> Please create and lock a blueprint in the Blueprint page before generating a paper.
-        </motion.div>
-      )}
-
-      {activeSubject && !subjectMismatch && !generationError && !blueprintNotLocked && !noValidBlueprint && (
+      {activeSubject && !generationError && (
         <motion.div variants={item} className="text-xs text-muted-foreground">
           Active subject: <strong>{activeSubject.name}</strong> ({activeSubject.code}) · Semester {activeSubject.semester}
         </motion.div>
       )}
 
-      {blueprint ? (
+      {(effectiveSubjectId && effectivePaperMarks) ? (
         <>
           <motion.div variants={item}>
-            <GeneratePaperHero maximumMarks={blueprint.maximumMarks} set={set} />
+            <GeneratePaperHero maximumMarks={effectivePaperMarks} set={set} />
           </motion.div>
 
           <motion.div variants={item}>
             <div className="rounded-2xl border border-border/60 bg-muted/30 px-5 py-3 text-[13px] text-muted-foreground">
-              Pattern: {blueprint.patternLabel} · {blueprint.questionGroups.length} groups · {blueprint.maximumMarks} marks · Set {set}
+              Using Question Bank · Target: {effectivePaperMarks} marks · Set {set}
             </div>
           </motion.div>
 
           <motion.div variants={item}>
-            <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} blueprintLocked={!blueprintNotLocked} />
+            <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} />
+          </motion.div>
+
+          <motion.div variants={item} className="rounded-lg border border-border/60 bg-muted/30 p-4 text-sm text-muted-foreground">
+            <p className="font-medium mb-2">PaperFlow automatically prepares the paper using:</p>
+            <ul className="list-disc list-inside space-y-1">
+              <li>Syllabus & approved Question Bank</li>
+              <li>Academic blueprint rules</li>
+              <li>Bloom / CO metadata where available</li>
+            </ul>
+            <p className="mt-3">
+              <a href="/workspace/blueprint" className="text-primary hover:underline underline-offset-1">
+                Advanced: Customize Blueprint
+              </a>{" "}
+              (optional)
+            </p>
           </motion.div>
 
           {status === "generating" ? (
             <motion.div variants={item}>
-              <GenerationProgress blueprint={blueprint} set={set} stage={stage} progress={progress} />
+              <GenerationProgress maximumMarks={effectivePaperMarks} set={set} stage={stage} progress={progress} />
             </motion.div>
           ) : null}
 
-          {status === "ready" && editedPaper ? (
+          {(status === "ready" && editedPaper) ? (
             <motion.div variants={item}>
               <PaperEditor
                 paper={editedPaper}
@@ -283,10 +333,72 @@ export function GeneratePaperPage() {
           ) : null}
         </>
       ) : (
-        <motion.div variants={item} className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            No blueprint loaded. Please create and lock a blueprint in the Blueprint page first.
-          </p>
+        <motion.div variants={item} className="space-y-6">
+          <motion.div variants={item} className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Select Subject & Paper Marks</h2>
+            <p className="text-sm text-muted-foreground mb-6">
+              Choose your academic subject and paper marks to generate a question paper automatically.
+            </p>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">Academic Year</label>
+                <Select
+                  value={effectiveYear?.toString() || ""}
+                  onValueChange={(v) => handleYearChange(Number(v))}
+                  options={AVAILABLE_YEARS.map((y) => ({ value: y.value.toString(), label: y.label }))}
+                  placeholder="Select year"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">Semester</label>
+                <Select
+                  value={effectiveSemester?.toString() || ""}
+                  onValueChange={(v) => handleSemesterChange(Number(v))}
+                  disabled={!effectiveYear}
+                  options={availableSemesters.map((s) => ({ value: s.value.toString(), label: s.label }))}
+                  placeholder="Select semester"
+                />
+              </div>
+
+              <div className="space-y-2 sm:col-span-2">
+                <label className="text-sm font-medium text-foreground">Subject</label>
+                <Select
+                  value={localSubjectId}
+                  onValueChange={handleSubjectChange}
+                  disabled={!effectiveYear || !effectiveSemester}
+                  options={availableSubjects.map((s) => ({ value: s.value, label: s.label }))}
+                  placeholder="Select subject"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">Paper Marks</label>
+                <Select
+                  value={localPaperMarks.toString()}
+                  onValueChange={(v) => handleMarksChange(Number(v))}
+                  options={TOTAL_MARKS_PRESETS.map((m) => ({ value: m.toString(), label: `${m} Marks` }))}
+                  placeholder="Select marks"
+                />
+              </div>
+            </div>
+
+            {effectiveSubjectId && effectivePaperMarks && (
+              <div className="mt-6 p-4 rounded-lg bg-primary/5 border border-primary/20">
+                <p className="text-sm font-medium text-primary">Ready to generate</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Subject: <strong>{selectedSubject?.name}</strong> · Marks: <strong>{effectivePaperMarks}</strong>
+                </p>
+              </div>
+            )}
+          </motion.div>
+
+          {(effectiveSubjectId && effectivePaperMarks) && (
+            <motion.div variants={item}>
+              <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} />
+            </motion.div>
+          )}
         </motion.div>
       )}
     </motion.div>

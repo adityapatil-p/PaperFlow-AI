@@ -15,15 +15,13 @@ export function PaperSetSelector({
   onChange,
   status,
   onGenerate,
-  blueprintLocked,
 }: {
   value: PaperSet
   onChange: (set: PaperSet) => void
   status: "idle" | "generating" | "ready" | "error"
   onGenerate: () => void
-  blueprintLocked: boolean
 }) {
-  const disabled = status === "generating" || !blueprintLocked
+  const disabled = status === "generating"
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm sm:p-6">
@@ -36,8 +34,7 @@ export function PaperSetSelector({
             Choose Paper Set
           </h2>
           <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
-            Each set draws a different question mix from the question bank using
-            the locked blueprint.
+            Each set draws a different question mix from the question bank.
           </p>
         </div>
       </div>
@@ -85,8 +82,6 @@ export function PaperSetSelector({
         <p className="text-[12px] text-muted-foreground">
           {status === "ready"
             ? "Set changed — regenerate to refresh the preview."
-            : !blueprintLocked
-            ? "Lock the blueprint first, then generate the paper."
             : "Select a set and generate the paper."}
         </p>
         <Button type="button" size="lg" onClick={onGenerate} disabled={disabled}>

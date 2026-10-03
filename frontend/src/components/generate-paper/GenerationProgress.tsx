@@ -2,42 +2,41 @@ import { motion } from "framer-motion"
 import { CheckCircle2, Circle, Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import type { Blueprint } from "@/lib/blueprint"
 import type { PaperSet } from "@/lib/generate-paper"
 
-function pipelineStages(blueprint: Blueprint, set: PaperSet) {
+function pipelineStages(maximumMarks: number, set: PaperSet) {
   return [
     {
       label: "Analyzing question bank",
-      detail: `Scanning candidate questions for ${blueprint.totalUnits} units and Bloom levels`,
+      detail: `Scanning candidate questions for ${maximumMarks} marks`,
     },
     {
       label: "Mapping to blueprint",
-      detail: `Aligning questions with the ${blueprint.patternLabel} blueprint`,
+      detail: `Aligning questions with auto-generated blueprint`,
     },
     {
       label: "Allocating marks",
-      detail: `Distributing ${blueprint.maximumMarks} marks across ${blueprint.questionGroups.length} question groups`,
+      detail: `Distributing ${maximumMarks} marks across question groups`,
     },
     {
       label: "Formatting paper",
-      detail: `Building the print-ready Set ${set} RTMNU-style question paper`,
+      detail: `Building the print-ready Set ${set} question paper`,
     },
   ]
 }
 
 export function GenerationProgress({
-  blueprint,
+  maximumMarks,
   set,
   stage,
   progress,
 }: {
-  blueprint: Blueprint
+  maximumMarks: number
   set: PaperSet
   stage: number
   progress: number
 }) {
-  const stages = pipelineStages(blueprint, set)
+  const stages = pipelineStages(maximumMarks, set)
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm sm:p-6">

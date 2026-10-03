@@ -1,6 +1,7 @@
 import {
   type BloomLevel,
   type Difficulty,
+  type Question,
 } from "@/lib/question-bank"
 import {
   findPattern,
@@ -8,6 +9,7 @@ import {
   type PaperPattern,
   type QuestionGroupType,
   type SubQuestionType,
+  PAPER_PATTERNS,
 } from "@/lib/paper-pattern"
 
 export type { QuestionGroupType, SubQuestionType }
@@ -137,10 +139,15 @@ function assignDifficulty(groupIndex: number, subIndex: number): Difficulty {
   return DIFFICULTY_DEFAULTS[(groupIndex + subIndex) % DIFFICULTY_DEFAULTS.length]
 }
 
-export function buildBlueprint(patternValue: string, totalMarks?: number, subjectId?: string): Blueprint {
+export function buildBlueprint(
+  patternValue: string,
+  totalMarks?: number,
+  subjectId?: string,
+  questions: Array<Pick<Question, "subjectId" | "subject">> = SEED_QUESTIONS,
+): Blueprint {
   const pattern = findPattern(patternValue)
   if (!pattern) {
-    return {
+    const fallback: Blueprint = {
       patternId: patternValue,
       patternLabel: "Unknown Pattern",
       university: "",
@@ -155,6 +162,8 @@ export function buildBlueprint(patternValue: string, totalMarks?: number, subjec
       validationErrors: [`Unknown pattern: "${patternValue}".`],
       subjectId,
     }
+    fallback.feasibility = checkFeasibility(fallback, questions)
+    return fallback
   }
 
   const questionGroups: BlueprintQuestionGroup[] = pattern.questionGroups.map((group, gi) => {
@@ -195,7 +204,7 @@ export function buildBlueprint(patternValue: string, totalMarks?: number, subjec
     ...validateBlueprint(pattern, questionGroups, teacherTotalMarks),
   ]
 
-  return {
+  const blueprint: Blueprint = {
     patternId: pattern.id,
     patternLabel: pattern.label,
     university: pattern.university,
@@ -210,6 +219,9 @@ export function buildBlueprint(patternValue: string, totalMarks?: number, subjec
     validationErrors,
     subjectId,
   }
+
+  blueprint.feasibility = checkFeasibility(blueprint, questions)
+  return blueprint
 }
 
 function validateBlueprint(
@@ -346,7 +358,7 @@ import { SEED_QUESTIONS } from "@/lib/question-bank"
 
 export function checkFeasibility(
   blueprint: Blueprint,
-  questions: typeof SEED_QUESTIONS,
+  questions: Array<Pick<Question, "subjectId" | "subject">>,
 ): BlueprintFeasibility {
   const subjectId = blueprint.subjectId
   const subject = subjectId ? getSubjectById(subjectId) : undefined
@@ -431,6 +443,7 @@ export function buildTeacherBlueprint(params: {
   university?: string
   duration?: string
   instructions?: string[]
+  questions?: Array<Pick<Question, "subjectId" | "subject">>
 }): Blueprint {
   const {
     subjectId,
@@ -447,6 +460,7 @@ export function buildTeacherBlueprint(params: {
     university = "",
     duration = "3 Hours",
     instructions = [],
+    questions = SEED_QUESTIONS,
   } = params
 
   const subject = getSubjectById(subjectId)
@@ -505,8 +519,8 @@ export function buildTeacherBlueprint(params: {
     coDistributionEnabled,
   }
 
-  // Feasibility
-  blueprint.feasibility = checkFeasibility(blueprint, SEED_QUESTIONS)
+  // Feasibility uses the live Question Bank when available, otherwise falls back to the verified seed list.
+  blueprint.feasibility = checkFeasibility(blueprint, questions)
 
   return blueprint
 }
@@ -528,6 +542,115 @@ export function loadBlueprint(): Blueprint | null {
   } catch {
     return null
   }
+}
+
+export interface ResolveBlueprintOptions {
+  subjectId: string
+  targetMarks: number
+  questions: Array<Pick<Question, "subjectId" | "subject" | "marks" | "unit" | "bloomLevel" | "co" | "type">>
+}
+
+function findCompatiblePattern(targetMarks: number): PaperPattern | undefined {
+  return PAPER_PATTERNS.find((p) => p.maximumMarks === targetMarks)
+}
+
+function buildSystemBlueprint(
+  subjectId: string,
+  targetMarks: number,
+  subjectQuestions: Array<Pick<Question, "subjectId" | "subject" | "marks" | "unit" | "bloomLevel" | "co" | "type">>
+): Blueprint {
+  const pattern = findCompatiblePattern(targetMarks)
+  if (pattern) {
+    return buildBlueprint(pattern.value, targetMarks, subjectId, subjectQuestions)
+  }
+
+  const validQuestions = subjectQuestions.filter((q) => Number(q.marks ?? 0) > 0)
+  if (validQuestions.length === 0) {
+    return {
+      patternId: "auto",
+      patternLabel: "Auto-generated",
+      university: "",
+      maximumMarks: targetMarks,
+      totalMarks: targetMarks,
+      duration: "3 Hours",
+      totalUnits: 0,
+      instructions: ["Auto-generated blueprint - no compatible pattern found"],
+      questionGroups: [],
+      totalQuestions: 0,
+      choiceQuestions: 0,
+      validationErrors: [`No compatible pattern for ${targetMarks} marks`],
+      subjectId,
+    }
+  }
+
+  const marksPerQuestion = validQuestions[0]?.marks ?? 7
+  const questionsNeeded = Math.ceil(targetMarks / marksPerQuestion)
+  const groupsNeeded = Math.max(1, questionsNeeded)
+
+  const questionGroups: BlueprintQuestionGroup[] = Array.from({ length: groupsNeeded }, (_, i) => {
+    const subQLabels = ["a", "b"].slice(0, Math.max(1, Math.ceil(marksPerQuestion / 7)))
+    const subQMarks = Math.ceil(marksPerQuestion / subQLabels.length)
+    return {
+      number: i + 1,
+      unit: validQuestions[i]?.unit || `Unit ${i + 1}`,
+      type: "compulsory" as QuestionGroupType,
+      questions: [{
+        label: `Q.${i + 1}`,
+        marks: subQLabels.length * subQMarks,
+        subQuestions: subQLabels.map((label) => ({
+          label,
+          marks: subQMarks,
+          type: "compulsory" as SubQuestionType,
+          bloomLevel: validQuestions[i]?.bloomLevel ?? "understand",
+          difficulty: "medium",
+        })),
+      }],
+      totalMarks: subQLabels.length * subQMarks,
+    }
+  })
+
+  const totalQuestions = questionGroups.reduce((sum, g) => sum + g.questions[0].subQuestions.length, 0)
+
+  return {
+    patternId: "auto",
+    patternLabel: "Auto-generated",
+    university: "",
+    maximumMarks: targetMarks,
+    totalMarks: targetMarks,
+    duration: "3 Hours",
+    totalUnits: groupsNeeded,
+    instructions: ["Auto-generated blueprint based on available questions"],
+    questionGroups,
+    totalQuestions,
+    choiceQuestions: 0,
+    validationErrors: [],
+    subjectId,
+  }
+}
+
+export function resolveGenerationBlueprint({
+  subjectId,
+  targetMarks,
+  questions,
+}: ResolveBlueprintOptions): Blueprint {
+  const persisted = loadBlueprint()
+  const subjectQuestions = questions.filter(
+    (q) => q.subjectId === subjectId || q.subject === subjectId
+  )
+
+  if (
+    persisted &&
+    persisted.locked &&
+    persisted.subjectId === subjectId &&
+    persisted.totalMarks === targetMarks &&
+    persisted.lockedPatternValue === persisted.patternId &&
+    persisted.lockedTotalMarks === persisted.totalMarks
+  ) {
+    return persisted
+  }
+
+  // Fall back to system-generated blueprint (no longer requires locked blueprint)
+  return buildSystemBlueprint(subjectId, targetMarks, subjectQuestions)
 }
 
 export function patternTotalMarksFromBlueprint(blueprint: Blueprint): number {

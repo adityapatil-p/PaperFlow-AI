@@ -32,7 +32,9 @@ import { BlueprintSummary } from "@/components/blueprint/BlueprintSummary"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 import {
   apiCreateBlueprint,
+  apiGetQuestions,
 } from "@/lib/api"
+import type { Question } from "@/lib/question-bank"
 
 const container: Variants = {
   hidden: {},
@@ -77,6 +79,7 @@ export function BlueprintPage() {
 
   // Custom blueprint state
   const [customMode, setCustomMode] = useState(false)
+  const [liveQuestions, setLiveQuestions] = useState<Array<Pick<Question, "subjectId" | "subject">>>([])
   const [sections, setSections] = useState<BlueprintSection[]>([])
   const [unitDistribution, setUnitDistribution] = useState<UnitDistribution[]>([])
   const [bloomDistribution, setBloomDistribution] = useState<BloomDistribution[]>([])
@@ -185,6 +188,37 @@ export function BlueprintPage() {
     }
   }, [persistedBlueprint, patternValue, effectiveTotalMarks])
 
+  useEffect(() => {
+    let active = true
+
+    async function loadLiveQuestions() {
+      if (!selectedSubjectId) {
+        setLiveQuestions([])
+        return
+      }
+
+      try {
+        const response = await apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
+        if (!active) return
+        setLiveQuestions(
+          response.questions.map((question) => ({
+            subjectId: question.subjectId,
+            subject: question.subjectId,
+          })),
+        )
+      } catch {
+        if (active) {
+          setLiveQuestions([])
+        }
+      }
+    }
+
+    loadLiveQuestions()
+    return () => {
+      active = false
+    }
+  }, [selectedSubjectId])
+
   // Build blueprint based on mode
   const blueprint = useMemo(() => {
     if (customMode && selectedSubjectId && effectiveTotalMarks !== null) {
@@ -203,9 +237,15 @@ export function BlueprintPage() {
         university: "Custom",
         duration: "3 Hours",
         instructions: [],
+        questions: liveQuestions,
       })
     }
-    return buildBlueprint(patternValue, effectiveTotalMarks ?? undefined, selectedSubjectId ?? undefined)
+    return buildBlueprint(
+      patternValue,
+      effectiveTotalMarks ?? undefined,
+      selectedSubjectId ?? undefined,
+      liveQuestions,
+    )
   }, [
     customMode,
     selectedSubjectId,
@@ -218,6 +258,7 @@ export function BlueprintPage() {
     bloomDistEnabled,
     coDistEnabled,
     patternValue,
+    liveQuestions,
   ])
 
   // Save blueprint with lock state (both sessionStorage and backend)
