@@ -316,3 +316,73 @@ export async function deleteQuestion(req, res, next) {
     return next(error)
   }
 }
+
+export async function getSharedQuestions(req, res, next) {
+  try {
+    const { subjectId, page, limit } = req.query
+    if (!subjectId) {
+      return res.status(400).json({ success: false, message: "subjectId is required" })
+    }
+    const filter = {
+      subjectId,
+      reviewStatus: "Approved",
+      extractionStatus: "Verified",
+    }
+    const pageNum = Math.max(1, Number(page) || 1)
+    const limitNum = Math.min(100, Math.max(1, Number(limit) || 100))
+    const skip = (pageNum - 1) * limitNum
+
+    const [questions, total] = await Promise.all([
+      Question.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
+      Question.countDocuments(filter),
+    ])
+
+    const totalPages = Math.ceil(total / limitNum)
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        questions,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          totalPages,
+        },
+      },
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function bulkApproveVerify(req, res, next) {
+  try {
+    const { subjectId, sourcePaperId } = req.body
+    if (!subjectId) {
+      return res.status(400).json({ success: false, message: "subjectId is required" })
+    }
+    const filter = { subjectId }
+    if (sourcePaperId) {
+      if (!mongoose.isValidObjectId(sourcePaperId)) {
+        return res.status(400).json({ success: false, message: "Invalid sourcePaperId" })
+      }
+      filter.sourcePaperId = sourcePaperId
+    }
+    // Only update questions that are not already approved/verified to avoid unnecessary writes
+    const update = { reviewStatus: "Approved", extractionStatus: "Verified" }
+    const result = await Question.updateMany(
+      { ...filter, $or: [{ reviewStatus: { $ne: "Approved" } }, { extractionStatus: { $ne: "Verified" } }] },
+      { $set: { reviewStatus: "Approved", extractionStatus: "Verified" } }
+    )
+    return res.status(200).json({
+      success: true,
+      data: {
+        matchedCount: result.matchedCount,
+        modifiedCount: result.modifiedCount,
+      },
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
