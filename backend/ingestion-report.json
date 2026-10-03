@@ -1,0 +1,656 @@
+{
+  "papers": {
+    "downloaded": 10,
+    "failed": 1,
+    "processed": 10
+  },
+  "questions": {
+    "extracted": 89,
+    "inserted": 89,
+    "duplicatesSkipped": 0,
+    "reviewRequired": 89
+  },
+  "bySubject": {
+    "cryptography-network-security": {
+      "subjectName": "Cryptography and Network Security",
+      "parsedQuestions": 9,
+      "extractedCount": 9,
+      "skippedCount": 0,
+      "pages": 2,
+      "ocrUsed": true,
+      "questions": [
+        {
+          "id": "6ac0c2d2e3b5aeb079649115",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb079649118",
+          "questionNumber": "2",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb07964911b",
+          "questionNumber": "3",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb07964911e",
+          "questionNumber": "4",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb079649121",
+          "questionNumber": "5",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb079649124",
+          "questionNumber": "6",
+          "marks": 7,
+          "sourcePage": "2"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb079649127",
+          "questionNumber": "7",
+          "marks": 7,
+          "sourcePage": "2"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb07964912a",
+          "questionNumber": "8",
+          "marks": 7,
+          "sourcePage": "2"
+        },
+        {
+          "id": "6ac0c2d2e3b5aeb07964912d",
+          "questionNumber": "9",
+          "marks": 7,
+          "sourcePage": "2"
+        }
+      ]
+    },
+    "deep-learning": {
+      "subjectName": "Deep Learning",
+      "parsedQuestions": 9,
+      "extractedCount": 9,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d3e3b5aeb079649133",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb079649136",
+          "questionNumber": "2",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb079649139",
+          "questionNumber": "3",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb07964913c",
+          "questionNumber": "4",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb07964913f",
+          "questionNumber": "6",
+          "marks": 5,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb079649142",
+          "questionNumber": "7",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb079649145",
+          "questionNumber": "8",
+          "marks": 4,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb079649148",
+          "questionNumber": "9",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d3e3b5aeb07964914b",
+          "questionNumber": "10",
+          "marks": 7,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "gaming-architecture": {
+      "subjectName": "Gaming Architecture",
+      "parsedQuestions": 10,
+      "extractedCount": 10,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d4e3b5aeb079649151",
+          "questionNumber": "1",
+          "marks": 6,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649154",
+          "questionNumber": "2",
+          "marks": 6,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649157",
+          "questionNumber": "3",
+          "marks": 8,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb07964915a",
+          "questionNumber": "4",
+          "marks": 8,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb07964915d",
+          "questionNumber": "5",
+          "marks": 6,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649160",
+          "questionNumber": "6",
+          "marks": 6,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649163",
+          "questionNumber": "7",
+          "marks": 8,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649166",
+          "questionNumber": "8",
+          "marks": 6,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649169",
+          "questionNumber": "9",
+          "marks": 6,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb07964916c",
+          "questionNumber": "10",
+          "marks": 6,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "optimization-technique": {
+      "subjectName": "Optimization Technique",
+      "parsedQuestions": 10,
+      "extractedCount": 10,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d4e3b5aeb079649172",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649175",
+          "questionNumber": "2",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649178",
+          "questionNumber": "3",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb07964917b",
+          "questionNumber": "4",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb07964917e",
+          "questionNumber": "5",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649181",
+          "questionNumber": "6",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649184",
+          "questionNumber": "7",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb079649187",
+          "questionNumber": "8",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb07964918a",
+          "questionNumber": "9",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d4e3b5aeb07964918d",
+          "questionNumber": "10",
+          "marks": null,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "salesforce-technology": {
+      "subjectName": "Salesforce Technology",
+      "parsedQuestions": 10,
+      "extractedCount": 10,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d5e3b5aeb079649193",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb079649196",
+          "questionNumber": "2",
+          "marks": 6,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb079649199",
+          "questionNumber": "3",
+          "marks": 5,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb07964919c",
+          "questionNumber": "4",
+          "marks": 8,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb07964919f",
+          "questionNumber": "5",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491a2",
+          "questionNumber": "6",
+          "marks": 4,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491a5",
+          "questionNumber": "7",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491a8",
+          "questionNumber": "8",
+          "marks": null,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491ab",
+          "questionNumber": "9",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491ae",
+          "questionNumber": "10",
+          "marks": 6,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "big-data-analytics": {
+      "subjectName": "Big Data Analytics",
+      "parsedQuestions": 9,
+      "extractedCount": 9,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d5e3b5aeb0796491b4",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491b7",
+          "questionNumber": "2",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491ba",
+          "questionNumber": "3",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491bd",
+          "questionNumber": "4",
+          "marks": 8,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491c0",
+          "questionNumber": "5",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491c3",
+          "questionNumber": "6",
+          "marks": 10,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491c6",
+          "questionNumber": "7",
+          "marks": 8,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491c9",
+          "questionNumber": "8",
+          "marks": 8,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d5e3b5aeb0796491cc",
+          "questionNumber": "9",
+          "marks": 8,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "mobile-computing": {
+      "subjectName": "Mobile Computing",
+      "parsedQuestions": 2,
+      "extractedCount": 2,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d6e3b5aeb0796491d2",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491d5",
+          "questionNumber": "2",
+          "marks": 7,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "natural-language-processing": {
+      "subjectName": "Natural Language Processing",
+      "parsedQuestions": 10,
+      "extractedCount": 10,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d6e3b5aeb0796491db",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491de",
+          "questionNumber": "2",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491e1",
+          "questionNumber": "3",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491e4",
+          "questionNumber": "4",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491e7",
+          "questionNumber": "5",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491ea",
+          "questionNumber": "6",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491ed",
+          "questionNumber": "7",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491f0",
+          "questionNumber": "8",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491f3",
+          "questionNumber": "9",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491f6",
+          "questionNumber": "10",
+          "marks": 7,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "java-programming": {
+      "subjectName": "Java Programming",
+      "parsedQuestions": 10,
+      "extractedCount": 10,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d6e3b5aeb0796491fc",
+          "questionNumber": "1",
+          "marks": 5,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d6e3b5aeb0796491ff",
+          "questionNumber": "2",
+          "marks": 5,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649202",
+          "questionNumber": "3",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649205",
+          "questionNumber": "4",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649208",
+          "questionNumber": "5",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb07964920b",
+          "questionNumber": "6",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb07964920e",
+          "questionNumber": "7",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649211",
+          "questionNumber": "8",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649214",
+          "questionNumber": "9",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649217",
+          "questionNumber": "10",
+          "marks": 6,
+          "sourcePage": "1"
+        }
+      ]
+    },
+    "python-programming": {
+      "subjectName": "Python Programming",
+      "parsedQuestions": 10,
+      "extractedCount": 10,
+      "skippedCount": 0,
+      "pages": 1,
+      "ocrUsed": false,
+      "questions": [
+        {
+          "id": "6ac0c2d7e3b5aeb07964921d",
+          "questionNumber": "1",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649220",
+          "questionNumber": "2",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649223",
+          "questionNumber": "3",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649226",
+          "questionNumber": "4",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649229",
+          "questionNumber": "5",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb07964922c",
+          "questionNumber": "6",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb07964922f",
+          "questionNumber": "7",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649232",
+          "questionNumber": "8",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649235",
+          "questionNumber": "9",
+          "marks": 7,
+          "sourcePage": "1"
+        },
+        {
+          "id": "6ac0c2d7e3b5aeb079649238",
+          "questionNumber": "10",
+          "marks": 7,
+          "sourcePage": "1"
+        }
+      ]
+    }
+  },
+  "generation": {
+    "cnsAvailable": 19,
+    "cnsSelected": 10,
+    "finalMarks": 70,
+    "duplicates": 0,
+    "provenanceOk": true
+  }
+}

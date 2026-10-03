@@ -327,7 +327,27 @@ function processAllPages(pages) {
         if (!marks) {
           marks = findMarksInLines(lines, i + 1, 5)
         }
-        const questionText = removeQuestionPrefix(line)
+        let questionText = removeQuestionPrefix(line)
+        currentSubQuestions = []
+        // Check if the question line also contains the first sub-question (e.g., "1. a) Text 7")
+        const firstSubLabel = isSubQuestionLine(questionText)
+        if (firstSubLabel !== null) {
+          // Extract first sub-question text
+          const subText = removeSubQuestionPrefix(questionText)
+          let subMarks = extractMarksFromLine(line)
+          if (!subMarks) {
+            subMarks = findMarksInLines(lines, i + 1, 5)
+          }
+          if (subText.length > 2) {
+            currentSubQuestions.push({
+              label: firstSubLabel,
+              text: subText,
+              marks: subMarks,
+            })
+          }
+          // The main question text becomes empty (or could keep intro)
+          questionText = ""
+        }
         currentQuestion = {
           questionNumber: String(useQuestionNumber),
           questionText,
@@ -335,7 +355,6 @@ function processAllPages(pages) {
           sourcePage: String(pageNumber),
           subQuestions: [],
         }
-        currentSubQuestions = []
         expectedQuestionNumber = useQuestionNumber + 1
         continue
       }
