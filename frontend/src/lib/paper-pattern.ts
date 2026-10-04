@@ -94,11 +94,26 @@ const RTMNU_BTECH_70: PaperPattern = {
   ],
 }
 
-const RTMNU_BTECH_35: PaperPattern = {
-  id: "rtmnu-btech-35",
-  value: "rtmnu-btech-35",
-  label: "Standard 35-Mark Structure",
-  university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+function buildCustom35Group(number: number, unit: string): QuestionGroupConfig {
+  // each alternative: a=3, b=4 => total 7
+  const altQuestions: PatternQuestionConfig[] = [
+    { label: `Q.${number}`, marks: 7, subQuestions: [
+        { label: "a", marks: 3, type: "compulsory" },
+        { label: "b", marks: 4, type: "compulsory" },
+      ] },
+    { label: `Q.${number}`, marks: 7, subQuestions: [
+        { label: "a", marks: 3, type: "compulsory" },
+        { label: "b", marks: 4, type: "compulsory" },
+      ] },
+  ];
+  return { number, unit, questions: altQuestions, type: "choice" };
+}
+
+const PAPERFLOW_CUSTOM_35: PaperPattern = {
+  id: "paperflow-custom-35",
+  value: "paperflow-custom-35",
+  label: "Custom 35-Mark Pattern",
+  university: "PaperFlow (Custom)",
   program: "B.Tech",
   maximumMarks: 35,
   duration: "1.5 Hours",
@@ -111,34 +126,19 @@ const RTMNU_BTECH_35: PaperPattern = {
     "Draw neat and labelled diagrams wherever necessary.",
   ],
   questionGroups: [
-    { number: 1, unit: "Unit I", type: "choice", questions: [
-      { label: "Q.1", marks: 8, subQuestions: buildSubQuestions(["a", "b"], 4) },
-      { label: "Q.1", marks: 8, subQuestions: buildSubQuestions(["a", "b"], 4) },
-    ]},
-    { number: 2, unit: "Unit II", type: "choice", questions: [
-      { label: "Q.2", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
-      { label: "Q.2", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
-    ]},
-    { number: 3, unit: "Unit III", type: "choice", questions: [
-      { label: "Q.3", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
-      { label: "Q.3", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
-    ]},
-    { number: 4, unit: "Unit IV", type: "choice", questions: [
-      { label: "Q.4", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
-      { label: "Q.4", marks: 7, subQuestions: buildSubQuestions(["a", "b", "c", "d", "e", "f", "g"], 1) },
-    ]},
-    { number: 5, unit: "Unit V", type: "choice", questions: [
-      { label: "Q.5", marks: 6, subQuestions: buildSubQuestions(["a", "b"], 3) },
-      { label: "Q.5", marks: 6, subQuestions: buildSubQuestions(["a", "b"], 3) },
-    ]},
+    buildCustom35Group(1, "Unit I"),
+    buildCustom35Group(2, "Unit II"),
+    buildCustom35Group(3, "Unit III"),
+    buildCustom35Group(4, "Unit IV"),
+    buildCustom35Group(5, "Unit V"),
   ],
 }
 
-const RTMNU_BTECH_50: PaperPattern = {
-  id: "rtmnu-btech-50",
-  value: "rtmnu-btech-50",
-  label: "Standard 50-Mark Structure",
-  university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+const PAPERFLOW_CUSTOM_50: PaperPattern = {
+  id: "paperflow-custom-50",
+  value: "paperflow-custom-50",
+  label: "Custom 50-Mark Pattern",
+  university: "PaperFlow (Custom)",
   program: "B.Tech",
   maximumMarks: 50,
   duration: "2 Hours",
@@ -159,7 +159,7 @@ const RTMNU_BTECH_50: PaperPattern = {
   ],
 }
 
-export const PAPER_PATTERNS: PaperPattern[] = [RTMNU_BTECH_70, RTMNU_BTECH_50, RTMNU_BTECH_35]
+export const PAPER_PATTERNS: PaperPattern[] = [RTMNU_BTECH_70, PAPERFLOW_CUSTOM_50, PAPERFLOW_CUSTOM_35]
 
 export const PAPER_PATTERN_OPTIONS: PaperPatternOption[] = PAPER_PATTERNS.map((pattern) => ({
   value: pattern.value,
