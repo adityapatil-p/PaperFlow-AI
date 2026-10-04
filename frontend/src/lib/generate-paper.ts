@@ -1,6 +1,8 @@
 import { paperToText } from "@/lib/paper-editor"
 import { getSubjectById } from "@/lib/academic-subjects"
 import type { Question } from "@/lib/question-bank"
+import { findCompatiblePattern } from "@/lib/paper-pattern"
+import { buildBlueprint } from "@/lib/blueprint"
 
 export type PaperSet = "A" | "B" | "C"
 
@@ -55,6 +57,18 @@ export interface GeneratedPaper {
   generatedAt: string
 }
 
+function unitToLogicalIndex(unit: string): number {
+  if (!unit) return 0
+  const u = unit.trim().toUpperCase()
+  // Try to capture roman numeral I-V or digit 1-5 after optional UNIT/UNIT-/
+  const match = u.match(/(?:UNIT[\s-]*)?(I{1,3}V?|IV|V|[1-5])/)
+  if (!match) return 0
+  const val = match[1]
+  if (/^\d+$/.test(val)) return parseInt(val, 10)
+  const romanMap: Record<string, number> = { I:1, II:2, III:3, IV:4, V:5 }
+  return romanMap[val] ?? 0
+}
+
 export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQuestionGroup[] {
   let nextNumber = 1
   return groups.map((group) => {
@@ -70,62 +84,6 @@ export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQue
   })
 }
 
-function buildUnitBlueprint(targetMarks: number, questions: Question[]): any {
-  // Group approved questions by unit
-  const byUnit: Record<string, Question[]> = {}
-  for (const q of questions) {
-    const unit = q.unit || 'General'
-    if (!byUnit[unit]) byUnit[unit] = []
-    byUnit[unit].push(q)
-  }
-  const units = Object.keys(byUnit).sort()
-  const unitCount = units.length
-  if (unitCount === 0) {
-    throw new Error('No units found in approved questions')
-  }
-  // Determine questions per unit to reach targetMarks with equal slot marks
-  // Assume 2 questions per unit as default for 5 units -> 10 questions
-  const questionsPerUnit = 2
-  const adjustedSlotMarks = Math.floor(targetMarks / (units.length * questionsPerUnit))
-  const remainder = targetMarks - adjustedSlotMarks * units.length * questionsPerUnit
-  // Build blueprint groups per unit
-  const questionGroups = units.map((unit: string, idx: number) => {
-    const unitQuestions = byUnit[unit]
-    const needed = questionsPerUnit
-    const selected = unitQuestions.slice(0, needed)
-    if (selected.length < needed) {
-      throw new Error(`Not enough approved questions in unit ${unit} (need ${needed}, have ${unitQuestions.length})`)
-    }
-    const subQuestions = selected.map((q: Question, si: number) => ({
-      label: String.fromCharCode(97 + si),
-      text: q.text || q.modelAnswer || 'Question text unavailable',
-      marks: adjustedSlotMarks + (idx * questionsPerUnit + si < remainder ? 1 : 0),
-      bloomLevel: q.bloomLevel,
-      difficulty: q.difficulty,
-      co: q.co,
-    }))
-    const groupMarks = subQuestions.reduce((s, sq) => s + sq.marks, 0)
-    return {
-      number: idx + 1,
-      unit,
-      type: 'compulsory',
-      questions: [{
-        label: `Q.${idx + 1}`,
-        marks: groupMarks,
-        subQuestions,
-      }],
-      totalMarks: groupMarks,
-    }
-  })
-  return {
-    patternId: 'auto-unit',
-    patternLabel: 'Auto unit-wise',
-    maximumMarks: targetMarks,
-    totalMarks: targetMarks,
-    questionGroups,
-  }
-}
-
 export function generatePaper(subjectId: string, targetMarks: number, set: PaperSet, questions: Question[] = []): GeneratedPaper {
   const subjectQuestions = questions.filter((q) => q.subject === subjectId || q.subjectId === subjectId)
 
@@ -133,28 +91,65 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
     throw new Error(`No questions available for subject ${subjectId}`)
   }
 
-  // Build unit-aware blueprint
-  const blueprint = buildUnitBlueprint(targetMarks, subjectQuestions)
-
-  // Flatten selected questions in order of blueprint groups
-  const selectedQuestions: Question[] = []
-  for (const group of blueprint.questionGroups) {
-    const unit = group.unit
-    const unitQuestions = subjectQuestions.filter(q => q.unit === unit)
-    // pick first needed questions not already used
-    for (const q of unitQuestions) {
-      if (!selectedQuestions.some(sq => sq.id === q.id)) {
-        selectedQuestions.push(q)
-        if (selectedQuestions.length >= group.questions[0].subQuestions.length) break
-      }
-    }
+  // Resolve a blueprint that matches the requested total marks
+  const pattern = findCompatiblePattern(targetMarks)
+  if (!pattern) {
+    throw new Error(`No compatible paper pattern for ${targetMarks} marks`)
   }
 
-  // Build final questionGroups using blueprint groups (already have subQuestions with marks)
-  const questionGroups = blueprint.questionGroups.map((group: any, idx: number) => ({
-    ...group,
-    number: idx + 1,
-  }))
+  // Build blueprint from pattern (this gives us questionGroups with marks, alternatives, sub-questions)
+  const blueprint = buildBlueprint(pattern.value, targetMarks, subjectId, subjectQuestions)
+
+  // Group questions by logical unit index (1-5)
+  const byLogicalUnit: Record<number, Question[]> = {}
+  for (const q of subjectQuestions) {
+    const idx = unitToLogicalIndex(q.unit || '')
+    if (idx === 0) continue
+    if (!byLogicalUnit[idx]) byLogicalUnit[idx] = []
+    byLogicalUnit[idx].push(q)
+  }
+
+  const questionGroups = blueprint.questionGroups.map((group, idx) => {
+    const logicalIdx = unitToLogicalIndex(group.unit)
+    const unitQuestions = byLogicalUnit[logicalIdx] || []
+    const subQCount = group.questions[0]?.subQuestions.length || 2
+    const neededPerAlt = subQCount
+    const alternatives = group.questions.length // should be 2 for choice
+    const totalNeeded = neededPerAlt * alternatives
+    const shift = set === "A" ? 0 : (set === "B" ? 1 : 2)
+    const start = shift * neededPerAlt
+    const selected = unitQuestions.slice(start, start + totalNeeded)
+
+    if (selected.length < totalNeeded) {
+      throw new Error(`Not enough approved questions in unit ${group.unit} for Set ${set} (need ${totalNeeded}, have ${unitQuestions.length})`)
+    }
+
+    const alternativeQuestions = group.questions.map((alt, altIdx) => {
+      const partQuestions = selected.slice(altIdx * neededPerAlt, (altIdx + 1) * neededPerAlt)
+      const subQuestions = partQuestions.map((q: Question, si: number) => ({
+        label: String.fromCharCode(97 + si),
+        text: q.text || q.modelAnswer || 'Question text unavailable',
+        marks: alt.subQuestions[si]?.marks ?? Math.round(alt.marks / neededPerAlt),
+        bloomLevel: q.bloomLevel,
+        difficulty: q.difficulty,
+        co: q.co,
+      }))
+      return {
+        label: alt.label,
+        marks: alt.marks,
+        subQuestions,
+      }
+    })
+
+    const groupMarks = group.type === "choice" ? group.questions[0]!.marks : alternativeQuestions.reduce((s, a) => s + a.marks, 0)
+    return {
+      number: idx + 1,
+      unit: group.unit,
+      type: group.type,
+      questions: alternativeQuestions,
+      totalMarks: groupMarks,
+    }
+  })
 
   const normalizedGroups = normalizeQuestionNumbers(questionGroups)
 

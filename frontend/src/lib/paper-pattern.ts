@@ -134,7 +134,32 @@ const RTMNU_BTECH_35: PaperPattern = {
   ],
 }
 
-export const PAPER_PATTERNS: PaperPattern[] = [RTMNU_BTECH_70, RTMNU_BTECH_35]
+const RTMNU_BTECH_50: PaperPattern = {
+  id: "rtmnu-btech-50",
+  value: "rtmnu-btech-50",
+  label: "Standard 50-Mark Structure",
+  university: "Rashtrasant Tukadoji Maharaj Nagpur University",
+  program: "B.Tech",
+  maximumMarks: 50,
+  duration: "2 Hours",
+  totalUnits: 5,
+  instructions: [
+    "Attempt all question groups.",
+    "In each group, attempt EITHER Question 1 OR Question 2.",
+    "Each sub-question carries the marks indicated.",
+    "Figures to the right indicate full marks.",
+    "Draw neat and labelled diagrams wherever necessary.",
+  ],
+  questionGroups: [
+    buildChoiceGroup(1, "Unit I", ["a", "b"], 5),
+    buildChoiceGroup(2, "Unit II", ["a", "b"], 5),
+    buildChoiceGroup(3, "Unit III", ["a", "b"], 5),
+    buildChoiceGroup(4, "Unit IV", ["a", "b"], 5),
+    buildChoiceGroup(5, "Unit V", ["a", "b"], 5),
+  ],
+}
+
+export const PAPER_PATTERNS: PaperPattern[] = [RTMNU_BTECH_70, RTMNU_BTECH_50, RTMNU_BTECH_35]
 
 export const PAPER_PATTERN_OPTIONS: PaperPatternOption[] = PAPER_PATTERNS.map((pattern) => ({
   value: pattern.value,

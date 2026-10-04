@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { motion, type Variants } from "framer-motion"
 
 import {
@@ -86,6 +86,7 @@ export function GeneratePaperPage() {
   const [generationError, setGenerationError] = useState<string | null>(null)
 
   const [realQuestions, setRealQuestions] = useState<Question[]>([])
+  const generationQuestionsRef = useRef<Question[]>([])
 
   // Local state for subject selection UI (when not yet selected)
   const [localYear, setLocalYear] = useState<number | null>(selectedYear)
@@ -229,6 +230,8 @@ export function GeneratePaperPage() {
     }
     // No longer require source marks; blueprint will provide slot marks
     setGenerationError(null)
+    generationQuestionsRef.current = questions
+    setRealQuestions(questions)
     setStatus("generating")
     setProgress(0)
     setStage(0)
@@ -247,7 +250,7 @@ export function GeneratePaperPage() {
       if (elapsed >= GENERATION_DURATION) {
         window.clearInterval(interval)
         try {
-          const generated = generatePaper(effectiveSubjectId, effectivePaperMarks, set, subjectQuestions)
+          const generated = generatePaper(effectiveSubjectId, effectivePaperMarks, set, generationQuestionsRef.current)
           const cloned = structuredClone(generated)
           setOriginalPaper(cloned)
           setEditedPaper(cloned)
@@ -262,7 +265,7 @@ export function GeneratePaperPage() {
       }
     }, 40)
     return () => window.clearInterval(interval)
-  }, [status, runId, effectiveSubjectId, effectivePaperMarks, set, subjectQuestions])
+  }, [status, runId, effectiveSubjectId, effectivePaperMarks, set])
 
   function handleSetChange(next: PaperSet) {
     setSet(next)
