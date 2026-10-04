@@ -13,6 +13,7 @@ import { PreviousPapersPage } from "@/components/workspace/PreviousPapersPage"
 import { CreateWorkspacePage } from "@/components/workspace/CreateWorkspacePage"
 import { UploadDocumentsPlaceholder } from "@/components/workspace/UploadDocumentsPlaceholder"
 import { WorkspaceHome } from "@/components/workspace/WorkspaceHome"
+import { ProfilePage } from "@/components/profile/ProfilePage"
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
                   path="/workspace/upload-documents"
                   element={<UploadDocumentsPlaceholder />}
                 />
+                <Route path="/workspace/profile" element={<ProfilePage />} />
                 <Route path="*" element={<Navigate to="/workspace" replace />} />
               </Routes>
             </AppShell>

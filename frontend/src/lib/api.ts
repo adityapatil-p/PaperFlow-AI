@@ -81,6 +81,20 @@ export async function apiGetMe() {
   return request<MeResponse>("/api/auth/me")
 }
 
+export async function apiUpdateProfile(name: string, email: string) {
+  return request<MeResponse>("/api/auth/profile", {
+    method: "PUT",
+    body: JSON.stringify({ name, email }),
+  })
+}
+
+export async function apiChangePassword(currentPassword: string, newPassword: string, confirmPassword: string) {
+  return request<{ message: string }>("/api/auth/password", {
+    method: "PUT",
+    body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+  })
+}
+
 /* ── Questions ── */
 
 export interface ApiQuestion {

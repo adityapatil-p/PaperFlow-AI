@@ -1,0 +1,5 @@
+export { CommandPalette } from "./CommandPalette"
+export { CommandPaletteProvider, useCommandPalette } from "./CommandPaletteContext"
+export { registerCommand, unregisterCommand, getCommands, searchCommands, COMMAND_GROUPS } from "./command-registry"
+export { useCommandRegistration } from "./useCommandRegistration"
+export type { Command, CommandGroup } from "./command-registry"

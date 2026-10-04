@@ -32,6 +32,10 @@ export function ProfileMenu() {
     navigate("/login", { replace: true })
   }
 
+  function navigateToProfile() {
+    navigate("/workspace/profile")
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -79,9 +83,9 @@ export function ProfileMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onSelect={navigateToProfile}>
           <Settings className="size-4" aria-hidden="true" />
-          Account settings
+          Profile
         </DropdownMenuItem>
         <DropdownMenuItem>
           <SlidersHorizontal className="size-4" aria-hidden="true" />

@@ -7,6 +7,7 @@ import {
   GraduationCap,
   LayoutGrid,
   ScrollText,
+  User,
   type LucideIcon,
 } from "lucide-react"
 
@@ -27,4 +28,5 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Generated Papers", description: "Review and export papers", icon: Files, to: "/workspace/generated-papers" },
   { label: "Bloom Mapping", description: "Classify questions by Bloom level", icon: Brain, to: "/workspace/bloom-mapping" },
   { label: "OBE Reports", description: "Outcome-based analytics", icon: GraduationCap, to: "/workspace/obe-reports" },
+  { label: "Profile", description: "Account settings and preferences", icon: User, to: "/workspace/profile" },
 ]
