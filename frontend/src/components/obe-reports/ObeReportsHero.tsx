@@ -3,9 +3,11 @@ import heroIllustration from "@/assets/images/obe-reports/obe-reports-hero.svg"
 export function ObeReportsHero({
   overallAttainment,
   totalQuestions,
+  subjectName,
 }: {
   overallAttainment: number
   totalQuestions: number
+  subjectName?: string | null
 }) {
   return (
     <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
@@ -20,13 +22,18 @@ export function ObeReportsHero({
           </span>
         </h1>
         <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg sm:leading-[1.7]">
-          Outcome-based analytics across Bloom coverage, CO attainment,
+          Outcome-based analytics across Bloom coverage, CO coverage,
           difficulty and question types — generated from your question bank.
         </p>
+        {subjectName && (
+          <p className="mt-2 text-sm text-primary font-medium">
+            Subject: {subjectName}
+          </p>
+        )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-clay-sm">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-            {overallAttainment}% overall attainment
+            {overallAttainment}% questions approved
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-clay-sm">
             <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />

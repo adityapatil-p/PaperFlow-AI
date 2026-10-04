@@ -1,12 +1,11 @@
 import type { ReactNode } from "react"
 import { motion } from "framer-motion"
-import { Layers, ListChecks, PieChart, Target } from "lucide-react"
+import { Layers, ListChecks, PieChart, Target, BarChart3, Grid } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
   BLOOM_LEVEL_OPTIONS,
-  DIFFICULTY_OPTIONS,
   bloomLevelLabel,
   type BloomLevel,
   type Difficulty,
@@ -57,13 +56,16 @@ export function BloomCoverageChart({ report }: { report: ObeReport }) {
   return (
     <ReportChartCard
       icon={Layers}
-      title="Bloom Coverage"
-      subtitle="Questions classified across the six cognitive levels."
+      title="Bloom Distribution"
+      subtitle={report.totalMarks > 0 ? `Marks-based distribution across ${report.bloomDistribution.filter(b => b.marks > 0).length} of 6 levels.` : "No marks data available."}
     >
       <div className="flex flex-col gap-3.5">
         {BLOOM_LEVEL_OPTIONS.map((option) => {
           const level = option.value as BloomLevel
-          const percent = report.bloom[level] ?? 0
+          const bloomData = report.bloomDistribution.find(b => b.level === level)
+          const marks = bloomData?.marks ?? 0
+          const count = bloomData?.questionCount ?? 0
+          const percent = bloomData?.percentage ?? 0
           return (
             <div key={level}>
               <div className="flex items-center justify-between gap-2">
@@ -71,7 +73,7 @@ export function BloomCoverageChart({ report }: { report: ObeReport }) {
                   {bloomLevelLabel(level)}
                 </span>
                 <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
-                  {percent}%
+                  {marks > 0 ? `${marks} marks (${count} q, ${percent}%)` : `${count} questions`}
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
@@ -94,11 +96,11 @@ export function CoMappingChart({ report }: { report: ObeReport }) {
   return (
     <ReportChartCard
       icon={Target}
-      title="CO Mapping"
-      subtitle="Course outcome attainment against a 100% target."
+      title="CO Coverage"
+      subtitle={report.totalMarks > 0 ? `Marks-based coverage across ${report.coCoverage.filter(c => c.marks > 0).length} COs.` : "No marks data available."}
     >
       <div className="flex flex-col gap-3.5">
-        {report.coAttainment.map((co) => (
+        {report.coCoverage.map((co) => (
           <div key={co.co}>
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex min-w-0 items-center gap-2">
@@ -108,14 +110,14 @@ export function CoMappingChart({ report }: { report: ObeReport }) {
                 <span className="truncate text-[12px] text-muted-foreground">{co.title}</span>
               </span>
               <span className="shrink-0 text-[11px] font-semibold tabular-nums text-foreground">
-                {co.attainment}%
+                {co.marks > 0 ? `${co.marks} marks (${co.percentage}%)` : `${co.questionCount} questions`}
               </span>
             </div>
             <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
               <motion.span
                 className="block h-full rounded-full bg-gradient-to-r from-primary to-success"
                 initial={{ width: 0 }}
-                animate={{ width: `${co.attainment}%` }}
+                animate={{ width: `${co.percentage}%` }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
               />
             </div>
@@ -126,10 +128,140 @@ export function CoMappingChart({ report }: { report: ObeReport }) {
   )
 }
 
+export function UnitDistributionChart({ report }: { report: ObeReport }) {
+  const units = report.unitDistribution.filter(u => u.marks > 0 || u.questionCount > 0)
+  return (
+    <ReportChartCard
+      icon={BarChart3}
+      title="Unit Distribution"
+      subtitle={report.totalMarks > 0 ? `Marks-based distribution across ${units.length} units.` : "No marks data available."}
+    >
+      <div className="flex flex-col gap-3.5">
+        {units.map((unit) => (
+          <div key={unit.unit}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-foreground">{unit.unit}</span>
+              <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+                {unit.marks > 0 ? `${unit.marks} marks (${unit.questionCount} q, ${unit.percentage}%)` : `${unit.questionCount} questions`}
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <motion.span
+                className="block h-full rounded-full bg-primary"
+                initial={{ width: 0 }}
+                animate={{ width: `${unit.percentage}%` }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+              />
+            </div>
+          </div>
+        ))}
+        {units.length === 0 && (
+          <div className="text-center text-sm text-muted-foreground py-4">
+            No unit data available
+          </div>
+        )}
+      </div>
+    </ReportChartCard>
+  )
+}
+
+export function CoBloomMatrix({ report }: { report: ObeReport }) {
+  const cos = [...new Set(report.coBloomMatrix.map(m => m.co))].sort((a, b) => {
+    if (a === "Unmapped") return 1
+    if (b === "Unmapped") return -1
+    const aNum = parseInt(a.replace("CO", ""), 10)
+    const bNum = parseInt(b.replace("CO", ""), 10)
+    return aNum - bNum
+  })
+  const blooms = BLOOM_LEVEL_OPTIONS.map(o => o.value as BloomLevel)
+
+  if (cos.length === 0) {
+    return (
+      <ReportChartCard
+        icon={Grid}
+        title="CO × Bloom Matrix"
+        subtitle="No data available for matrix."
+      >
+        <div className="text-center text-sm text-muted-foreground py-8">
+          No CO/Bloom data available
+        </div>
+      </ReportChartCard>
+    )
+  }
+
+  const getCellMarks = (co: string, bloom: BloomLevel) => {
+    const cell = report.coBloomMatrix.find(m => m.co === co && m.bloom === bloom)
+    return cell?.marks ?? 0
+  }
+
+  const getRowTotal = (co: string) => {
+    return blooms.reduce((sum, b) => sum + getCellMarks(co, b), 0)
+  }
+
+  const getColTotal = (bloom: BloomLevel) => {
+    return cos.reduce((sum, c) => sum + getCellMarks(c, bloom), 0)
+  }
+
+  const grandTotal = cos.reduce((sum, c) => sum + getRowTotal(c), 0)
+
+  return (
+    <ReportChartCard
+      icon={Grid}
+      title="CO × Bloom Matrix (Marks)"
+      subtitle={`Marks distribution across ${cos.length} COs × ${blooms.length} Bloom levels. Total: ${grandTotal} marks.`}
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="p-2 text-left font-medium text-foreground sticky left-0 bg-card z-10">CO \ Bloom</th>
+              {blooms.map((bloom) => (
+                <th key={bloom} className="p-2 text-center font-medium text-foreground">
+                  {bloomLevelLabel(bloom)}
+                </th>
+              ))}
+              <th className="p-2 text-right font-medium text-foreground">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cos.map((co) => (
+              <tr key={co} className="border-b border-border/50">
+                <td className="p-2 font-medium text-foreground sticky left-0 bg-card z-10">{co}</td>
+                {blooms.map((bloom) => {
+                  const marks = getCellMarks(co, bloom)
+                  const intensity = grandTotal > 0 ? Math.min(100, Math.round((marks / grandTotal) * 200)) : 0
+                  return (
+                    <td key={bloom} className="p-2 text-center tabular-nums">
+                      <span className={cn(
+                        "inline-block px-2 py-1 rounded text-[11px] font-mono",
+                        marks > 0 ? "bg-primary/10 text-primary" : "text-muted-foreground/50"
+                      )} style={{ backgroundColor: marks > 0 ? `hsl(var(--primary) / ${0.05 + intensity * 0.001})` : undefined }}>
+                        {marks > 0 ? marks : "—"}
+                      </span>
+                    </td>
+                  )
+                })}
+                <td className="p-2 text-right font-medium text-foreground">{getRowTotal(co)}</td>
+              </tr>
+            ))}
+            <tr className="bg-muted/50 font-bold">
+              <td className="p-2 text-foreground">Total</td>
+              {blooms.map((bloom) => (
+                <td key={bloom} className="p-2 text-center text-foreground">{getColTotal(bloom)}</td>
+              ))}
+              <td className="p-2 text-right text-foreground">{grandTotal}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ReportChartCard>
+  )
+}
+
 export function DifficultyDistributionChart({ report }: { report: ObeReport }) {
   let running = 0
-  const segments = DIFFICULTY_OPTIONS.map((option) => {
-    const percent = report.difficulty[option.value as Difficulty] ?? 0
+  const segments = report.difficultyDistribution.map((option) => {
+    const percent = option.percentage
     const from = running
     running += percent
     return { ...option, percent, from }
@@ -137,7 +269,7 @@ export function DifficultyDistributionChart({ report }: { report: ObeReport }) {
   const gradient = segments
     .map(
       (segment) =>
-        `${DIFFICULTY_HEX[segment.value as Difficulty]} ${segment.from}% ${segment.from + segment.percent}%`,
+        `${DIFFICULTY_HEX[segment.level as Difficulty]} ${segment.from}% ${segment.from + segment.percent}%`,
     )
     .join(", ")
 
@@ -166,12 +298,12 @@ export function DifficultyDistributionChart({ report }: { report: ObeReport }) {
         </div>
 
         <div className="flex w-full flex-col gap-2.5 sm:w-40">
-          {DIFFICULTY_OPTIONS.map((option) => {
-            const percent = report.difficulty[option.value as Difficulty] ?? 0
+          {report.difficultyDistribution.map((option) => {
+            const percent = option.percentage
             return (
-              <div key={option.value} className="flex items-center justify-between gap-2">
+              <div key={option.level} className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-[12px] font-medium capitalize text-foreground">
-                  <span className={cn("size-2.5 rounded-full", DIFFICULTY_FILL[option.value as Difficulty])} aria-hidden="true" />
+                  <span className={cn("size-2.5 rounded-full", DIFFICULTY_FILL[option.level])} aria-hidden="true" />
                   {option.label}
                 </span>
                 <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
@@ -194,7 +326,7 @@ export function QuestionTypeChart({ report }: { report: ObeReport }) {
       subtitle="Breakdown of question formats in the repository."
     >
       <div className="flex flex-col gap-3.5">
-        {report.types.map((slice) => (
+        {report.questionTypes.map((slice) => (
           <div key={slice.value}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-medium text-foreground">{slice.label}</span>

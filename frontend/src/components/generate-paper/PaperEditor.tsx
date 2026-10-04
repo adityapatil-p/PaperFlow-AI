@@ -602,6 +602,16 @@ export function PaperEditor({
 }) {
   const [restoreConfirm, setRestoreConfirm] = useState(false)
 
+  console.log("[PAPER MARK DEBUG] PaperEditor received paper", {
+    set: paper.set,
+    metadataMaxMarks: paper.metadata.maximumMarks,
+    blueprintMaxMarks: paper.blueprint?.maximumMarks,
+    blueprintTotalMarks: paper.blueprint?.totalMarks,
+    blueprintPatternId: paper.blueprint?.patternId,
+    questionGroups: paper.questionGroups.map(g => ({ unit: g.unit, type: g.type, totalMarks: g.totalMarks, questionMarks: g.questions.map(q => q.marks) })),
+    computedTotal: paper.questionGroups.reduce((sum, g) => sum + (g.type === "choice" ? g.questions[0]?.marks ?? 0 : g.questions.reduce((s, q) => s + q.marks, 0)), 0)
+  })
+
   const totalMarks = useMemo(() => getPaperTotalMarks(paper), [paper])
   const targetMarks = useMemo(() => getTargetMarks(paper), [paper])
   const matchesBp = useMemo(() => marksMatchBlueprint(paper), [paper])

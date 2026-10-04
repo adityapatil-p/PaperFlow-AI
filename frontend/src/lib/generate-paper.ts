@@ -85,6 +85,7 @@ export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQue
 }
 
 export function generatePaper(subjectId: string, targetMarks: number, set: PaperSet, questions: Question[] = []): GeneratedPaper {
+  console.log("[PAPER MARK DEBUG] generatePaper called", { subjectId, targetMarks, set, questionCount: questions.length })
   const subjectQuestions = questions.filter((q) => q.subject === subjectId || q.subjectId === subjectId)
 
   if (subjectQuestions.length === 0) {
@@ -93,12 +94,14 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
 
   // Resolve a blueprint that matches the requested total marks
   const pattern = findCompatiblePattern(targetMarks)
+  console.log("[PAPER MARK DEBUG] findCompatiblePattern result", { targetMarks, pattern: pattern ? { id: pattern.id, value: pattern.value, maximumMarks: pattern.maximumMarks } : null })
   if (!pattern) {
     throw new Error(`No compatible paper pattern for ${targetMarks} marks`)
   }
 
   // Build blueprint from pattern (this gives us questionGroups with marks, alternatives, sub-questions)
   const blueprint = buildBlueprint(pattern.value, targetMarks, subjectId, subjectQuestions)
+  console.log("[PAPER MARK DEBUG] Blueprint built", { patternId: blueprint.patternId, maximumMarks: blueprint.maximumMarks, totalMarks: blueprint.totalMarks, questionGroups: blueprint.questionGroups.map(g => ({ unit: g.unit, totalMarks: g.totalMarks, questionMarks: g.questions.map(q => q.marks) })) })
 
   // Group questions by logical unit index (1-5)
   const byLogicalUnit: Record<number, Question[]> = {}
@@ -153,13 +156,38 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
 
   const normalizedGroups = normalizeQuestionNumbers(questionGroups)
 
-  return {
+  const result = {
     set,
     metadata: buildMetadata(blueprint, normalizedGroups, subjectId),
     blueprint,
     questionGroups: normalizedGroups,
     generatedAt: new Date().toLocaleString(),
   }
+  const computedTotal = result.questionGroups.reduce((sum, g) => {
+    if (g.type === "choice") {
+      return sum + (g.questions[0]?.marks ?? 0)
+    }
+    return sum + g.questions.reduce((s, q) => s + q.marks, 0)
+  }, 0)
+  const qgSummary = result.questionGroups.map(g => ({
+    unit: g.unit,
+    type: g.type,
+    totalMarks: g.totalMarks,
+    questions: g.questions.map(q => ({
+      label: q.label,
+      marks: q.marks,
+      subQuestions: q.subQuestions.map(sq => ({ label: sq.label, marks: sq.marks }))
+    }))
+  }))
+  console.log("[PAPER MARK DEBUG] Final generated paper", {
+    set: result.set,
+    metadataMaxMarks: result.metadata.maximumMarks,
+    blueprintMaxMarks: result.blueprint.maximumMarks,
+    blueprintTotalMarks: result.blueprint.totalMarks,
+    questionGroupsTotal: computedTotal,
+    questionGroups: qgSummary
+  })
+  return result
 }
 
 export function buildMetadata(blueprint: any, questionGroups?: PaperQuestionGroup[], subjectId?: string): PaperMetadata {

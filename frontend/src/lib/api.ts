@@ -430,3 +430,81 @@ export async function apiDeleteBlueprint(id: string) {
     method: "DELETE",
   })
 }
+
+/* ── OBE ── */
+
+export interface ObeQuestionData {
+  _id: string
+  questionText: string
+  subjectId: string
+  sourcePaperId: string | null
+  marks: number
+  unit: string
+  topic: string
+  bloomLevel: string
+  courseOutcome: string
+  questionType: string
+  reviewStatus: string
+  extractionStatus: string
+}
+
+export interface ObeQuestionsResponse {
+  questions: ObeQuestionData[]
+  dataQuality: {
+    total: number
+    approvedVerified: number
+    excludedDraftOrUnverified: number
+    unmappedCO: number
+    unclassifiedBloom: number
+    missingMarks: number
+  }
+}
+
+export async function apiGetObeQuestions(
+  subjectId: string,
+  filters?: { sourcePaperId?: string; unit?: string; bloomLevel?: string; courseOutcome?: string }
+): Promise<ObeQuestionsResponse> {
+  const searchParams = new URLSearchParams()
+  searchParams.set("subjectId", subjectId)
+  if (filters?.sourcePaperId) searchParams.set("sourcePaperId", filters.sourcePaperId)
+  if (filters?.unit) searchParams.set("unit", filters.unit)
+  if (filters?.bloomLevel) searchParams.set("bloomLevel", filters.bloomLevel)
+  if (filters?.courseOutcome) searchParams.set("courseOutcome", filters.courseOutcome)
+  const query = searchParams.toString()
+  return request<ObeQuestionsResponse>(`/api/obe/questions?${query}`)
+}
+
+export interface ObeGeneratedPaper {
+  _id: string
+  id: string
+  title: string
+  subjectId: string
+  courseCode: string
+  examType: string
+  session: string
+  year: string
+  sourceUrl: string
+  institution: string
+  verified: boolean
+  questionCount: number
+  totalMarks: number
+  questions: Array<{
+    _id?: string
+    questionText?: string
+    marks?: number
+    unit?: string
+    bloomLevel?: string
+    courseOutcome?: string
+    questionType?: string
+  }>
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ObeGeneratedPapersResponse {
+  papers: ObeGeneratedPaper[]
+}
+
+export async function apiGetObeGeneratedPapers(subjectId: string): Promise<ObeGeneratedPapersResponse> {
+  return request<ObeGeneratedPapersResponse>(`/api/obe/generated-papers?subjectId=${encodeURIComponent(subjectId)}`)
+}

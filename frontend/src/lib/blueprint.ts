@@ -145,7 +145,9 @@ export function buildBlueprint(
   subjectId?: string,
   questions: Array<Pick<Question, "subjectId" | "subject">> = SEED_QUESTIONS,
 ): Blueprint {
+  console.log("[PAPER MARK DEBUG] buildBlueprint called", { patternValue, totalMarks, subjectId })
   const pattern = findPattern(patternValue)
+  console.log("[PAPER MARK DEBUG] findPattern result", { patternValue, pattern: pattern ? { id: pattern.id, value: pattern.value, maximumMarks: pattern.maximumMarks } : null })
   if (!pattern) {
     const fallback: Blueprint = {
       patternId: patternValue,
@@ -198,6 +200,7 @@ export function buildBlueprint(
   }, 0)
 
   const teacherTotalMarks = totalMarks ?? pattern.maximumMarks
+  console.log("[PAPER MARK DEBUG] teacherTotalMarks computed", { totalMarks, patternMaxMarks: pattern.maximumMarks, teacherTotalMarks })
 
   const validationErrors = [
     ...patternValidationErrors(pattern),
@@ -219,6 +222,8 @@ export function buildBlueprint(
     validationErrors,
     subjectId,
   }
+
+  console.log("[PAPER MARK DEBUG] Blueprint created", { maximumMarks: blueprint.maximumMarks, totalMarks: blueprint.totalMarks, patternId: blueprint.patternId, questionGroups: blueprint.questionGroups.map(g => ({ unit: g.unit, totalMarks: g.totalMarks, questionMarks: g.questions.map(q => q.marks) })) })
 
   blueprint.feasibility = checkFeasibility(blueprint, questions)
   return blueprint

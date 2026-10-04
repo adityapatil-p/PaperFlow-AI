@@ -173,7 +173,9 @@ export function findPattern(value: string): PaperPattern | undefined {
 }
 
 export function findCompatiblePattern(totalMarks: number): PaperPattern | undefined {
-  return PAPER_PATTERNS.find((pattern) => pattern.maximumMarks === totalMarks)
+  const result = PAPER_PATTERNS.find((pattern) => pattern.maximumMarks === totalMarks)
+  console.log("[PAPER MARK DEBUG] findCompatiblePattern", { totalMarks, found: result ? { id: result.id, value: result.value, maximumMarks: result.maximumMarks } : null, allPatterns: PAPER_PATTERNS.map(p => ({ value: p.value, maximumMarks: p.maximumMarks })) })
+  return result
 }
 
 export function hasCompatiblePattern(totalMarks: number): boolean {

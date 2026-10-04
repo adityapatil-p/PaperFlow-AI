@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button"
 import { Select } from "@/components/ui/select"
 import { TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
-import { useState } from "react"
 
 const container: Variants = {
   hidden: {},
@@ -33,9 +32,9 @@ export function WorkspaceHome() {
     selectedSemester,
     selectedSubjectId,
     setSelectedSubject,
+    paperMarks,
+    setPaperMarks,
   } = useWorkspace()
-
-  const [paperMarks, setPaperMarks] = useState<number>(70)
 
   const handleYearChange = (year: number) => {
     setSelectedSubject(year, 0, "")
@@ -54,9 +53,6 @@ export function WorkspaceHome() {
   }
 
   const handleGenerate = () => {
-    try {
-      sessionStorage.setItem("paperflow.paperMarks", String(paperMarks))
-    } catch {}
     navigate("/workspace/blueprint")
   }
 

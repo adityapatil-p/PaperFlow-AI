@@ -115,6 +115,8 @@ export function GeneratePaperPage() {
   const effectiveYear = selectedYear ?? localYear
   const effectiveSemester = selectedSemester ?? localSemester
 
+  console.log("[PAPER MARK DEBUG] effectivePaperMarks computed", { paperMarks, localPaperMarks, effectivePaperMarks, selectedSubjectId, localSubjectId })
+
   const availableSemesters = useMemo(() => {
     if (!effectiveYear) return []
     return getSemesterOptions(effectiveYear)
@@ -219,7 +221,7 @@ export function GeneratePaperPage() {
   }
 
   async function startGenerate() {
-    console.log("[GeneratePaper DEBUG] startGenerate", { effectiveSubjectId, effectivePaperMarks })
+    console.log("[PAPER MARK DEBUG] startGenerate called", { effectiveSubjectId, effectivePaperMarks, selectedSubjectId, paperMarks, localPaperMarks })
     if (!effectiveSubjectId || !effectivePaperMarks) return
     const questions = await ensureQuestionsLoaded()
     console.log("[GeneratePaper DEBUG] questions for generation", questions.length)
@@ -250,7 +252,17 @@ export function GeneratePaperPage() {
       if (elapsed >= GENERATION_DURATION) {
         window.clearInterval(interval)
         try {
+          console.log("[PAPER MARK DEBUG] Calling generatePaper with", { effectiveSubjectId, effectivePaperMarks, set, questionCount: generationQuestionsRef.current.length })
           const generated = generatePaper(effectiveSubjectId, effectivePaperMarks, set, generationQuestionsRef.current)
+          console.log("[PAPER MARK DEBUG] Generated paper result", {
+            set: generated.set,
+            metadataMaxMarks: generated.metadata.maximumMarks,
+            blueprintMaxMarks: generated.blueprint?.maximumMarks,
+            blueprintTotalMarks: generated.blueprint?.totalMarks,
+            blueprintPatternId: generated.blueprint?.patternId,
+            questionGroups: generated.questionGroups.map(g => ({ unit: g.unit, type: g.type, totalMarks: g.totalMarks, questionMarks: g.questions.map(q => q.marks) })),
+            computedTotal: generated.questionGroups.reduce((sum, g) => sum + (g.type === "choice" ? g.questions[0]?.marks ?? 0 : g.questions.reduce((s, q) => s + q.marks, 0)), 0)
+          })
           const cloned = structuredClone(generated)
           setOriginalPaper(cloned)
           setEditedPaper(cloned)

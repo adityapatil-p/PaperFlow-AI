@@ -50,19 +50,10 @@ const item: Variants = {
 
 export function BlueprintPage() {
   const navigate = useNavigate()
-  const { selectedSubjectId, activeSubject } = useWorkspace()
+  const { selectedSubjectId, activeSubject, paperMarks } = useWorkspace()
 
-  // Read paper marks from sessionStorage (set by Subject Workspace)
-  const storedPaperMarks = useMemo(() => {
-    try {
-      const v = sessionStorage.getItem("paperflow.paperMarks")
-      return v ? Number(v) : null
-    } catch {
-      return null
-    }
-  }, [])
-
-  const initialMarks = storedPaperMarks ?? 70
+  // Use paper marks from WorkspaceContext (synced via localStorage)
+  const initialMarks = paperMarks ?? 70
   const initialPattern = hasCompatiblePattern(initialMarks)
     ? findCompatiblePattern(initialMarks)!.value
     : "rtmnu-btech-70"
