@@ -167,12 +167,12 @@
 .workflow-connector { position: absolute; z-index: 2; bottom: -38px; left: 50%; width: 2px; height: 38px; transform: translateX(-50%); transform-origin: top; background: linear-gradient(var(--primary), rgb(109 93 246 / .16)); }
 .workflow-connector::after { position: absolute; bottom: 5px; left: 50%; display: grid; width: 30px; height: 30px; place-items: center; transform: translateX(-50%); border: 1px solid #e3e8f7; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgb(75 90 150 / .1); color: var(--primary); content: "↓"; font-size: 20px; line-height: 1; }
 .auth-brand { display: flex; align-items: center; gap: 12px; }
-.auth-brand-mark { width: 48px; height: 48px; flex: none; overflow: visible; }
+.auth-brand-mark { width: 180px; height: auto; flex: none; overflow: visible; }
 .auth-brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
 .auth-brand-copy strong { color: #101d3a; font-size: 28px; font-weight: 750; letter-spacing: -.045em; }
 .auth-brand-copy small { margin-top: 4px; color: #5d6f93; font-size: 15px; font-weight: 500; }
 .auth-card-brand { gap: 10px; }
-.auth-card-brand .auth-brand-mark { width: 38px; height: 38px; }
+.auth-card-brand .auth-brand-mark { width: 120px; height: auto; }
 .auth-card-brand .auth-brand-copy strong { font-size: 21px; }
 .auth-card-brand .auth-card-brand small { font-size: 12px; }
 .auth-input-wrap { min-height: 52px; }

@@ -1,17 +1,11 @@
 import type { ReactNode } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { WorkflowAnimation } from "@/components/auth/WorkflowAnimation"
+import paperflowLogo from "@/assets/logo/ChatGPT Image Sep 8, 2026, 03_15_58 PM.png"
 
 export function AuthBrand({ className = "" }: { className?: string }) {
   return <div className={`auth-brand ${className}`}>
-    <svg viewBox="0 0 48 48" aria-hidden="true" className="auth-brand-mark">
-      <path d="M24 1 46 13 24 25 2 13 24 1Z" fill="#168ff2" />
-      <path d="M2 13 24 25v8L2 21v-8Z" fill="#3475f5" />
-      <path d="M46 13 24 25v8l22-12v-8Z" fill="#5147ef" />
-      <path d="m24 25 22 12-22 12L2 37l22-12Z" fill="#6545f5" />
-      <path d="M2 37 24 49v-8L2 29v8Z" transform="translate(0 -4)" fill="#5442e7" />
-      <path d="m46 33-22 12v8l22-12v-8Z" transform="translate(0 4)" fill="#7838ec" />
-    </svg>
+    <img src={paperflowLogo} alt="PaperFlow" className="auth-brand-mark" />
     <span className="auth-brand-copy"><strong>PaperFlow</strong><small>AI-Powered Assessment</small></span>
   </div>
 }
