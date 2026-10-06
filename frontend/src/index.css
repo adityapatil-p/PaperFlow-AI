@@ -127,6 +127,59 @@
   }
 }
 
+/* Auth pages share PaperFlow's violet accent, rounded surfaces and quiet shadows. */
+.auth-page { isolation: isolate; background: linear-gradient(115deg, #fafbff 0%, #f7f9ff 45%, #f4f6ff 100%); }
+.auth-glow { position: absolute; z-index: -1; pointer-events: none; border-radius: 9999px; filter: blur(1px); }
+.auth-glow-blue { width: 30rem; height: 30rem; top: -16rem; right: -6rem; background: radial-gradient(circle, rgb(91 150 255 / .18), transparent 70%); }
+.auth-glow-violet { width: 32rem; height: 32rem; bottom: -22rem; left: -16rem; background: radial-gradient(circle, rgb(121 97 255 / .12), transparent 72%); }
+.auth-grid { position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .12; background-image: radial-gradient(#a9b9d8 1px, transparent 1px); background-size: 96px 96px; mask-image: linear-gradient(to bottom, #000 0%, transparent 88%); }
+.auth-title-accent { color: var(--primary); background: linear-gradient(100deg, #398df5, #6d5df6 75%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.auth-card { box-shadow: 0 20px 56px -28px rgb(41 67 119 / .24), 0 4px 14px rgb(43 75 133 / .05); }
+.auth-input-wrap { position: relative; display: flex; min-height: 46px; align-items: center; gap: 11px; border: 1px solid #e2eaf7; border-radius: 11px; background: #f2f6fd; padding: 0 12px; color: #7286aa; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.auth-input-wrap:focus-within { border-color: color-mix(in srgb, var(--primary) 45%, white); background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 11%, transparent); }
+.auth-input-wrap .auth-input { height: 42px; border: 0; background: transparent; padding: 0; font-size: 14px; color: #17233f; box-shadow: none; }
+.auth-input-wrap .auth-input:focus-visible { box-shadow: none; }
+.auth-divider { position: relative; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 14px; }
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #e2e8f0; content: ""; }
+.auth-divider span { padding: 0 14px; }
+.workflow-list { display: flex; flex-direction: column; gap: 38px; list-style: none; padding: 0; }
+.workflow-card { position: relative; display: flex; min-height: 140px; align-items: center; gap: 26px; border: 1px solid rgb(211 224 247 / .7); border-radius: 16px; background: rgb(255 255 255 / .9); padding: 16px 18px; box-shadow: 0 8px 22px -18px rgb(58 89 153 / .4), 0 2px 6px rgb(48 79 135 / .03); transition: transform .18s ease, box-shadow .18s ease; }
+.workflow-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -16px rgb(58 89 153 / .35); }
+.workflow-card > div:nth-child(2) { margin-right: -12px; }
+.workflow-paper-card > div:nth-child(2) { max-width: 280px; }
+.workflow-icon { display: grid; width: 54px; height: 54px; flex: none; place-items: center; border-radius: 13px; }
+.workflow-blue .workflow-icon { color: #3986ed; background: #e7f0ff; }
+.workflow-violet .workflow-icon { color: #6858ef; background: #efedff; }
+.workflow-indigo .workflow-icon { color: #6255ef; background: #eeedff; }
+.workflow-blue { background: linear-gradient(112deg, rgb(241 247 255 / .92), rgb(255 255 255 / .92)); }
+.workflow-violet { background: linear-gradient(112deg, rgb(247 245 255 / .94), rgb(255 255 255 / .92)); }
+.workflow-indigo { background: linear-gradient(112deg, rgb(244 245 255 / .94), rgb(255 255 255 / .92)); }
+.workflow-card h3 { font-size: 14px; font-weight: 700; line-height: 1.25; color: #14213d; }
+.workflow-card p { margin-top: 3px; max-width: 250px; font-size: 12px; line-height: 1.4; color: #667795; }
+.workflow-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.workflow-tags span { border-radius: 9999px; background: #eff5ff; padding: 3px 7px; color: #2463ca; font-size: 9.5px; line-height: 1.1; white-space: nowrap; }
+.workflow-preview { min-height: 104px; display: flex; flex-direction: column; justify-content: center; border: 1px solid #e7edf7; border-radius: 10px; background: rgb(255 255 255 / .9); padding: 10px; box-shadow: 0 3px 10px rgb(40 67 119 / .05); }
+.workflow-preview i { display: block; height: 6px; border-radius: 2.5px; }
+.workflow-preview b { display: block; margin-bottom: 5px; font-size: 9.5px; font-weight: 600; color: #34425f; }
+.workflow-preview small { width: 16px; font-size: 8.5px; color: #52617b; }
+.workflow-paper-shell { position: absolute; z-index: 3; top: -18px; right: 18px; }
+.workflow-paper-shell .workflow-preview { height: 170px; }
+.workflow-connector { position: absolute; z-index: 2; bottom: -38px; left: 50%; width: 2px; height: 38px; transform: translateX(-50%); transform-origin: top; background: linear-gradient(var(--primary), rgb(109 93 246 / .16)); }
+.workflow-connector::after { position: absolute; bottom: 5px; left: 50%; display: grid; width: 30px; height: 30px; place-items: center; transform: translateX(-50%); border: 1px solid #e3e8f7; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgb(75 90 150 / .1); color: var(--primary); content: "↓"; font-size: 20px; line-height: 1; }
+.auth-brand { display: flex; align-items: center; gap: 12px; }
+.auth-brand-mark { width: 48px; height: 48px; flex: none; overflow: visible; }
+.auth-brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
+.auth-brand-copy strong { color: #101d3a; font-size: 28px; font-weight: 750; letter-spacing: -.045em; }
+.auth-brand-copy small { margin-top: 4px; color: #5d6f93; font-size: 15px; font-weight: 500; }
+.auth-card-brand { gap: 10px; }
+.auth-card-brand .auth-brand-mark { width: 38px; height: 38px; }
+.auth-card-brand .auth-brand-copy strong { font-size: 21px; }
+.auth-card-brand .auth-card-brand small { font-size: 12px; }
+.auth-input-wrap { min-height: 52px; }
+.auth-input-wrap .auth-input { height: 48px; }
+@media (max-width: 1023px) { .auth-page { overflow: auto; } }
+@media (max-width: 639px) { .auth-card { padding: 24px; } .auth-brand-mark { width: 40px; height: 40px; } .auth-brand-copy strong { font-size: 22px; } .auth-brand-copy small { font-size: 12px; } .workflow-list { gap: 12px; } .workflow-card { min-height: 90px; gap: 12px; padding: 10px; } .workflow-icon { width: 40px; height: 40px; } .workflow-card p { font-size: 11px; } .workflow-tags span { font-size: 8.5px; padding: 3px 6px; } .workflow-connector { bottom: -12px; height: 12px; } .workflow-connector::after { display: none; } }
+
 .paper-content {
   break-inside: avoid;
 }
