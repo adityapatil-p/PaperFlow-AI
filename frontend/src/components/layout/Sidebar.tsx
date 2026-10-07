@@ -115,7 +115,7 @@ export function Sidebar() {
   const rail = !isLg
 
   return (
-    <aside className="hidden h-full shrink-0 p-3 md:block">
+    <aside className="hidden h-full shrink-0 p-0 md:block">
       <div
         className={cn(
           "flex h-full flex-col rounded-2xl border border-border bg-card p-3 shadow-clay transition-[width] duration-300",
