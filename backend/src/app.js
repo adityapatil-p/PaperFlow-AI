@@ -6,6 +6,7 @@ import questionRoutes from "./routes/question.routes.js"
 import blueprintRoutes from "./routes/blueprint.routes.js"
 import extractionRoutes from "./routes/extraction.routes.js"
 import obeRoutes from "./routes/obe.routes.js"
+import generatedPaperRoutes from "./routes/generatedPaper.routes.js"
 import { notFound, errorHandler } from "./middleware/error.middleware.js"
 
 const app = express()
@@ -23,6 +24,7 @@ app.use("/api/questions", questionRoutes)
 app.use("/api/blueprints", blueprintRoutes)
 app.use("/api/extraction", extractionRoutes)
 app.use("/api/obe", obeRoutes)
+app.use("/api/generated-papers", generatedPaperRoutes)
 
 app.use(notFound)
 app.use(errorHandler)
