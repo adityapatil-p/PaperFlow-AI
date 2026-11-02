@@ -1,0 +1,16 @@
+{
+  "semester": 6,
+  "subjects": [
+    "computer-networks",
+    "web-technologies",
+    "machine-learning",
+    "artificial-intelligence",
+    "information-security"
+  ],
+  "syllabus": [],
+  "questionBanks": [],
+  "previousYearPapers": [],
+  "extractedQuestions": 0,
+  "status": "partial",
+  "notes": "Computer Networks has seed questions (EXISTING_SUBJECTS). No official syllabus PDF collected."
+}

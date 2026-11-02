@@ -1,0 +1,13 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 5,
+  "academicYear": "",
+  "examSession": "",
+  "sourceType": "",
+  "sourceName": "",
+  "verified": false,
+  "questionBanks": [],
+  "totals": { "subjects": 0, "totalQuestions": 0, "unitsCovered": 0, "courseOutcomesMapped": false },
+  "knownGaps": [ "No question banks available for Semester 5 subjects" ]
+}

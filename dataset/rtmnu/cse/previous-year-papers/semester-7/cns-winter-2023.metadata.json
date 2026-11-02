@@ -1,0 +1,20 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Cryptography and Network Security",
+  "subjectCode": "BTECHCSE701T",
+  "documentType": "previous_year_paper",
+  "academicYear": "2023-24",
+  "examSession": "Winter",
+  "year": 2023,
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnuonline.com/papers/btech-cse-ct-comp-7-sem-cryptography-and-network-security-2876-winter-2023.pdf",
+  "sourceName": "RTMNUOnline",
+  "fileName": "cns-winter-2023.pdf",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "totalMarks": 70
+}

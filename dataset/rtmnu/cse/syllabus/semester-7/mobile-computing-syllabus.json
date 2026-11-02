@@ -1,0 +1,112 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Mobile Computing",
+  "subjectCode": "BTECHCSE703T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "mobile-computing-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "professional-elective",
+  "aims": [],
+  "prerequisites": "Computer Networks",
+  "objectives": [
+    "To study Wireless Communication with Cellular system Model.",
+    "To study GSM system with Radio, Network Switching and Operation subsystem.",
+    "To learn Wireless LAN with MAC Layer.",
+    "To study Mobile MANET with WAP protocol."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "To Understand the basic concepts of Wireless Communication with Cellular system." },
+    { "code": "CO2", "description": "To learn about GSM System with Cell layout, Radio, Network Switching and Operation subsystem, HLR & VLR." },
+    { "code": "CO3", "description": "To learn Wireless LAN with its Architecture and MAC Layer." },
+    { "code": "CO4", "description": "To learn Mobile IP, Dynamic Host Configuration Protocol, Mobile Ad hoc Networks." },
+    { "code": "CO5", "description": "To learn about TCP over Wireless Networks with Wireless Application protocol." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to Mobile Computing",
+      "hours": 8,
+      "topics": [
+        "Features of Wireless Communication, Applications of Wireless Communication",
+        "A simplified Reference Model in Mobile Computing",
+        "Cellular system Infrastructure with generic Block diagram",
+        "Frequency reuse",
+        "Medium Access Control (Wireless): Motivation for a specialized MAC",
+        "Hidden and exposed terminals, near and far terminals",
+        "Wireless Network over Wired Network"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "GSM System",
+      "hours": 7,
+      "topics": [
+        "Introduction to GSM system: Mobile Services",
+        "GSM Architecture, GSM operational and technical requirements",
+        "Cell layout and frequency planning",
+        "GSM radio subsystem",
+        "Network and Switching Subsystem, Operation subsystem",
+        "Echo canceller, Localization and calling, Handovers"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Wireless LAN",
+      "hours": 7,
+      "topics": [
+        "Advantages of Wireless LAN, Applications",
+        "IEEE 802.11 standards",
+        "System Architecture, protocol architecture",
+        "Physical layer, medium access control layer",
+        "MAC management",
+        "Mobile Agents, Requirement for mobile agent system",
+        "Bluetooth, Roaming"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Mobile Network Layer",
+      "hours": 7,
+      "topics": [
+        "Mobile IP, IP Packet delivery",
+        "Dynamic Host Configuration Protocol (DHCP)",
+        "Mobile Ad hoc Networks (MANETs): Overview, Properties",
+        "Routing: DSDV, DSR, AODV & Hybrid Routing Protocol"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Mobile Transport Layer",
+      "hours": 7,
+      "topics": [
+        "Traditional TCP, Indirect TCP, Snooping TCP",
+        "Selective retransmission",
+        "Transaction oriented TCP",
+        "Wireless Application Protocol (WAP)",
+        "Architecture, Wireless datagram protocol"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Jochen Schiller", "title": "Mobile Communications", "edition": "2nd Edition", "publisher": "Pearson", "year": 2006 },
+    { "author": "Raksha Shende", "title": "Mobile Computing for beginners", "publisher": "Arizona Business Alliance", "year": 2012 },
+    { "author": "Ivan Stojmenovic", "title": "Handbook of Wireless Networks and Mobile Computing", "publisher": "Wiley", "year": 2002 }
+  ],
+  "references": [
+    { "author": "Adelstein, Frank, Gupta and Sandeep KS", "title": "Fundamentals of Mobile and Pervasive Computing", "publisher": "McGraw-Hill", "year": 2005 },
+    { "author": "Hansmann, Merk and Nicklous, Stober", "title": "Principles of Mobile Computing", "edition": "2nd Edition", "publisher": "Springer", "year": 2003 },
+    { "author": "T. Shivakami, Annaji M. Kuthe", "title": "Mobile Communication", "publisher": "Scientific International Publishing House", "year": 2022 }
+  ]
+}

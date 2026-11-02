@@ -1,0 +1,100 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Cryptography and Network Security",
+  "subjectCode": "BTECHCSE701T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "cryptography-network-security-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "professional-elective",
+  "aims": [
+    "To highlight the features of different technologies involved in Network Security."
+  ],
+  "prerequisites": "Mathematics, Algorithm, Networking",
+  "objectives": [
+    "To develop the student's ability to understand the concept of security goals in various applications.",
+    "To provide the students with some fundamental cryptographic mathematics used in various symmetric and asymmetric key cryptography.",
+    "To develop the student's ability to analyze the cryptographic algorithms.",
+    "To familiarize the student the need of security in computer networks."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Acquire knowledge about security goals, background of cryptographic mathematics and identification of its application." },
+    { "code": "CO2", "description": "Understand, analyze and implement the symmetric key algorithm." },
+    { "code": "CO3", "description": "Acquire knowledge about the background of mathematics of asymmetric key cryptography and understand and analyze asymmetric key encryption algorithms, digital signatures." },
+    { "code": "CO4", "description": "Analyze the concept of message integrity and the algorithms for checking the integrity of data." },
+    { "code": "CO5", "description": "Understand and analyze the existing cryptosystem used in networking." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to Cryptography",
+      "hours": 8,
+      "topics": [
+        "Security goals, cryptographic attacks",
+        "Mathematics of cryptography: modular arithmetic, Euclidean and extended Euclidean algorithm",
+        "Traditional symmetric key ciphers: Monoalphabetic ciphers (addition and multiplication ciphers)",
+        "Polyalphabetic ciphers: Vigenere's ciphers, Hill ciphers, Playfair ciphers"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Symmetric Key Cryptography",
+      "hours": 7,
+      "topics": [
+        "Block ciphers and its components",
+        "Stream cipher, Blowfish, DES, AES, RC4",
+        "Key distribution"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Asymmetric Key Cryptography",
+      "hours": 7,
+      "topics": [
+        "Euler's Phi-Function, Fermat's Little Theorem, Euler's theorem, Chinese remainder theorem",
+        "Diffie-Hellman, RSA, ECC",
+        "Entity authentication, Digital signature"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Message Integrity and Authentication",
+      "hours": 7,
+      "topics": [
+        "Authentication requirement, MAC, HMAC",
+        "Cryptographic Hash Function: MD5, SHA",
+        "User authentication, Kerberos"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Network Security",
+      "hours": 7,
+      "topics": [
+        "Key Management, PGP, IPSec, SSL",
+        "Firewalls, Intrusion Detection",
+        "Password management, Virus",
+        "Virtual Private Network, Web Security"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "William Stallings", "title": "Cryptography and Network Security: Principles and Standards", "edition": "7th Edition", "publisher": "Prentice Hall India", "year": 2017 },
+    { "author": "Behrouz A. Forouzan", "title": "Cryptography and Network Security", "edition": "2nd Edition", "publisher": "McGraw-Hill Publication", "year": 2010 }
+  ],
+  "references": [
+    { "author": "Richard H. Baker", "title": "Network Security", "edition": "3rd Edition", "publisher": "McGraw Hill International", "year": 1996 },
+    { "author": "Bruce Schneier", "title": "Applied Cryptography", "edition": "2nd Edition", "publisher": "John Wiley New York", "year": 1996 }
+  ]
+}

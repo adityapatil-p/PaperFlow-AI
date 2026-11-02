@@ -1,0 +1,104 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Deep Learning",
+  "subjectCode": "BTECHCSE702T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "deep-learning-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "professional-elective",
+  "aims": [],
+  "prerequisites": "",
+  "objectives": [
+    "To introduce basic deep learning algorithms.",
+    "To understand real world problem which will be solved by deep learning methods.",
+    "To identify deep learning techniques suitable for a real world problem."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Understand basic of deep learning algorithms." },
+    { "code": "CO2", "description": "Represent feedforward Neural Network." },
+    { "code": "CO3", "description": "Evaluate the performance of different deep learning models with respect to the bias variance trade-off, overfitting and underfitting." },
+    { "code": "CO4", "description": "Apply the convolution networks in context with real world problem solving." },
+    { "code": "CO5", "description": "Apply recurrent neural networks in context with real world problem solving." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Basics of Deep Learning",
+      "hours": 8,
+      "topics": [
+        "History of Deep Learning",
+        "McCulloch Pitts Neuron, Thresholding Logic",
+        "Perceptrons, Perceptron Learning Algorithm and Convergence",
+        "Multilayer Perceptrons (MLPs), Representation Power of MLPs",
+        "Sigmoid Neurons, Feed forward Neural Networks"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Training of Feedforward Neural Network",
+      "hours": 7,
+      "topics": [
+        "Representation Power of Feed forward Neural Networks",
+        "Training of feed forward neural network",
+        "Gradient Descent (GD), Momentum Based GD, Nesterov Accelerated GD",
+        "Stochastic GD, AdaGrad, RMSProp, Adam"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Optimization and Regularization",
+      "hours": 7,
+      "topics": [
+        "Optimization Algorithm: Gradient Descent, Momentum Based GD, Nesterov Accelerated GD, Stochastic GD, AdaGrad, RMSProp, Adam",
+        "Activation Function and Initialization Methods: Sigmoid, Tanh, ReLU, Xavier and He initialization",
+        "Regularization: Bias and variance, Overfitting",
+        "Hyperparameters tuning, L1 and L2 regularization",
+        "Data Augmentation and early stopping, Parameter sharing and tying"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Convolution Neural Network (CNN)",
+      "hours": 7,
+      "topics": [
+        "Convolutional Operation, Pooling",
+        "LeNet, AlexNet, ZF-Net, VGGNet, GoogLeNet, ResNet",
+        "Visualizing Convolutional Neural Networks",
+        "Guided Backpropagation"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Recurrent Neural Network (RNN)",
+      "hours": 7,
+      "topics": [
+        "Recurrent Neural Networks, Backpropagation through Time (BPTT)",
+        "Vanishing and Exploding Gradients",
+        "Long Short Term Memory (LSTM) Cells",
+        "Gated Recurrent Units (GRUs)"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Sandro Skansi", "title": "Introduction to Deep Learning", "publisher": "Springer" },
+    { "author": "Charu C. Aggarwal", "title": "Neural Networks and Deep Learning: A Textbook", "publisher": "Springer", "year": 2019 },
+    { "author": "Ian Goodfellow, Yoshua Bengio and Aaron Courville", "title": "Deep Learning", "publisher": "MIT Press", "year": 2016 },
+    { "author": "Dr. S Lovelyn Rose, Dr. L Ashok Kumar, Dr. D Karthika Renuka", "title": "Deep Learning using Python", "publisher": "Wiley Publication" }
+  ],
+  "references": [
+    { "author": "Yegnanarayana, B.", "title": "Artificial Neural Networks", "publisher": "PHI Learning Pvt. Ltd", "year": 2009 },
+    { "author": "A. Ravindran, K. M. Ragsdell, and G. V. Reklaitis", "title": "Engineering Optimization: Methods and Applications", "publisher": "John Wiley & Sons, Inc.", "year": 2016 }
+  ]
+}

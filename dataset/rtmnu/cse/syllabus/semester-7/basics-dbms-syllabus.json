@@ -1,0 +1,96 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Basics of Database Management System",
+  "subjectCode": "BTECHCSE704T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "basics-dbms-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "open-elective",
+  "aims": [],
+  "prerequisites": "C Language",
+  "objectives": [
+    "To understand the fundamental concepts of database management systems.",
+    "To design and implement efficient file organizations and indexing strategies.",
+    "To apply normalization techniques to design efficient relational databases.",
+    "To manage database transactions and ensure data integrity.",
+    "To write SQL queries for data manipulation and retrieval."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Understand the fundamental concepts of database management systems." },
+    { "code": "CO2", "description": "Design and implement efficient file organizations and indexing strategies." },
+    { "code": "CO3", "description": "Apply normalization techniques to design efficient relational databases." },
+    { "code": "CO4", "description": "Manage database transactions and ensure data integrity." },
+    { "code": "CO5", "description": "Write SQL queries for data manipulation and retrieval." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to DBMS",
+      "hours": 8,
+      "topics": [
+        "Database system concepts",
+        "Data models and schemas",
+        "Database architecture"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "File Organizations and Indexing",
+      "hours": 7,
+      "topics": [
+        "File organization methods",
+        "Indexing techniques",
+        "B+ tree indexing"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Normalization",
+      "hours": 7,
+      "topics": [
+        "Functional dependencies",
+        "Normal forms (1NF, 2NF, 3NF, BCNF)",
+        "Decomposition algorithms"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Database Transaction Processing",
+      "hours": 7,
+      "topics": [
+        "Transaction concepts",
+        "Concurrency control",
+        "Recovery systems"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "SQL Concepts",
+      "hours": 7,
+      "topics": [
+        "Data definition language (DDL)",
+        "Data manipulation language (DML)",
+        "Data control language (DCL)",
+        "Joins, subqueries, views"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Abraham Silberschatz, Henry F. Korth, S. Sudarshan", "title": "Database System Concepts", "edition": "7th Edition", "publisher": "McGraw-Hill" }
+  ],
+  "references": [
+    { "author": "Ramez Elmasri, Shamkant B. Navathe", "title": "Fundamentals of Database Systems", "edition": "7th Edition", "publisher": "Pearson" }
+  ]
+}

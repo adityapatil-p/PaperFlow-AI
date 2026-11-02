@@ -1,0 +1,111 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Gaming Architecture",
+  "subjectCode": "BTECHCSE702T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "gaming-architecture-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "professional-elective",
+  "aims": [
+    "To understand the concepts of Gaming Architecture"
+  ],
+  "prerequisites": "",
+  "objectives": [
+    "Understand the concepts of Game design and development.",
+    "Understand the processes, mechanics and issues in Game Design.",
+    "Get exposed to the Core architectures of Game Programming.",
+    "Know about Game Programming platforms, frameworks and engines. Learn to develop games."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Discuss the concepts of Game design and development." },
+    { "code": "CO2", "description": "Design the processes, and use mechanics for game development." },
+    { "code": "CO3", "description": "Explain the Core architectures of Game Programming." },
+    { "code": "CO4", "description": "Use Game programming platforms, frameworks and engines." },
+    { "code": "CO5", "description": "Create Interactive Games." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "3D Graphics for Game Programming",
+      "hours": 8,
+      "topics": [
+        "3D Transformations, Quaternions",
+        "3D Modeling and Rendering, Ray Tracing",
+        "Shader Models, Lighting, Color, Texturing",
+        "Camera and Projections, Culling and Clipping",
+        "Character Animation, Physics-based Simulation, Scene Graphs"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Game Engine Design",
+      "hours": 7,
+      "topics": [
+        "Game engine architecture, Engine support systems",
+        "Resources and File Systems",
+        "Game loop and real-time simulation",
+        "Human Interface devices",
+        "Collision and rigid body dynamics, Game profiling"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Game Programming",
+      "hours": 7,
+      "topics": [
+        "Application layer, Game logic, Game VIEWS",
+        "Managing memory, controlling the main loop",
+        "Loading and caching game data",
+        "User Interface Management, Game Event Management"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Gaming Platforms and Frameworks",
+      "hours": 7,
+      "topics": [
+        "2D and 3D Game development using Flash, DirectX, Java, Python",
+        "Game engines - Unity, DX Studio",
+        "Development Process, Code Quality, Coding Priorities",
+        "Debugging and Module Completion",
+        "Initialization and the Main Loop, Game Loop, Cleanup"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Game Resources and Development",
+      "hours": 7,
+      "topics": [
+        "Loading and Caching Game Resources: Image and Audio Formats",
+        "Compression, Resource Files, Resource File builder, Resource Cache",
+        "3D Graphics and 3D Engines: 3D Graphics Pipeline, 3D Middleware",
+        "Developing 2D and 3D interactive games using DirectX or Python",
+        "Isometric and Tile Based Games, Puzzle games, Single Player games, Multi Player games",
+        "Introduction to Augmented and Virtual Reality in game development"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Mike McShaffry and David Graham", "title": "Game Coding Complete", "edition": "4th Edition", "publisher": "Cengage Learning, PTR", "year": 2012 },
+    { "author": "Jason Gregory", "title": "Game Engine Architecture", "publisher": "CRC Press / A K Peters", "year": 2009 },
+    { "author": "David H. Eberly", "title": "3D Game Engine Design, Second Edition: A Practical Approach to Real-Time Computer Graphics", "edition": "2nd Edition", "publisher": "Morgan Kaufmann", "year": 2006 },
+    { "author": "Radha Shankarmani, Saurabh Jain, Gaurang Sinha", "title": "Game Architecture and Programming", "publisher": "Kindle Edition" }
+  ],
+  "references": [
+    { "author": "Ernest Adams and Andrew Rollings", "title": "Fundamentals of Game Design", "edition": "2nd Edition", "publisher": "Prentice Hall New Riders", "year": 2009 },
+    { "author": "Eric Lengyel", "title": "Mathematics for 3D Game Programming and Computer Graphics", "edition": "3rd Edition", "publisher": "Course Technology PTR", "year": 2011 },
+    { "author": "Jesse Schell", "title": "The Art of Game Design: A book of lenses", "edition": "1st Edition", "publisher": "CRC Press", "year": 2008 }
+  ]
+}

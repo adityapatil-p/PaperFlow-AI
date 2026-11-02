@@ -1,0 +1,103 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Natural Language Processing",
+  "subjectCode": "BTECHCSE703T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "natural-language-processing-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "professional-elective",
+  "aims": [],
+  "prerequisites": "",
+  "objectives": [
+    "To introduce the basic concepts and applications of Natural Language Processing (NLP).",
+    "To provide an understanding of the challenges in NLP and their solutions.",
+    "To teach the different techniques and algorithms used in NLP, such as text classification, information retrieval and extraction, syntactic and semantic analysis, and deep learning models.",
+    "To enable students to analyze text data and build NLP models.",
+    "To equip students with the skills to evaluate and compare different NLP techniques and algorithms."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Understand the basic concepts and applications of Natural Language Processing (NLP)." },
+    { "code": "CO2", "description": "Identify the challenges in NLP and evaluate the solutions to these challenges." },
+    { "code": "CO3", "description": "Analyze and preprocess text data for NLP tasks." },
+    { "code": "CO4", "description": "Apply different NLP techniques and algorithms such as text classification, information retrieval and extraction, syntactic and semantic analysis, and deep learning models." },
+    { "code": "CO5", "description": "Evaluate and compare different NLP techniques and algorithms using appropriate metrics." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to NLP",
+      "hours": 8,
+      "topics": [
+        "Definition and scope of NLP",
+        "Historical overview and applications of NLP",
+        "Challenges in NLP and their solutions",
+        "Basic concepts in linguistics and language processing",
+        "Text preprocessing and normalization"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Language Models and Text Classification",
+      "hours": 7,
+      "topics": [
+        "Language modeling and n-gram models",
+        "Classification and categorization of text data",
+        "Text classification algorithms: Naive Bayes, Decision Trees, Support Vector Machines (SVM)",
+        "Evaluation measures for text classification"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Information Retrieval and Extraction",
+      "hours": 7,
+      "topics": [
+        "Information retrieval models: vector space model and probabilistic model",
+        "Retrieval of relevant documents using query expansion",
+        "Named Entity Recognition (NER)",
+        "Relation Extraction and Open Information Extraction (OIE)"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Syntactic and Semantic Analysis",
+      "hours": 7,
+      "topics": [
+        "Parts of Speech (POS) tagging and parsing",
+        "Dependency Parsing",
+        "Semantic Analysis and Sentiment Analysis",
+        "Word Embeddings and Semantic Similarity"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Advanced Topics in NLP",
+      "hours": 7,
+      "topics": [
+        "Neural Network models for NLP tasks",
+        "Deep-Learning models for NLP tasks",
+        "Natural Language Generation (NLG)",
+        "Dialogue Systems and Chatbots"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Daniel Jurafsky and James H. Martin", "title": "Speech and Language Processing" },
+    { "author": "Jacob Eisenstein", "title": "Natural Language Processing" }
+  ],
+  "references": [
+    { "author": "Christopher D. Manning and Hinrich Schütze", "title": "Foundations of Statistical Natural Language Processing" },
+    { "author": "Steven Bird, Ewan Klein, and Edward Loper", "title": "Natural Language Processing with Python" }
+  ]
+}

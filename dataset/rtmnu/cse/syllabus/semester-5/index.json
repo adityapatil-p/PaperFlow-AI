@@ -1,0 +1,16 @@
+{
+  "semester": 5,
+  "year": 3,
+  "subjects": [
+    "operating-systems",
+    "dbms",
+    "compiler-design",
+    "computer-organization"
+  ],
+  "syllabus": [],
+  "questionBanks": [],
+  "previousYearPapers": [],
+  "extractedQuestions": 0,
+  "status": "missing",
+  "notes": "Operating Systems and DBMS have seed questions in DB but no official syllabus PDF collected yet."
+}

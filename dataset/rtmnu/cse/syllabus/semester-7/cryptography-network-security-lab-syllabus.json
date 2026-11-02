@@ -1,0 +1,56 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Cryptography and Network Security Lab",
+  "subjectCode": "BTECHCSE701P",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "cryptography-network-security-lab-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 1,
+  "marks": { "total": 50, "internal": 25, "university": 25 },
+  "load": "02 Hrs",
+  "category": "practical",
+  "aims": [
+    "To highlight the features of different technologies involved in Network Security."
+  ],
+  "prerequisites": "Mathematics, Algorithm, Networking",
+  "objectives": [
+    "To develop the student's ability to understand the concept of security goals in various applications.",
+    "To provide the students with some fundamental cryptographic mathematics used in various symmetric and asymmetric key cryptography.",
+    "To develop the student's ability to analyze the cryptographic algorithms.",
+    "To familiarize the student the need of security in computer networks."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Acquire knowledge about security goals, background of cryptographic mathematics and identification of its application." },
+    { "code": "CO2", "description": "Understand, analyze and implement the symmetric key algorithm." },
+    { "code": "CO3", "description": "Acquire knowledge about the background of mathematics of asymmetric key cryptography and understand and analyze asymmetric key encryption algorithms, digital signatures." },
+    { "code": "CO4", "description": "Analyze the concept of message integrity and the algorithms for checking the integrity of data." },
+    { "code": "CO5", "description": "Understand and analyze the existing cryptosystem used in networking." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Practical Exercises",
+      "hours": 0,
+      "topics": [
+        "Minimum 10 Practicals based on given syllabus"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "William Stallings", "title": "Cryptography and Network Security: Principles and Standards", "edition": "7th Edition", "publisher": "Prentice Hall India", "year": 2017 },
+    { "author": "Behrouz A. Forouzan", "title": "Cryptography and Network Security", "edition": "2nd Edition", "publisher": "McGraw-Hill Publication", "year": 2010 }
+  ],
+  "references": [
+    { "author": "Richard H. Baker", "title": "Network Security", "edition": "3rd Edition", "publisher": "McGraw Hill International", "year": 1996 },
+    { "author": "Bruce Schneier", "title": "Applied Cryptography", "edition": "2nd Edition", "publisher": "John Wiley New York", "year": 1996 }
+  ]
+}

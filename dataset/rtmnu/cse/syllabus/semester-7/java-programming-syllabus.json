@@ -1,0 +1,104 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Java Programming",
+  "subjectCode": "BTECHCSE704T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "java-programming-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "open-elective",
+  "aims": [],
+  "prerequisites": "C Language",
+  "objectives": [
+    "To introduce the concepts of Java programming language and its application in software development.",
+    "To develop a sound understanding of Java programming constructs such as variables, operators, control statements, loops, and arrays.",
+    "To provide students with a strong foundation in object-oriented programming concepts such as inheritance, polymorphism, encapsulation, and abstraction.",
+    "To enable students to create and use classes, objects, and methods in Java programs.",
+    "To teach students how to handle exceptions and use various input/output techniques in Java programs."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Understand the fundamentals of Java programming language and its application in software development." },
+    { "code": "CO2", "description": "Implement Java programming constructs such as variables, operators, control statements, loops, and arrays." },
+    { "code": "CO3", "description": "Design and implement object-oriented programs using inheritance, polymorphism, encapsulation, and abstraction concepts in Java." },
+    { "code": "CO4", "description": "Create and use classes, objects, and methods in Java programs." },
+    { "code": "CO5", "description": "Handle exceptions and use input/output techniques in Java programs." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to Java Programming",
+      "hours": 8,
+      "topics": [
+        "Introduction to Java programming language",
+        "Java Virtual Machine (JVM), Java Development Kit (JDK)",
+        "Overview of Java programming environment",
+        "Simple Java program and its execution"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Java Programming Constructs",
+      "hours": 7,
+      "topics": [
+        "Variables and data types",
+        "Operators and expressions",
+        "Control statements: if-else, switch, for, while, do-while",
+        "Arrays: single-dimensional and multi-dimensional arrays",
+        "Strings and string manipulation"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Object-Oriented Programming Concepts in Java",
+      "hours": 7,
+      "topics": [
+        "Classes and objects",
+        "Methods and constructors",
+        "Inheritance: single and multilevel inheritance",
+        "Polymorphism: method overloading and overriding",
+        "Encapsulation and abstraction"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Handling Exceptions in Java",
+      "hours": 7,
+      "topics": [
+        "Exception handling: try-catch, throw, throws",
+        "Exception hierarchy in Java",
+        "Checked and unchecked exceptions",
+        "Creating custom exceptions"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Input/Output Techniques in Java",
+      "hours": 7,
+      "topics": [
+        "File handling in Java",
+        "Reading and writing data using streams",
+        "Serialization and deserialization",
+        "Networking programming in Java: sockets and URLs"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Herbert Schildt", "title": "Java: The Complete Reference", "edition": "11th Edition", "publisher": "McGraw Hill Education", "year": 2018 },
+    { "author": "Kathy Sierra and Bert Bates", "title": "Head First Java" }
+  ],
+  "references": [
+    { "author": "Cay S. Horstmann and Gary Cornell", "title": "Core Java Volume I — Fundamentals", "edition": "11th Edition", "publisher": "Prentice Hall", "year": 2018 },
+    { "author": "Paul Deitel and Harvey Deitel", "title": "Java How To Program", "edition": "11th Edition", "publisher": "Pearson Education", "year": 2017 }
+  ]
+}

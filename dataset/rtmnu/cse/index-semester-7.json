@@ -1,0 +1,36 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "scheme": "CBCS",
+  "academicYear": "2023-24",
+  "lastUpdated": "2026-10-23",
+  "syllabus": [
+    { "subject": "Cryptography and Network Security", "subjectCode": "BTECHCSE701T", "category": "professional-elective", "fileName": "cryptography-network-security-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Cryptography and Network Security Lab", "subjectCode": "BTECHCSE701P", "category": "practical", "fileName": "cryptography-network-security-lab-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Deep Learning", "subjectCode": "BTECHCSE702T", "category": "professional-elective", "fileName": "deep-learning-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Optimization Technique", "subjectCode": "BTECHCSE702T", "category": "professional-elective", "fileName": "optimization-technique-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Gaming Architecture", "subjectCode": "BTECHCSE702T", "category": "professional-elective", "fileName": "gaming-architecture-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Salesforce Technology", "subjectCode": "BTECHCSE702T", "category": "professional-elective", "fileName": "salesforce-technology-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Natural Language Processing", "subjectCode": "BTECHCSE703T", "category": "professional-elective", "fileName": "natural-language-processing-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Big Data Analytics", "subjectCode": "BTECHCSE703T", "category": "professional-elective", "fileName": "big-data-analytics-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Mobile Computing", "subjectCode": "BTECHCSE703T", "category": "professional-elective", "fileName": "mobile-computing-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Python Programming", "subjectCode": "BTECHCSE704T", "category": "open-elective", "fileName": "python-programming-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Java Programming", "subjectCode": "BTECHCSE704T", "category": "open-elective", "fileName": "java-programming-syllabus.json", "verified": true, "sourceType": "official" },
+    { "subject": "Basics of Database Management System", "subjectCode": "BTECHCSE704T", "category": "open-elective", "fileName": "basics-dbms-syllabus.json", "verified": true, "sourceType": "official" }
+  ],
+  "questionBanks": [],
+  "previousYearPapers": [
+    { "subject": "Cryptography and Network Security", "subjectCode": "BTECHCSE701T", "examSession": "Winter", "year": 2023, "sourceType": "official", "sourceUrl": "https://www.rtmnuonline.com/papers/btech-cse-ct-comp-7-sem-cryptography-and-network-security-2876-winter-2023.pdf", "fileName": "cns-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Deep Learning", "subjectCode": "BTECHCSE702T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-IV%20-%20Deep%20Learning.pdf", "fileName": "deep-learning-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Gaming Architecture", "subjectCode": "BTECHCSE702T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-IV%20-%20Gaming%20Architecture.pdf", "fileName": "gaming-architecture-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Optimization Technique", "subjectCode": "BTECHCSE702T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-IV%20-%20Optimization%20Techniques.pdf", "fileName": "optimization-technique-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Salesforce Technology", "subjectCode": "BTECHCSE702T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-IV%20-%20Salesforce%20Technology%20-%20Salesforce.pdf", "fileName": "salesforce-technology-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Big Data Analytics", "subjectCode": "BTECHCSE703T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-V%20-%20Big%20Data%20Analytics.pdf", "fileName": "big-data-analytics-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Mobile Computing", "subjectCode": "BTECHCSE703T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-V%20-%20Mobile%20Computing.pdf", "fileName": "mobile-computing-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Natural Language Processing", "subjectCode": "BTECHCSE703T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-V%20-%20Natural%20Language%20Processing.pdf", "fileName": "nlp-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Java Programming", "subjectCode": "BTECHCSE704T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/open-electives/CSE%20-%20Open%20Elective-II%20-%20Java%20Programming.pdf", "fileName": "java-programming-winter-2023.pdf", "totalMarks": 70, "verified": true },
+    { "subject": "Python Programming", "subjectCode": "BTECHCSE704T", "examSession": "Winter", "year": 2023, "sourceType": "third_party", "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/open-electives/CSE%20-%20Open%20Elective-II%20-%20Python%20Programming.pdf", "fileName": "python-programming-winter-2023.pdf", "totalMarks": 70, "verified": true }
+  ],
+  "notes": "Semester 7 has 10 subjects per the RTMNU C.B.C.S. scheme. Course codes BTECHCSE702T, BTECHCSE703T, and BTECHCSE704T are shared across multiple electives as per the official PDF. Question banks from institutional sources (e.g., Unit Wise Question Bank CNS, BDA Question Bank) exist but are not yet added to the dataset. Source not available — not fabricated."
+}

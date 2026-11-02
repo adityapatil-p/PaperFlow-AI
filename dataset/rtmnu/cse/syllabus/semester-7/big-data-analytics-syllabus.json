@@ -1,0 +1,107 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Big Data Analytics",
+  "subjectCode": "BTECHCSE703T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "big-data-analytics-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "professional-elective",
+  "aims": [],
+  "prerequisites": "Should have knowledge of Programming Language (Java preferably), Practice of SQL (queries and sub queries), exposure to Linux Environment.",
+  "objectives": [
+    "Student should able to learn and understand the basic concept, characteristics and application of Big Data.",
+    "To learn Concept of Distributed system with Apache Hadoop.",
+    "To learn application of Hadoop to solve real world problem."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Understand Concept, characteristics, types of big data." },
+    { "code": "CO2", "description": "Build and maintain reliable, scalable, distributed systems with Apache Hadoop." },
+    { "code": "CO3", "description": "Apply Hadoop ecosystem components to solve real world problems." },
+    { "code": "CO4", "description": "Apply machine learning algorithm for big data analysis." },
+    { "code": "CO5", "description": "Implement Big Data Activities using Hive." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to Big Data",
+      "hours": 8,
+      "topics": [
+        "Data, Characteristics of data and Types of digital data: Unstructured, Semi-structured and Structured",
+        "Sources of data, working with unstructured data",
+        "Evolution and Definition of big data",
+        "Characteristics and Need of big data, Challenges of big data",
+        "Data environment versus big data environment",
+        "Big Data Analysis Life Cycle"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Big Data Analytics Tools and Technologies",
+      "hours": 7,
+      "topics": [
+        "Overview of business intelligence",
+        "Characteristics and need of big data analytics",
+        "Classification of analytics",
+        "Challenges to big data analytics",
+        "Analytical operations: Associations rules, classifications, clustering, Mahout ML"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Hadoop Foundation for Analytics",
+      "hours": 7,
+      "topics": [
+        "Features, Hadoop ecosystems",
+        "Evolution of Hadoop architectures: Hadoop 1.0, Hadoop 2.0, Hadoop 3.0",
+        "Key aspects and Components of Hadoop 3.0",
+        "Hadoop Technology Stack: Hive, Pig, Zookeeper, Sqoop, Oozie, Flume"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "MapReduce and YARN Framework",
+      "hours": 7,
+      "topics": [
+        "Introduction to MapReduce",
+        "Processing data with MapReduce",
+        "Introduction to YARN, Components of YARN",
+        "Data serialization and Working with common serialization formats",
+        "Big data serialization formats"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "NoSQL Databases",
+      "hours": 7,
+      "topics": [
+        "Schema-less Models, Increasing Flexibility for Data Manipulation",
+        "Key Value Stores, Document Stores, Tabular Stores, Object Data Stores",
+        "Hive, Sharding, HBase",
+        "Analyzing big data NoSQL Database Architectures"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Tom White", "title": "Hadoop: The Definitive Guide", "edition": "3rd Edition", "publisher": "O'Reilly Media", "year": 2012 },
+    { "author": "Seema Acharya, Subhasini Chellappan", "title": "Big Data Analytics", "publisher": "Wiley", "year": 2015 },
+    { "author": "Michael Minelli, Michele Chambers, Ambiga Dhira", "title": "Big Data, Big Data Analytics" },
+    { "author": "David Loshin", "title": "Big Data Analytics: From Strategic Planning to Enterprise Integration with Tools, Techniques, NoSQL, and Graph", "publisher": "Morgan Kaufmann/Elsevier Publishers", "year": 2013 }
+  ],
+  "references": [
+    { "author": "Michael Berthold, David J. Hand", "title": "Intelligent Data Analysis", "publisher": "Springer", "year": 2007 },
+    { "author": "Jay Liebowitz", "title": "Big Data and Business Analytics", "publisher": "Auerbach Publications. CRC Press", "year": 2013 },
+    { "author": "Tom Plunkett, Mark Hornick", "title": "Using R to Unlock the Value of Big Data: Big Data Analytics with Oracle R Enterprise and Oracle R Connector for Hadoop", "publisher": "McGraw-Hill/Osborne Media", "year": 2013 }
+  ]
+}

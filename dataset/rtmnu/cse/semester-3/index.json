@@ -1,0 +1,16 @@
+{
+  "semester": 3,
+  "subjects": [
+    "data-structures",
+    "discrete-mathematics",
+    "digital-logic",
+    "object-oriented-programming",
+    "linear-algebra"
+  ],
+  "syllabus": [],
+  "questionBanks": [],
+  "previousYearPapers": [],
+  "extractedQuestions": 0,
+  "status": "missing",
+  "notes": "Only Data Structures has seed questions (EXISTING_SUBJECTS). No official syllabus PDF collected."
+}

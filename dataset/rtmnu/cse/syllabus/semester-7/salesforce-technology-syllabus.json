@@ -1,0 +1,106 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Salesforce Technology",
+  "subjectCode": "BTECHCSE702T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "salesforce-technology-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "professional-elective",
+  "aims": [
+    "To provide a comprehensive understanding of the Salesforce platform, its core features, and its various components."
+  ],
+  "prerequisites": "OOPS (Object Oriented Programming) or any programming language",
+  "objectives": [
+    "To make learn how to create and customize objects, fields, and records; building workflows and automation processes.",
+    "To learn designing and managing reports and dashboards; and utilizing the Salesforce AppExchange.",
+    "To provide knowledge and hands-on experience in programming using Apex (Salesforce's proprietary programming language)."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Develop skills in configuring and managing Salesforce orgs." },
+    { "code": "CO2", "description": "Understanding Salesforce Data Management." },
+    { "code": "CO3", "description": "Implementing automation, security and debugging data." },
+    { "code": "CO4", "description": "Acquire programming skills in Apex, Salesforce's programming language." },
+    { "code": "CO5", "description": "Enable to extend and customize Salesforce to meet specific business requirements." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to Salesforce",
+      "hours": 8,
+      "topics": [
+        "Salesforce Platform Overview",
+        "Salesforce Org setup and configuration",
+        "Objects, Fields, and Records",
+        "Customization and configuration"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Data Management and Automation",
+      "hours": 7,
+      "topics": [
+        "Data import and export",
+        "Reports and dashboards",
+        "Workflow rules and process builder",
+        "AppExchange"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Apex Programming",
+      "hours": 7,
+      "topics": [
+        "Apex fundamentals",
+        "Classes, objects, and methods",
+        "Triggers and batch processing",
+        "Testing and debugging"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Salesforce Security and Automation",
+      "hours": 7,
+      "topics": [
+        "Security model",
+        "Profiles, roles, and sharing rules",
+        "Validation rules",
+        "Automation tools"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Advanced Salesforce Development",
+      "hours": 7,
+      "topics": [
+        "Lightning component framework",
+        "Custom applications",
+        "Integration concepts",
+        "Best practices"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Siddhesh Kabe and Muhammad Ehsan Khan", "title": "Salesforce Platform App Builder Certification Handbook", "publisher": "Packt Publishing" },
+    { "author": "Paul Goodey", "title": "Salesforce CRM: The Definitive Admin Handbook", "publisher": "Packt Publishing" },
+    { "author": "Andrew Fawcett", "title": "Force.com Enterprise Architecture", "publisher": "Packt Publishing" }
+  ],
+  "references": [
+    { "author": "Rakesh Gupta", "title": "Mastering Salesforce CRM Administration", "publisher": "Packt Publishing" },
+    { "author": "Mohith Shrivastava", "title": "Salesforce Essentials for Administrators", "publisher": "Packt Publishing" },
+    { "author": "Mohith Shrivastava", "title": "Learning Salesforce Lightning Application Development", "publisher": "Packt Publishing" },
+    { "author": "Jitendra Zaa", "title": "Apex Design Patterns", "publisher": "Packt Publishing" },
+    { "author": "Chamil Madusanka", "title": "Mastering Apex Programming", "publisher": "Packt Publishing" }
+  ]
+}

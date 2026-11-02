@@ -1,0 +1,61 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "academicYear": "2026-27",
+  "examSession": "Odd Semester",
+  "sourceType": "institutional",
+  "sourceName": "Nagpur Institute of Technology",
+  "verified": true,
+  "questionBanks": [
+    {
+      "subject": "Cryptography and Network Security",
+      "subjectCode": "BTECHCSE701T",
+      "subjectId": "cryptography-network-security",
+      "fileName": "Unit Wise_Que. Bank_CNS.pdf",
+      "sourceUrl": "",
+      "documentType": "question_bank",
+      "units": [
+        { "unit": "UNIT-I", "questionCount": 13 },
+        { "unit": "UNIT-II", "questionCount": 10 },
+        { "unit": "UNIT-III", "questionCount": 12 },
+        { "unit": "UNIT-IV", "questionCount": 10 },
+        { "unit": "UNIT-V", "questionCount": 10 }
+      ],
+      "totalQuestions": 55,
+      "courseOutcomesMapped": true,
+      "notes": "Uploaded from Unit Wise_Que. Bank_CNS.pdf (2026-27 Odd Semester). Questions have unit mapping and CO mapping from source."
+    },
+    {
+      "subject": "Big Data Analytics",
+      "subjectCode": "BTECHCSE703T",
+      "subjectId": "big-data-analytics",
+      "fileName": "BDA_QuestionBank.pdf",
+      "sourceUrl": "",
+      "documentType": "question_bank",
+      "units": [
+        { "unit": "UNIT 1", "co": "CO1", "questionCount": 12 },
+        { "unit": "UNIT 2", "co": "CO2", "questionCount": 12 },
+        { "unit": "UNIT 3", "co": "CO3", "questionCount": 10 },
+        { "unit": "UNIT 4", "co": "CO4", "questionCount": 10 },
+        { "unit": "UNIT 5", "co": "CO5", "questionCount": 10 }
+      ],
+      "totalQuestions": 54,
+      "courseOutcomesMapped": true,
+      "notes": "Uploaded from BDA_QuestionBank.pdf (2026-27 Odd Semester). Questions have unit and CO mapping from source. One question in UNIT 5 marked as CO2 in source (preserved as-is)."
+    }
+  ],
+  "totals": {
+    "subjects": 2,
+    "totalQuestions": 109,
+    "unitsCovered": 10,
+    "courseOutcomesMapped": true
+  },
+  "knownGaps": [
+    "Question banks for other 10 Semester 7 subjects not available",
+    "Question banks for Semesters 1-6 not available",
+    "Source PDFs not included in dataset (only metadata recorded)",
+    "Bloom taxonomy classification not performed",
+    "Marks not specified in source"
+  ]
+}

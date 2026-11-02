@@ -1,0 +1,20 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Deep Learning",
+  "subjectCode": "BTECHCSE702T",
+  "documentType": "previous_year_paper",
+  "academicYear": "2023-24",
+  "examSession": "Winter",
+  "year": 2023,
+  "sourceType": "third_party",
+  "sourceUrl": "https://semester7.parapalli.dev/past-papers/winter23/Program%20Elective-IV%20-%20Deep%20Learning.pdf",
+  "sourceName": "Semester7 Archive",
+  "fileName": "deep-learning-winter-2023.pdf",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "totalMarks": 70
+}

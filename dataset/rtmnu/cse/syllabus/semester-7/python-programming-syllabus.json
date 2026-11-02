@@ -1,0 +1,96 @@
+{
+  "university": "RTMNU",
+  "program": "B.Tech Computer Science and Engineering",
+  "semester": 7,
+  "subject": "Python Programming",
+  "subjectCode": "BTECHCSE704T",
+  "documentType": "syllabus",
+  "academicYear": "2023-24",
+  "sourceType": "official",
+  "sourceUrl": "https://www.rtmnu.ac.in/",
+  "sourceName": "RTMNU Official",
+  "fileName": "python-programming-syllabus.json",
+  "verified": true,
+  "institution": "Rashtrasant Tukadoji Maharaj Nagpur University",
+  "branchFull": "B.Tech Computer Science and Engineering",
+  "scheme": "CBCS",
+  "credits": 3,
+  "marks": { "total": 100, "internal": 30, "university": 70 },
+  "load": "03 Hrs",
+  "category": "open-elective",
+  "aims": [],
+  "prerequisites": "C Language",
+  "objectives": [
+    "To understand the fundamentals of Python programming language.",
+    "To develop problem-solving and programming skills using Python.",
+    "To use Python in different applications such as web development, data analysis, and artificial intelligence."
+  ],
+  "courseOutcomes": [
+    { "code": "CO1", "description": "Develop programming skills in Python programming language." },
+    { "code": "CO2", "description": "Implement object-oriented programming concepts using Python." },
+    { "code": "CO3", "description": "Utilize Python libraries for data analysis and visualization." },
+    { "code": "CO4", "description": "Develop web applications using Flask framework." },
+    { "code": "CO5", "description": "Apply machine learning concepts using Scikit-Learn." }
+  ],
+  "units": [
+    {
+      "number": 1,
+      "title": "Introduction to Python Programming",
+      "hours": 8,
+      "topics": [
+        "Overview of Python programming language",
+        "Variables, data types, and operators",
+        "Conditional statements and loops",
+        "Functions and modules"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Object-Oriented Programming in Python",
+      "hours": 7,
+      "topics": [
+        "Object-oriented programming concepts",
+        "Classes, objects, and methods",
+        "Inheritance and polymorphism"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Python Libraries for Data Analysis",
+      "hours": 7,
+      "topics": [
+        "Introduction to NumPy and Pandas",
+        "Data manipulation with NumPy and Pandas",
+        "Data visualization with Matplotlib and Seaborn"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Web Development with Flask",
+      "hours": 7,
+      "topics": [
+        "Introduction to Flask framework",
+        "Creating web applications using Flask",
+        "Flask extensions for database integration"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Introduction to Machine Learning with Python",
+      "hours": 7,
+      "topics": [
+        "Introduction to Scikit-Learn",
+        "Supervised and unsupervised learning",
+        "Classification and regression algorithms"
+      ]
+    }
+  ],
+  "textbooks": [
+    { "author": "Charles Severance", "title": "Python for Everybody: Exploring Data in Python 3" },
+    { "author": "Eric Matthes", "title": "Python Crash Course, 2nd Edition: A Hands-On, Project-Based Introduction to Programming" }
+  ],
+  "references": [
+    { "author": "Mark Lutz", "title": "Learning Python, 5th Edition" },
+    { "author": "Jake VanderPlas", "title": "Python Data Science Handbook: Essential Tools for Working with Data" }
+  ]
+}
