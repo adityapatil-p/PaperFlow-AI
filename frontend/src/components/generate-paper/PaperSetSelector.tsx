@@ -1,4 +1,4 @@
-import { FileText, Sparkles } from "lucide-react"
+import { FileText, Sparkles, AlertCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import type { PaperSet } from "@/lib/generate-paper"
@@ -15,13 +15,16 @@ export function PaperSetSelector({
   onChange,
   status,
   onGenerate,
+  hasLockedBlueprint = true,
 }: {
   value: PaperSet
   onChange: (set: PaperSet) => void
   status: "idle" | "generating" | "ready" | "error"
   onGenerate: () => void
+  hasLockedBlueprint?: boolean
 }) {
   const disabled = status === "generating"
+  const blueprintDisabled = disabled || !hasLockedBlueprint
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm sm:p-6">
@@ -39,6 +42,13 @@ export function PaperSetSelector({
         </div>
       </div>
 
+      {!hasLockedBlueprint && (
+        <div className="mt-3 p-3 rounded-lg border border-warning/30 bg-warning/5 flex items-center gap-2 text-sm text-warning">
+          <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+          <span>No locked blueprint active. <a href="/workspace/blueprint" className="underline hover:underline-offset-1">Create and lock a blueprint</a> for consistent paper structure, or continue with system defaults.</span>
+        </div>
+      )}
+
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {SETS.map((set) => {
           const isSelected = set.value === value
@@ -46,7 +56,7 @@ export function PaperSetSelector({
             <button
               key={set.value}
               type="button"
-              disabled={disabled}
+              disabled={blueprintDisabled}
               onClick={() => onChange(set.value)}
               aria-pressed={isSelected}
               className={cn(
@@ -82,9 +92,11 @@ export function PaperSetSelector({
         <p className="text-[12px] text-muted-foreground">
           {status === "ready"
             ? "Set changed — regenerate to refresh the preview."
+            : !hasLockedBlueprint
+            ? "Lock a blueprint for consistent structure, or generate with system defaults."
             : "Select a set and generate the paper."}
         </p>
-        <Button type="button" size="lg" onClick={onGenerate} disabled={disabled}>
+        <Button type="button" size="lg" onClick={onGenerate} disabled={blueprintDisabled}>
           {disabled ? (
             <>
               <Sparkles className="size-4 animate-pulse" aria-hidden="true" />

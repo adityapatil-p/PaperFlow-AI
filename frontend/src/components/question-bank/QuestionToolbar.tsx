@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Download, Library, Plus, Upload, X, CheckCheck } from "lucide-react"
+import { Download, Library, Plus, Upload, X, CheckCheck, ClipboardCheck } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Modal } from "@/components/ui/modal"
@@ -9,23 +9,27 @@ export function QuestionToolbar({
   onImport,
   onExport,
   onSearchPapers,
+  onReviewExtractions,
   canExport,
   selectedCount,
   selectedMarks,
   onClearSelection,
   selectedSubjectId,
   onBulkApproveVerify,
+  pendingExtractionsCount,
 }: {
   onAdd: () => void
   onImport: () => void
   onExport: () => void
   onSearchPapers: () => void
+  onReviewExtractions?: () => void
   canExport: boolean
   selectedCount?: number
   selectedMarks?: number
   onClearSelection?: () => void
   selectedSubjectId?: string
   onBulkApproveVerify?: () => void
+  pendingExtractionsCount?: number
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false)
 
@@ -44,6 +48,13 @@ export function QuestionToolbar({
         <Button variant="outline" onClick={handleBulkClick}>
           <CheckCheck className="size-4" aria-hidden="true" />
           Approve & Verify All
+        </Button>
+      )}
+
+      {pendingExtractionsCount && pendingExtractionsCount > 0 && onReviewExtractions && (
+        <Button variant="outline" onClick={onReviewExtractions} className="gap-1.5">
+          <ClipboardCheck className="size-4" aria-hidden="true" />
+          Review Extractions ({pendingExtractionsCount})
         </Button>
       )}
 

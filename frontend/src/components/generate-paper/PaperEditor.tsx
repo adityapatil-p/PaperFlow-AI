@@ -591,6 +591,8 @@ export function PaperEditor({
   onChange,
   onDownload,
   onGenerateAnother,
+  onSave,
+  paperId,
   downloading,
 }: {
   paper: GeneratedPaper
@@ -598,6 +600,8 @@ export function PaperEditor({
   onChange: (paper: GeneratedPaper) => void
   onDownload: (format: "pdf" | "docx") => void
   onGenerateAnother: () => void
+  onSave?: (paper: GeneratedPaper, paperId: string) => void
+  paperId?: string
   downloading: "pdf" | "docx" | null
 }) {
   const [restoreConfirm, setRestoreConfirm] = useState(false)
@@ -961,6 +965,17 @@ export function PaperEditor({
               <Button type="button" variant="outline" onClick={() => setRestoreConfirm(true)}>
                 <RefreshCw className="size-4" aria-hidden="true" />
                 Restore Blueprint
+              </Button>
+            ) : null}
+            {paperId && onSave ? (
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => onSave(paper, paperId)}
+                disabled={downloading !== null}
+              >
+                <FileText className="size-4" aria-hidden="true" />
+                Save
               </Button>
             ) : null}
             <Button

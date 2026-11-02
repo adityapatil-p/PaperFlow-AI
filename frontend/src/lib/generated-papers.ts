@@ -10,6 +10,9 @@ import {
 import { PAPER_PATTERNS, type PaperPattern } from "@/lib/paper-pattern"
 import { formatDateLabel, subjectLabel } from "@/lib/question-bank"
 import { getSubjectById } from "@/lib/academic-subjects"
+import type { GeneratedPaperData } from "@/lib/api"
+
+export type { GeneratedPaper, PaperSet }
 
 export type GeneratedPaperStatus = "ready" | "draft" | "archived"
 
@@ -239,4 +242,56 @@ export function filterGeneratedPapers(
     const haystack = `${record.name} ${subjectLabel(record.subject)}`.toLowerCase()
     return haystack.includes(search)
   })
+}
+
+export function apiPaperToGeneratedPaper(paper: GeneratedPaperData, set: PaperSet): GeneratedPaper {
+  const subject = getSubjectById(paper.subjectId)
+  const subjectId = subject?.id ?? paper.subjectId
+  
+  // Convert blueprint data
+  const blueprint = {
+    patternId: paper.blueprintId,
+    patternLabel: "Saved Blueprint",
+    university: "",
+    maximumMarks: paper.totalMarks,
+    totalMarks: paper.totalMarks,
+    duration: "3 Hours",
+    totalUnits: 0,
+    instructions: [],
+    questionGroups: [],
+    totalQuestions: paper.questions.length,
+    choiceQuestions: 0,
+    validationErrors: [],
+    subjectId,
+  }
+
+  // Convert questions to questionGroups format
+  const questionGroups: PaperQuestionGroup[] = paper.questions.map((q, idx) => ({
+    number: idx + 1,
+    unit: q.unit || `Question ${idx + 1}`,
+    type: "compulsory" as const,
+    questions: [{
+      label: `Q.${idx + 1}`,
+      marks: q.marks,
+      subQuestions: [{
+        label: "a",
+        text: q.text,
+        marks: q.marks,
+        bloomLevel: q.bloomLevel?.toLowerCase() as any,
+        difficulty: "medium",
+        co: q.courseOutcome,
+      }],
+    }],
+    totalMarks: q.marks,
+  }))
+
+  const normalizedGroups = normalizeQuestionNumbers(questionGroups)
+
+  return {
+    set,
+    metadata: buildMetadata(blueprint, normalizedGroups, subjectId),
+    blueprint,
+    questionGroups: normalizedGroups,
+    generatedAt: formatDateLabel(paper.createdAt),
+  }
 }

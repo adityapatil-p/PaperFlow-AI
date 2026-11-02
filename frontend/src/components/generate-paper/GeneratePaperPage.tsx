@@ -12,9 +12,9 @@ import { GenerationProgress } from "@/components/generate-paper/GenerationProgre
 import { PaperEditor } from "@/components/generate-paper/PaperEditor"
 import { PaperSetSelector } from "@/components/generate-paper/PaperSetSelector"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
-import { apiGetQuestions, apiGetSharedQuestions, type ApiQuestion, ApiError } from "@/lib/api"
+import { apiGetQuestions, apiGetSharedQuestions, type ApiQuestion, ApiError, apiCreateBlueprint, apiCreateGeneratedPaper, apiUpdateGeneratedPaper } from "@/lib/api"
 import type { Question } from "@/lib/question-bank"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, ShieldCheck } from "lucide-react"
 import {
   AVAILABLE_YEARS,
   getSemesterOptions,
@@ -23,6 +23,7 @@ import {
 } from "@/lib/academic-subjects"
 import { TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
 import { Select } from "@/components/ui/select"
+import { loadBlueprint } from "@/lib/blueprint"
 
 const container: Variants = {
   hidden: {},
@@ -84,38 +85,19 @@ export function GeneratePaperPage() {
   const [runId, setRunId] = useState(0)
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null)
   const [generationError, setGenerationError] = useState<string | null>(null)
+  const [paperId, setPaperId] = useState<string | null>(null)
 
   const [realQuestions, setRealQuestions] = useState<Question[]>([])
   const generationQuestionsRef = useRef<Question[]>([])
 
-  // Local state for subject selection UI (when not yet selected)
-  const [localYear, setLocalYear] = useState<number | null>(selectedYear)
-  const [localSemester, setLocalSemester] = useState<number | null>(selectedSemester)
-  const [localSubjectId, setLocalSubjectId] = useState<string>("")
-  const [localPaperMarks, setLocalPaperMarks] = useState<number>(paperMarks || 70)
+  // Use context values directly - no local state duplication
+  // Local state only used as fallback when context is not set
+  const effectiveSubjectId = selectedSubjectId
+  const effectivePaperMarks = paperMarks || 70
+  const effectiveYear = selectedYear
+  const effectiveSemester = selectedSemester
 
-  useEffect(() => {
-    if (selectedYear !== null) setLocalYear(selectedYear)
-  }, [selectedYear])
-
-  useEffect(() => {
-    if (selectedSemester !== null) setLocalSemester(selectedSemester)
-  }, [selectedSemester])
-
-  useEffect(() => {
-    if (selectedSubjectId) setLocalSubjectId(selectedSubjectId)
-  }, [selectedSubjectId])
-
-  useEffect(() => {
-    if (paperMarks) setLocalPaperMarks(paperMarks)
-  }, [paperMarks])
-
-  const effectiveSubjectId = selectedSubjectId || localSubjectId
-  const effectivePaperMarks = paperMarks || localPaperMarks
-  const effectiveYear = selectedYear ?? localYear
-  const effectiveSemester = selectedSemester ?? localSemester
-
-  console.log("[PAPER MARK DEBUG] effectivePaperMarks computed", { paperMarks, localPaperMarks, effectivePaperMarks, selectedSubjectId, localSubjectId })
+  console.log("[PAPER MARK DEBUG] effective values", { effectiveSubjectId, effectivePaperMarks, effectiveYear, effectiveSemester, selectedSubjectId, paperMarks, selectedYear, selectedSemester })
 
   const availableSemesters = useMemo(() => {
     if (!effectiveYear) return []
@@ -131,6 +113,20 @@ export function GeneratePaperPage() {
     if (!effectiveSubjectId) return null
     return getSubjectById(effectiveSubjectId) ?? null
   }, [effectiveSubjectId])
+
+  // Check if a locked blueprint is available for the current subject and marks
+  const hasLockedBlueprint = useMemo(() => {
+    if (!effectiveSubjectId || !effectivePaperMarks) return false
+    const bp = loadBlueprint()
+    return !!(
+      bp &&
+      bp.locked &&
+      bp.subjectId === effectiveSubjectId &&
+      bp.totalMarks === effectivePaperMarks &&
+      bp.lockedPatternValue === bp.patternId &&
+      bp.lockedTotalMarks === bp.totalMarks
+    )
+  }, [effectiveSubjectId, effectivePaperMarks])
 
   useEffect(() => {
     let active = true
@@ -164,24 +160,16 @@ export function GeneratePaperPage() {
   }, [effectiveSubjectId, realQuestions])
 
   function handleYearChange(year: number) {
-    setLocalYear(year)
-    setLocalSemester(null)
-    setLocalSubjectId("")
-    if (!selectedYear) {
-      setSelectedSubject(year, 0, "")
-    }
+    setSelectedSubject(year, 0, "")
   }
 
   function handleSemesterChange(semester: number) {
-    setLocalSemester(semester)
-    setLocalSubjectId("")
-    if (selectedYear && !selectedSemester) {
-      setSelectedSubject(selectedYear, semester, "")
+    if (effectiveYear) {
+      setSelectedSubject(effectiveYear, semester, "")
     }
   }
 
   function handleSubjectChange(subjectId: string) {
-    setLocalSubjectId(subjectId)
     const subject = getSubjectById(subjectId)
     if (subject && effectiveYear && effectiveSemester) {
       setSelectedSubject(effectiveYear, effectiveSemester, subjectId)
@@ -189,7 +177,6 @@ export function GeneratePaperPage() {
   }
 
   function handleMarksChange(marks: number) {
-    setLocalPaperMarks(marks)
     setPaperMarks(marks)
   }
 
@@ -221,7 +208,7 @@ export function GeneratePaperPage() {
   }
 
   async function startGenerate() {
-    console.log("[PAPER MARK DEBUG] startGenerate called", { effectiveSubjectId, effectivePaperMarks, selectedSubjectId, paperMarks, localPaperMarks })
+    console.log("[PAPER MARK DEBUG] startGenerate called", { effectiveSubjectId, effectivePaperMarks, selectedSubjectId, paperMarks })
     if (!effectiveSubjectId || !effectivePaperMarks) return
     const questions = await ensureQuestionsLoaded()
     console.log("[GeneratePaper DEBUG] questions for generation", questions.length)
@@ -279,6 +266,77 @@ export function GeneratePaperPage() {
     return () => window.clearInterval(interval)
   }, [status, runId, effectiveSubjectId, effectivePaperMarks, set])
 
+  // Persist generated paper to backend once ready
+  useEffect(() => {
+    if (status === "ready" && editedPaper && !paperId) {
+      const currentPaper = editedPaper
+      let cancelled = false
+      async function persist() {
+        if (!currentPaper) return
+        try {
+          // Create blueprint first
+          const blueprintPayload = {
+            name: `Auto blueprint for ${currentPaper.metadata.subject}`,
+            description: "Auto-generated blueprint",
+            subjectId: effectiveSubjectId,
+            totalMarks: currentPaper.metadata.maximumMarks,
+            rows: currentPaper.questionGroups.map(g => ({
+              label: g.unit,
+              questionCount: g.questions.length,
+              marksPerQuestion: g.type === "choice" ? g.questions[0]?.marks ?? 0 : g.questions.reduce((s,q)=>s+q.marks,0)/g.questions.length,
+              questionType: g.type,
+            })),
+            // extended fields
+            patternId: currentPaper.blueprint?.patternId,
+            patternLabel: currentPaper.blueprint?.patternId,
+            university: currentPaper.blueprint?.university,
+            maximumMarks: currentPaper.blueprint?.maximumMarks,
+            duration: currentPaper.blueprint?.duration,
+            totalUnits: currentPaper.blueprint?.totalUnits,
+            instructions: currentPaper.metadata.instructions,
+            questionGroups: currentPaper.questionGroups,
+            totalQuestions: currentPaper.questionGroups.reduce((s,g)=>s+g.questions.length,0),
+            choiceQuestions: currentPaper.questionGroups.filter(g=>g.type==="choice").length,
+            locked: true,
+            lockedPatternValue: currentPaper.blueprint?.patternId,
+            lockedTotalMarks: currentPaper.metadata.maximumMarks,
+          }
+          const bpRes = await apiCreateBlueprint(blueprintPayload)
+          const blueprintId = bpRes.blueprint._id
+
+          // Prepare questions payload
+          const questionsPayload = currentPaper.questionGroups.flatMap(g =>
+            g.questions.flatMap(q =>
+              q.subQuestions.map(sq => ({
+                questionId: q.label,
+                text: sq.text,
+                marks: sq.marks,
+                unit: g.unit,
+                bloomLevel: sq.bloomLevel ?? "understand",
+                courseOutcome: sq.co ?? "",
+              }))
+            )
+          )
+
+          const paperPayload = {
+            set: currentPaper.set,
+            subjectId: effectiveSubjectId,
+            blueprintId,
+            totalMarks: currentPaper.metadata.maximumMarks,
+            questions: questionsPayload,
+          }
+
+          const paperRes = await apiCreateGeneratedPaper(paperPayload)
+          if (!cancelled) setPaperId(paperRes.paper._id)
+        } catch (err) {
+          console.error("Failed to persist generated paper", err)
+        }
+      }
+      persist()
+      return () => { cancelled = true }
+    }
+  }, [status, editedPaper, paperId, effectiveSubjectId])
+
   function handleSetChange(next: PaperSet) {
     setSet(next)
     if (status === "ready") startGenerate()
@@ -291,6 +349,33 @@ export function GeneratePaperPage() {
       downloadPaper(editedPaper, format)
       setDownloading(null)
     }, 900)
+  }
+
+  async function handleSave(paper: GeneratedPaper, _id: string) {
+    if (!paperId) return
+    setDownloading("pdf") // reuse downloading state for saving indicator
+    try {
+      await apiUpdateGeneratedPaper(paperId, {
+        totalMarks: paper.metadata.maximumMarks,
+        questions: paper.questionGroups.flatMap(g =>
+          g.questions.flatMap(q =>
+            q.subQuestions.map(sq => ({
+              questionId: q.label,
+              text: sq.text,
+              marks: sq.marks,
+              unit: g.unit,
+              bloomLevel: sq.bloomLevel ?? "understand",
+              courseOutcome: sq.co ?? "",
+            }))
+          )
+        ),
+      })
+      // Optionally show toast
+    } catch (err) {
+      console.error("Failed to save paper", err)
+    } finally {
+      setDownloading(null)
+    }
   }
 
 return (
@@ -323,13 +408,24 @@ return (
           </motion.div>
 
           <motion.div variants={item}>
-            <div className="rounded-2xl border border-border/60 bg-muted/30 px-5 py-3 text-[13px] text-muted-foreground">
-              Using Question Bank · Target: {effectivePaperMarks} marks · Set {set}
+            <div className="rounded-2xl border border-border/60 bg-muted/30 px-5 py-3 text-[13px] text-muted-foreground flex items-center justify-between">
+              <span>Using Question Bank · Target: {effectivePaperMarks} marks · Set {set}</span>
+              {hasLockedBlueprint ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success">
+                  <ShieldCheck className="size-3" aria-hidden="true" />
+                  Locked Blueprint Active
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-medium text-warning">
+                  <AlertCircle className="size-3" aria-hidden="true" />
+                  Using System Blueprint
+                </span>
+              )}
             </div>
           </motion.div>
 
           <motion.div variants={item}>
-            <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} />
+            <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} hasLockedBlueprint={hasLockedBlueprint} />
           </motion.div>
 
           <motion.div variants={item} className="rounded-lg border border-border/60 bg-muted/30 p-4 text-sm text-muted-foreground">
@@ -344,6 +440,11 @@ return (
               </a>{" "}
               (optional)
             </p>
+            {!hasLockedBlueprint && (
+              <p className="mt-2 text-warning text-xs">
+                ⚠ No locked blueprint found. Create and lock a blueprint in the Blueprint page to ensure consistent paper structure.
+              </p>
+            )}
           </motion.div>
 
           {status === "generating" ? (
@@ -360,6 +461,8 @@ return (
                 onChange={setEditedPaper}
                 onDownload={handleDownload}
                 onGenerateAnother={startGenerate}
+                onSave={handleSave}
+                paperId={paperId ?? undefined}
                 downloading={downloading}
               />
             </motion.div>
@@ -398,7 +501,7 @@ return (
               <div className="space-y-2 sm:col-span-2">
                 <label className="text-sm font-medium text-foreground">Subject</label>
                 <Select
-                  value={localSubjectId}
+                  value={effectiveSubjectId}
                   onValueChange={handleSubjectChange}
                   disabled={!effectiveYear || !effectiveSemester}
                   options={availableSubjects.map((s) => ({ value: s.value, label: s.label }))}
@@ -409,7 +512,7 @@ return (
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Paper Marks</label>
                 <Select
-                  value={localPaperMarks.toString()}
+                  value={effectivePaperMarks.toString()}
                   onValueChange={(v) => handleMarksChange(Number(v))}
                   options={TOTAL_MARKS_PRESETS.map((m) => ({ value: m.toString(), label: `${m} Marks` }))}
                   placeholder="Select marks"

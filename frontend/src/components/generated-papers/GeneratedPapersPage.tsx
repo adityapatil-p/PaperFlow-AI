@@ -1,51 +1,63 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { motion, type Variants } from "framer-motion"
-import { TriangleAlert } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
 import {
-  EMPTY_GENERATED_PAPER_FILTERS,
-  GENERATED_PAPER_SEED,
-  downloadRecord,
   filterGeneratedPapers,
   type GeneratedPaperFiltersState,
   type GeneratedPaperRecord,
 } from "@/lib/generated-papers"
 import { Button } from "@/components/ui/button"
-import { Modal } from "@/components/ui/modal"
-import { QuestionEmptyState } from "@/components/question-bank/QuestionEmptyState"
 import { GeneratedPaperCard } from "@/components/generated-papers/GeneratedPaperCard"
 import { GeneratedPapersFilters } from "@/components/generated-papers/GeneratedPapersFilters"
 import { GeneratedPapersHero } from "@/components/generated-papers/GeneratedPapersHero"
-import { GeneratedPaperPreviewModal } from "@/components/generated-papers/GeneratedPaperPreviewModal"
+import { apiListGeneratedPapers, type GeneratedPaperData } from "@/lib/api"
+import { useWorkspace } from "@/contexts/WorkspaceContext"
 
-const container: Variants = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
-  },
-}
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
-}
-
-function today() {
-  return new Date().toISOString().slice(0, 10)
+function mapApiPaper(paper: GeneratedPaperData): GeneratedPaperRecord {
+  return {
+    id: paper._id,
+    name: `Paper ${paper.set} - ${new Date(paper.createdAt).toLocaleDateString()}`,
+    subject: paper.subjectId,
+    createdAt: paper.createdAt,
+    marks: paper.totalMarks,
+    sets: [paper.set] as ("A" | "B" | "C")[],
+    status: "ready",
+    patternValue: "",
+    isDemo: false,
+  }
 }
 
 export function GeneratedPapersPage() {
   const navigate = useNavigate()
+  const { selectedSubjectId } = useWorkspace()
 
-  // Filter out demo records - only show real generated papers
-  const initialRecords = GENERATED_PAPER_SEED.filter((r) => !r.isDemo)
-  const [records, setRecords] = useState<GeneratedPaperRecord[]>(initialRecords)
-  const [filters, setFilters] = useState<GeneratedPaperFiltersState>(
-    EMPTY_GENERATED_PAPER_FILTERS,
-  )
-  const [previewing, setPreviewing] = useState<GeneratedPaperRecord | null>(null)
+  const [records, setRecords] = useState<GeneratedPaperRecord[]>([])
+  const [filters, setFilters] = useState<GeneratedPaperFiltersState>({
+    subject: "",
+    status: "",
+    set: "",
+    search: "",
+  })
   const [confirmDelete, setConfirmDelete] = useState<GeneratedPaperRecord | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const loadPapers = async () => {
+    if (!selectedSubjectId) return
+    setLoading(true)
+    try {
+      const response = await apiListGeneratedPapers(selectedSubjectId)
+      setRecords(response.papers.map(mapApiPaper))
+    } catch (err) {
+      console.error("Failed to load generated papers:", err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    loadPapers()
+  }, [selectedSubjectId])
 
   const filtered = useMemo(
     () => filterGeneratedPapers(records, filters),
@@ -53,49 +65,24 @@ export function GeneratedPapersPage() {
   )
   const isFiltering = Object.values(filters).some(Boolean)
 
-  const emptyVariant: "all" | "search" | "filters" =
-    records.length === 0 ? "all" : filters.search ? "search" : isFiltering ? "filters" : "all"
-
-  const emptyAction =
-    emptyVariant === "all"
-      ? () => navigate("/workspace/generate-paper")
-      : emptyVariant === "search"
-        ? () => setFilters((current) => ({ ...current, search: "" }))
-        : () => setFilters(EMPTY_GENERATED_PAPER_FILTERS)
-
-  function handleDuplicate(record: GeneratedPaperRecord) {
-    const copy: GeneratedPaperRecord = {
-      ...record,
-      id: crypto.randomUUID(),
-      name: `${record.name} (Copy)`,
-      status: "draft",
-      createdAt: today(),
-    }
-    setRecords((current) => [copy, ...current])
-  }
-
   function handleConfirmDelete() {
     if (!confirmDelete) return
     setRecords((current) => current.filter((entry) => entry.id !== confirmDelete.id))
-    setPreviewing((current) => (current?.id === confirmDelete.id ? null : current))
     setConfirmDelete(null)
   }
 
-  return (
-    <motion.div
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
-    >
-      <motion.div variants={item}>
-        <GeneratedPapersHero
-          totalPapers={records.length}
-          readyPapers={records.filter((record) => record.status === "ready").length}
-        />
-      </motion.div>
+  function handleEdit(record: GeneratedPaperRecord) {
+    navigate(`/workspace/generated-papers/${record.id}`)
+  }
 
-      <motion.div variants={item}>
+  return (
+    <div className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <GeneratedPapersHero
+        totalPapers={records.length}
+        readyPapers={records.filter((record) => record.status === "ready").length}
+      />
+
+      <div className="space-y-4">
         <GeneratedPapersFilters
           filters={filters}
           onChange={setFilters}
@@ -103,80 +90,67 @@ export function GeneratedPapersPage() {
           totalCount={records.length}
           isFiltering={isFiltering}
         />
-      </motion.div>
+      </div>
 
-      <motion.div variants={item}>
-        {filtered.length > 0 ? (
+      <div>
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" />
+            <span className="ml-3 text-sm text-muted-foreground">Loading generated papers...</span>
+          </div>
+        ) : records.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((record) => (
               <GeneratedPaperCard
                 key={record.id}
                 record={record}
-                onPreview={() => setPreviewing(record)}
-                onDownload={() => downloadRecord(record, record.sets[0] ?? "A")}
-                onDuplicate={() => handleDuplicate(record)}
+                onPreview={() => handleEdit(record)}
+                onDuplicate={() => {}}
                 onDelete={() => setConfirmDelete(record)}
               />
             ))}
           </div>
         ) : (
-          <QuestionEmptyState
-            variant={emptyVariant}
-            title={
-              emptyVariant === "all"
-                ? "No Generated Papers Yet"
-                : emptyVariant === "search"
-                  ? "No Papers Match Your Search"
-                  : "No Papers Match Your Filters"
-            }
-            description={
-              emptyVariant === "all"
-                ? "Generate your first question paper from a locked blueprint — it will appear here for review, download and duplication."
-                : emptyVariant === "search"
-                  ? "We couldn't find any papers matching your search. Try different keywords or clear the search."
-                  : "No papers match your current filters. Try widening the subject, status or set."
-            }
-            onAction={emptyAction}
-          />
-        )}
-      </motion.div>
-
-      <GeneratedPaperPreviewModal
-        record={previewing}
-        onOpenChange={(open) => {
-          if (!open) setPreviewing(null)
-        }}
-      />
-
-      <Modal
-        open={confirmDelete !== null}
-        onOpenChange={(open) => {
-          if (!open) setConfirmDelete(null)
-        }}
-        title="Delete Paper"
-        description="This will permanently remove the paper from your library."
-        footer={
-          <>
-            <Button type="button" variant="secondary" onClick={() => setConfirmDelete(null)}>
-              Cancel
-            </Button>
-            <Button type="button" variant="destructive" onClick={handleConfirmDelete}>
-              Delete Paper
-            </Button>
-          </>
-        }
-      >
-        <div className="flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/[0.04] px-4 py-3.5">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
-            Are you sure you want to delete{" "}
-            <span className="font-medium text-foreground">
-              “{confirmDelete ? confirmDelete.name : ""}”
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+            <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+              <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
             </span>
-            ? This action cannot be undone.
-          </p>
+            <h3 className="mt-5 text-base font-semibold tracking-tight text-foreground">
+              No Generated Papers Yet
+            </h3>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Generate your first question paper from a locked blueprint — it will appear here for review, download and duplication.
+            </p>
+            <button
+              onClick={() => navigate("/workspace/generate-paper")}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Generate Paper
+            </button>
+          </div>
+        )}
+      </div>
+
+      {confirmDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="mx-4 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-lg">
+            <h3 className="text-base font-semibold text-foreground">Delete Paper</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              This will permanently remove the paper from your library.
+            </p>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
+              <Button variant="destructive" onClick={handleConfirmDelete}>Delete Paper</Button>
+            </div>
+          </div>
         </div>
-      </Modal>
-    </motion.div>
+      )}
+    </div>
   )
 }

@@ -445,6 +445,68 @@ export async function apiDeleteBlueprint(id: string) {
   })
 }
 
+/* ── Extraction ── */
+
+export interface ExtractionResult {
+  success: boolean
+  questions: Array<{
+    questionNumber?: string
+    questionText: string
+    marks?: number
+    unit?: string
+    bloomLevel?: string
+    courseOutcome?: string
+    questionType?: string
+    sourcePage?: number
+  }>
+  totalQuestions: number
+  extractedCount: number
+  pages: number
+  requiresOcr?: boolean
+  error?: string
+}
+
+export interface ExtractionStatusData {
+  sourcePaperId: string
+  totalQuestions: number
+  extractedCount: number
+  pendingReview: number
+  reviewedCount: number
+  approvedCount: number
+  questions: Array<{
+    questionNumber: string
+    extractionStatus: string
+    reviewStatus: string
+    marks: number
+    sourcePage: number
+    createdAt: string
+  }>
+}
+
+export async function apiExtractQuestions(sourcePaperId: string, pdfFile: File) {
+  const formData = new FormData()
+  formData.append("pdf", pdfFile)
+  formData.append("sourcePaperId", sourcePaperId)
+
+  const res = await fetch(`${API_BASE}/api/extraction/extract`, {
+    method: "POST",
+    headers: _token ? { Authorization: `Bearer ${_token}` } : {},
+    body: formData,
+  })
+
+  const body = await res.json()
+
+  if (!res.ok || body.success === false) {
+    throw new ApiError(body.message ?? "Extraction failed", res.status)
+  }
+
+  return body.data as ExtractionResult
+}
+
+export async function apiGetExtractionStatus(sourcePaperId: string): Promise<ExtractionStatusData> {
+  return request<ExtractionStatusData>(`/api/extraction/status/${encodeURIComponent(sourcePaperId)}`)
+}
+
 /* ── OBE ── */
 
 export interface ObeQuestionData {
@@ -521,4 +583,59 @@ export interface ObeGeneratedPapersResponse {
 
 export async function apiGetObeGeneratedPapers(subjectId: string): Promise<ObeGeneratedPapersResponse> {
   return request<ObeGeneratedPapersResponse>(`/api/obe/generated-papers?subjectId=${encodeURIComponent(subjectId)}`)
+}
+
+/* ── Generated Papers ── */
+
+export interface GeneratedPaperQuestion {
+  questionId: string
+  text: string
+  marks: number
+  unit: string
+  bloomLevel: string
+  courseOutcome: string
+}
+
+export interface GeneratedPaperData {
+  _id: string
+  set: string
+  subjectId: string
+  blueprintId: string
+  totalMarks: number
+  questions: GeneratedPaperQuestion[]
+  generatedBy: string
+  generatedAt: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface GeneratedPaperCreatePayload {
+  set: string
+  subjectId: string
+  blueprintId: string
+  totalMarks: number
+  questions: GeneratedPaperQuestion[]
+}
+
+export async function apiCreateGeneratedPaper(payload: GeneratedPaperCreatePayload) {
+  return request<{ paper: GeneratedPaperData }>("/api/generated-papers", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function apiUpdateGeneratedPaper(id: string, payload: Partial<GeneratedPaperCreatePayload>) {
+  return request<{ paper: GeneratedPaperData }>(`/api/generated-papers/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function apiListGeneratedPapers(subjectId?: string) {
+  const query = subjectId ? `?subjectId=${encodeURIComponent(subjectId)}` : ""
+  return request<{ papers: GeneratedPaperData[] }>(`/api/generated-papers${query}`)
+}
+
+export async function apiGetGeneratedPaper(id: string) {
+  return request<{ paper: GeneratedPaperData }>(`/api/generated-papers/${id}`)
 }

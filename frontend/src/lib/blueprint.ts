@@ -3,6 +3,7 @@ import {
   type Difficulty,
   type Question,
 } from "@/lib/question-bank"
+import { unitToLogicalIndex } from "@/lib/generate-paper"
 import {
   findPattern,
   patternValidationErrors,
@@ -660,6 +661,65 @@ export function resolveGenerationBlueprint({
 
 export function patternTotalMarksFromBlueprint(blueprint: Blueprint): number {
   return blueprint.questionGroups.reduce((sum, g) => sum + g.totalMarks, 0)
+}
+
+/**
+ * Validates that the current question pool can satisfy the blueprint.
+ * Returns { ok: boolean, errors: string[] }.
+ */
+export function validateGenerationReadiness(
+  blueprint: Blueprint,
+  questions: Array<{ unit?: string; bloomLevel?: string; courseOutcome?: string; marks?: number; verificationStatus?: string; extractionStatus?: string }>
+): { ok: boolean; errors: string[] } {
+  const errors: string[] = [];
+
+  // Only consider eligible questions
+  const eligible = questions.filter(
+    q => q.verificationStatus === 'verified' && q.extractionStatus === 'verified'
+  );
+
+  // Unit coverage (match by logical index to tolerate "Unit I" vs "I" etc.)
+  const unitNeeds: Record<number, { need: number; label: string }> = {};
+  for (const group of blueprint.questionGroups) {
+    const idx = unitToLogicalIndex(group.unit);
+    if (idx === 0) continue;
+    const need = group.questions[0]?.subQuestions.length * group.questions.length; // per set
+    if (!unitNeeds[idx]) unitNeeds[idx] = { need: 0, label: group.unit };
+    unitNeeds[idx].need += need;
+  }
+  for (const [idxStr, { need, label }] of Object.entries(unitNeeds)) {
+    const idx = Number(idxStr);
+    const have = eligible.filter(q => unitToLogicalIndex(q.unit || '') === idx).length;
+    if (have < need) {
+      errors.push(`Unit ${label} needs ${need} eligible questions, only ${have} available.`);
+    }
+  }
+
+  // Bloom distribution if enabled
+  if (blueprint.bloomDistributionEnabled && blueprint.bloomDistribution) {
+    for (const dist of blueprint.bloomDistribution) {
+      const have = eligible.filter(q => q.bloomLevel?.toLowerCase() === dist.bloomLevel.toLowerCase()).length;
+      const needMarks = dist.marks;
+      // approximate: each question ~7 marks
+      const needQ = Math.ceil(needMarks / 7);
+      if (have < needQ) {
+        errors.push(`Bloom ${dist.bloomLevel} needs ~${needQ} questions (${needMarks} marks), only ${have} available.`);
+      }
+    }
+  }
+
+  // CO distribution if enabled
+  if (blueprint.coDistributionEnabled && blueprint.coDistribution) {
+    for (const dist of blueprint.coDistribution) {
+      const have = eligible.filter(q => q.courseOutcome === dist.coCode).length;
+      const needQ = Math.ceil(dist.marks / 7);
+      if (have < needQ) {
+        errors.push(`CO ${dist.coCode} needs ~${needQ} questions (${dist.marks} marks), only ${have} available.`);
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
 }
 
 export function blueprintGroupUnitLabel(group: BlueprintQuestionGroup): string {

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
   Building2,
   CalendarDays,
@@ -8,16 +9,16 @@ import {
   FileText,
   GraduationCap,
   AlertCircle,
+  Zap,
+  Loader2,
 } from "lucide-react"
 
 import { subjectLabel } from "@/lib/question-bank"
 import { QuestionTag } from "@/components/question-bank/QuestionTag"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { Button } from "@/components/ui/button"
 import type { PreviousPaper } from "@/lib/previous-papers"
+import { apiExtractQuestions } from "@/lib/api"
 
 const EXAM_TYPE_TONE: Record<string, "primary" | "success" | "warning" | "danger" | "neutral"> = {
   "University Examination": "primary",
@@ -43,6 +44,44 @@ export function PreviousPaperCard({
   onView: () => void
 }) {
   const InstIcon = INSTITUTION_TYPE_ICON[paper.institutionType ?? "Other"] ?? Building2
+  const [extracting, setExtracting] = useState(false)
+  const [extractionStatus, setExtractionStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
+  const [extractionResult, setExtractionResult] = useState<string | null>(null)
+
+  async function handleExtract() {
+    if (extracting) return
+    setExtracting(true)
+    setExtractionStatus("loading")
+    setExtractionResult(null)
+    try {
+      const input = document.createElement("input")
+      input.type = "file"
+      input.accept = "application/pdf"
+      input.onchange = async () => {
+        const file = input.files?.[0]
+        if (!file) {
+          setExtracting(false)
+          setExtractionStatus("idle")
+          return
+        }
+        try {
+          const result = await apiExtractQuestions(paper.id, file)
+          setExtractionStatus("success")
+          setExtractionResult(`Extracted ${result.extractedCount} questions (${result.requiresOcr ? "OCR required" : "text-based"})`)
+        } catch (err) {
+          setExtractionStatus("error")
+          setExtractionResult(err instanceof Error ? err.message : "Extraction failed")
+        } finally {
+          setExtracting(false)
+        }
+      }
+      input.click()
+    } catch {
+      setExtracting(false)
+      setExtractionStatus("error")
+      setExtractionResult("Failed to start extraction")
+    }
+  }
 
   return (
     <article className="group flex flex-col rounded-2xl border border-border bg-card p-5 shadow-clay-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-border/80 hover:shadow-clay sm:p-6">
@@ -172,8 +211,48 @@ export function PreviousPaperCard({
             </TooltipTrigger>
             <TooltipContent side="top">View Paper</TooltipContent>
           </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={extracting}
+                onClick={(e) => { e.stopPropagation(); handleExtract() }}
+                className="gap-1.5"
+              >
+                {extracting ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                    Extracting...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="size-3.5" aria-hidden="true" />
+                    Extract
+                  </>
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">Extract Questions</TooltipContent>
+          </Tooltip>
         </div>
       </div>
+
+      {extractionStatus !== "idle" && (
+        <div className="mt-3 p-3 rounded-lg text-xs"
+          style={{
+            backgroundColor: extractionStatus === "success" ? "rgba(34, 197, 94, 0.1)" :
+              extractionStatus === "error" ? "rgba(239, 68, 68, 0.1)" : "rgba(59, 130, 246, 0.1)",
+            color: extractionStatus === "success" ? "#22c55e" :
+              extractionStatus === "error" ? "#ef4444" : "#3b82f6",
+            border: `1px solid ${extractionStatus === "success" ? "#22c55e" :
+              extractionStatus === "error" ? "#ef4444" : "#3b82f6"}`
+          }}
+        >
+          {extractionResult}
+        </div>
+      )}
     </article>
   )
 }

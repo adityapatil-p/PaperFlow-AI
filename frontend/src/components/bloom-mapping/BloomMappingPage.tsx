@@ -1,10 +1,13 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
 import { BLOOM_LEVEL_OPTIONS, type BloomLevel } from "@/lib/question-bank"
 import {
-  MOCK_BLOOM_MAPPINGS,
   type BloomMapping,
+  suggestBloomLevel,
+  confidenceFor,
+  getDetectedVerbs,
+  buildMappingReason,
 } from "@/lib/bloom-mapping"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { BloomDistribution } from "@/components/bloom-mapping/BloomDistribution"
@@ -14,6 +17,8 @@ import { BloomMappingHero } from "@/components/bloom-mapping/BloomMappingHero"
 import { BloomMappingTable } from "@/components/bloom-mapping/BloomMappingTable"
 import { BloomPreviewPanel } from "@/components/bloom-mapping/BloomPreviewPanel"
 import { BloomProgressCards } from "@/components/bloom-mapping/BloomProgressCards"
+import { useWorkspace } from "@/contexts/WorkspaceContext"
+import { apiGetQuestions, type ApiQuestion } from "@/lib/api"
 
 const container: Variants = {
   hidden: {},
@@ -27,15 +32,53 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
 }
 
+function apiQuestionToBloomMapping(question: ApiQuestion): BloomMapping {
+  const suggested = suggestBloomLevel(question.questionText)
+  const verbs = getDetectedVerbs(question.questionText)
+  return {
+    id: question._id,
+    question: question.questionText,
+    subject: question.subjectId,
+    unit: question.unit ?? "",
+    suggestedBloom: suggested,
+    confidence: confidenceFor(question.questionText, suggested),
+    status: question.reviewStatus === "Approved" ? "approved" : question.reviewStatus === "Rejected" ? "needs-review" : "pending",
+    detectedVerbs: verbs,
+    reason: buildMappingReason(suggested, verbs),
+    learningOutcome: question.courseOutcome ?? "Unmapped",
+    teacherNotes: "",
+  }
+}
+
 export function BloomMappingPage() {
   const isMobile = useMediaQuery("(max-width: 767px)")
   const navigate = useNavigate()
+  const { selectedSubjectId } = useWorkspace()
 
-  const [mappings, setMappings] = useState<BloomMapping[]>(MOCK_BLOOM_MAPPINGS)
-  const [selectedId, setSelectedId] = useState<string | null>(MOCK_BLOOM_MAPPINGS[0]?.id ?? null)
+  const [mappings, setMappings] = useState<BloomMapping[]>([])
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [editId, setEditId] = useState<string | null>(null)
   const [saveLabel, setSaveLabel] = useState("Save Mapping")
   const saveTimerRef = useRef<number | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!selectedSubjectId) {
+      setMappings([])
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
+      .then((response) => {
+        setMappings(response.questions.map(apiQuestionToBloomMapping))
+        setLoading(false)
+      })
+      .catch(() => {
+        setMappings([])
+        setLoading(false)
+      })
+  }, [selectedSubjectId])
 
   const selected = useMemo(
     () => mappings.find((mapping) => mapping.id === selectedId) ?? null,
@@ -92,6 +135,15 @@ export function BloomMappingPage() {
 
   function handleGenerateBlueprint() {
     navigate("/workspace/blueprint")
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" aria-hidden="true" />
+        <span className="ml-3 text-sm text-muted-foreground">Loading Bloom mappings...</span>
+      </div>
+    )
   }
 
   return (

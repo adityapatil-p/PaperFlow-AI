@@ -43,11 +43,13 @@ function ActionButton({
   label,
   onClick,
   destructive,
+  testId,
 }: {
   icon: LucideIcon
   label: string
   onClick: (event: React.MouseEvent) => void
   destructive?: boolean
+  testId?: string
 }) {
   return (
     <Tooltip>
@@ -56,8 +58,9 @@ function ActionButton({
           type="button"
           aria-label={label}
           onClick={onClick}
+          data-testid={testId}
           className={cn(
-            "grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+            "grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 opacity-100",
             destructive && "hover:bg-destructive/10 hover:text-destructive",
           )}
         >
@@ -231,14 +234,15 @@ export function QuestionCard({
           Used {question.usageCount} {question.usageCount === 1 ? "time" : "times"}
         </span>
         <div className="flex items-center gap-0.5">
-          <ActionButton icon={Pencil} label="Edit" onClick={(event) => { event.stopPropagation(); onEdit() }} />
-          <ActionButton icon={Copy} label="Duplicate" onClick={(event) => { event.stopPropagation(); onDuplicate() }} />
+          <ActionButton icon={Pencil} label="Edit" testId="question-edit-btn" onClick={(event) => { event.stopPropagation(); onEdit() }} />
+          <ActionButton icon={Copy} label="Duplicate" testId="question-duplicate-btn" onClick={(event) => { event.stopPropagation(); onDuplicate() }} />
           <ActionButton
             icon={isArchived ? ArchiveRestore : Archive}
             label={isArchived ? "Restore" : "Archive"}
+            testId={isArchived ? "question-restore-btn" : "question-archive-btn"}
             onClick={(event) => { event.stopPropagation(); onArchive() }}
           />
-          <ActionButton icon={Trash2} label="Delete" destructive onClick={(event) => { event.stopPropagation(); onDelete() }} />
+          <ActionButton icon={Trash2} label="Delete" destructive testId="question-delete-btn" onClick={(event) => { event.stopPropagation(); onDelete() }} />
         </div>
       </div>
     </article>

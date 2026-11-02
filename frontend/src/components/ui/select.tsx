@@ -19,6 +19,7 @@ export function Select({
   className,
   id,
   "aria-label": ariaLabel,
+  testId,
 }: {
   value: string
   onValueChange: (value: string) => void
@@ -29,6 +30,7 @@ export function Select({
   className?: string
   id?: string
   "aria-label"?: string
+  testId?: string
 }) {
   const [open, setOpen] = useState(false)
   const [openUp, setOpenUp] = useState(false)
@@ -139,6 +141,7 @@ export function Select({
         disabled={disabled}
         onClick={toggle}
         onKeyDown={handleTriggerKeyDown}
+        data-testid={testId}
         className={cn(
           "flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
           Icon && "pl-9",
@@ -167,6 +170,7 @@ export function Select({
           initial={{ opacity: 0, y: openUp ? 4 : -4, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
+          data-testid={testId ? `${testId}-listbox` : undefined}
           className={cn(
             "bg-popover text-popover-foreground absolute left-0 z-50 max-h-64 w-full min-w-[12rem] overflow-y-auto rounded-lg border p-1 shadow-lg",
             openUp

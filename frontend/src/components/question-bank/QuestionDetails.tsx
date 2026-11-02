@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import {
@@ -74,12 +75,15 @@ function MetaValue({ children }: { children: ReactNode }) {
 export function QuestionDetails({
   question,
   onClose,
+  onUpdate,
   className,
 }: {
   question: Question | null
   onClose?: () => void
+  onUpdate?: () => void
   className?: string
 }) {
+  const [updating, setUpdating] = useState<string | null>(null)
   return (
     <section
       className={cn(
@@ -107,26 +111,38 @@ export function QuestionDetails({
               <Button
                 variant="outline"
                 size="sm"
+                disabled={updating === "approve"}
                 onClick={async () => {
-                  await apiUpdateQuestion(question.id, { reviewStatus: "Approved" })
-                  window.location.reload()
+                  setUpdating("approve")
+                  try {
+                    await apiUpdateQuestion(question.id, { reviewStatus: "Approved" })
+                    onUpdate?.()
+                  } finally {
+                    setUpdating(null)
+                  }
                 }}
               >
                 <CheckCircle className="size-3.5" aria-hidden="true" />
-                Approve
+                {updating === "approve" ? "Approving..." : "Approve"}
               </Button>
             )}
             {question.extractionStatus !== "verified" && (
               <Button
                 variant="outline"
                 size="sm"
+                disabled={updating === "verify"}
                 onClick={async () => {
-                  await apiUpdateQuestion(question.id, { extractionStatus: "Verified" })
-                  window.location.reload()
+                  setUpdating("verify")
+                  try {
+                    await apiUpdateQuestion(question.id, { extractionStatus: "Verified" })
+                    onUpdate?.()
+                  } finally {
+                    setUpdating(null)
+                  }
                 }}
               >
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
-                Verify Extraction
+                {updating === "verify" ? "Verifying..." : "Verify Extraction"}
               </Button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
   Building2,
   CalendarDays,
@@ -10,6 +11,9 @@ import {
   Award,
   AlertCircle,
   ClipboardList,
+  Zap,
+  Loader2,
+  Search,
 } from "lucide-react"
 
 import { subjectLabel } from "@/lib/question-bank"
@@ -17,6 +21,8 @@ import { QuestionTag } from "@/components/question-bank/QuestionTag"
 import { Modal } from "@/components/ui/modal"
 import { Button } from "@/components/ui/button"
 import type { PreviousPaper } from "@/lib/previous-papers"
+import { apiExtractQuestions } from "@/lib/api"
+import { useNavigate } from "react-router-dom"
 
 const EXAM_TYPE_TONE: Record<string, "primary" | "success" | "warning" | "danger" | "neutral"> = {
   "University Examination": "primary",
@@ -59,7 +65,53 @@ export function PreviousPaperDetail({
   open: boolean
   onClose: () => void
 }) {
+  const navigate = useNavigate()
+  const [extracting, setExtracting] = useState(false)
+  const [extractionStatus, setExtractionStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
+  const [extractionResult, setExtractionResult] = useState<string | null>(null)
+
   if (!paper) return null
+  const currentPaper = paper
+
+  async function handleExtract() {
+    if (extracting) return
+    setExtracting(true)
+    setExtractionStatus("loading")
+    setExtractionResult(null)
+    try {
+      const input = document.createElement("input")
+      input.type = "file"
+      input.accept = "application/pdf"
+      input.onchange = async () => {
+        const file = input.files?.[0]
+        if (!file) {
+          setExtracting(false)
+          setExtractionStatus("idle")
+          return
+        }
+        try {
+          const result = await apiExtractQuestions(currentPaper.id, file)
+          setExtractionStatus("success")
+          setExtractionResult(`Extracted ${result.extractedCount} questions (${result.requiresOcr ? "OCR required" : "text-based"})`)
+        } catch (err) {
+          setExtractionStatus("error")
+          setExtractionResult(err instanceof Error ? err.message : "Extraction failed")
+        } finally {
+          setExtracting(false)
+        }
+      }
+      input.click()
+    } catch {
+      setExtracting(false)
+      setExtractionStatus("error")
+      setExtractionResult("Failed to start extraction")
+    }
+  }
+
+  function handleReviewExtraction() {
+    navigate(`/workspace/extraction/${currentPaper.id}`)
+    onClose()
+  }
 
   return (
     <Modal
@@ -126,6 +178,103 @@ export function PreviousPaperDetail({
             )}
           </div>
         )}
+
+        {/* Question preview */}
+        {paper.preview && paper.preview.length > 0 && (
+          <div>
+            <h4 className="text-sm font-semibold text-foreground mb-3">Question Preview</h4>
+            <div className="space-y-2">
+              {paper.preview.map((question, index) => (
+                <div
+                  key={index}
+                  className="flex gap-3 rounded-xl border border-border/60 bg-background/50 px-4 py-3"
+                >
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                    {index + 1}
+                  </span>
+                  <p className="text-sm text-foreground/80">{question}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* No preview available */}
+        {(!paper.preview || paper.preview.length === 0) && (
+          <div className="rounded-xl border border-dashed border-border bg-muted/20 px-6 py-8 text-center">
+            <FileText className="mx-auto size-8 text-muted-foreground/50" aria-hidden="true" />
+            <p className="mt-3 text-sm text-muted-foreground">
+              Paper preview is not available for this source yet.
+            </p>
+            {paper.sourceUrl && (
+              <a
+                href={paper.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                <ExternalLink className="size-4" aria-hidden="true" />
+                View Paper
+              </a>
+            )}
+          </div>
+        )}
+
+        {/* Extraction section */}
+        <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Question Extraction</p>
+              <p className="mt-0.5 text-sm text-foreground">
+                Extract questions from the PDF for this paper.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={extracting}
+              onClick={handleExtract}
+              className="gap-1.5"
+            >
+              {extracting ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  Extracting...
+                </>
+              ) : (
+                <>
+                  <Zap className="size-3.5" aria-hidden="true" />
+                  Extract Questions
+                </>
+              )}
+            </Button>
+          </div>
+          {extractionStatus !== "idle" && (
+            <div className="mt-3 p-3 rounded-lg text-xs"
+              style={{
+                backgroundColor: extractionStatus === "success" ? "rgba(34, 197, 94, 0.1)" :
+                  extractionStatus === "error" ? "rgba(239, 68, 68, 0.1)" : "rgba(59, 130, 246, 0.1)",
+                color: extractionStatus === "success" ? "#22c55e" :
+                  extractionStatus === "error" ? "#ef4444" : "#3b82f6",
+                border: `1px solid ${extractionStatus === "success" ? "#22c55e" :
+                  extractionStatus === "error" ? "#ef4444" : "#3b82f6"}`
+              }}
+            >
+              {extractionResult}
+            </div>
+          )}
+          {extractionStatus === "success" && (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={handleReviewExtraction}
+              className="mt-3 gap-1.5"
+            >
+              <Search className="size-3.5" aria-hidden="true" />
+              Review Extracted Questions
+            </Button>
+          )}
+        </div>
 
         {/* Question preview */}
         {paper.preview && paper.preview.length > 0 && (

@@ -1,8 +1,7 @@
-import { paperToText } from "@/lib/paper-editor"
 import { getSubjectById } from "@/lib/academic-subjects"
 import type { Question } from "@/lib/question-bank"
-import { findCompatiblePattern } from "@/lib/paper-pattern"
-import { buildBlueprint } from "@/lib/blueprint"
+import { resolveGenerationBlueprint, validateGenerationReadiness } from "@/lib/blueprint"
+import { downloadPDF, downloadDOCX } from "@/lib/export"
 
 export type PaperSet = "A" | "B" | "C"
 
@@ -57,7 +56,7 @@ export interface GeneratedPaper {
   generatedAt: string
 }
 
-function unitToLogicalIndex(unit: string): number {
+export function unitToLogicalIndex(unit: string): number {
   if (!unit) return 0
   const u = unit.trim().toUpperCase()
   // Try to capture roman numeral I-V or digit 1-5 after optional UNIT/UNIT-/
@@ -92,20 +91,29 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
     throw new Error(`No questions available for subject ${subjectId}`)
   }
 
-  // Resolve a blueprint that matches the requested total marks
-  const pattern = findCompatiblePattern(targetMarks)
-  console.log("[PAPER MARK DEBUG] findCompatiblePattern result", { targetMarks, pattern: pattern ? { id: pattern.id, value: pattern.value, maximumMarks: pattern.maximumMarks } : null })
-  if (!pattern) {
-    throw new Error(`No compatible paper pattern for ${targetMarks} marks`)
+  // Resolve blueprint (locked or system) that matches the requested total marks
+  const blueprint = resolveGenerationBlueprint({ subjectId, targetMarks, questions: subjectQuestions })
+  console.log("[PAPER MARK DEBUG] Blueprint resolved", { subjectId, targetMarks, blueprintTotalMarks: blueprint.totalMarks, patternId: blueprint.patternId })
+
+  // Validate subject match
+  if (blueprint.subjectId && blueprint.subjectId !== subjectId) {
+    throw new Error('Selected subject does not match the blueprint subject.')
   }
 
-  // Build blueprint from pattern (this gives us questionGroups with marks, alternatives, sub-questions)
-  const blueprint = buildBlueprint(pattern.value, targetMarks, subjectId, subjectQuestions)
-  console.log("[PAPER MARK DEBUG] Blueprint built", { patternId: blueprint.patternId, maximumMarks: blueprint.maximumMarks, totalMarks: blueprint.totalMarks, questionGroups: blueprint.questionGroups.map(g => ({ unit: g.unit, totalMarks: g.totalMarks, questionMarks: g.questions.map(q => q.marks) })) })
+  // Pre‑generation validation
+  const validation = validateGenerationReadiness(blueprint, subjectQuestions)
+  if (!validation.ok) {
+    throw new Error(validation.errors.join('; '))
+  }
 
-  // Group questions by logical unit index (1-5)
+  // Filter to eligible (approved & verified) questions for selection
+  const eligibleQuestions = subjectQuestions.filter(
+    (q) => q.verificationStatus === 'verified' && q.extractionStatus === 'verified'
+  )
+
+  // Group eligible questions by logical unit index (1-5)
   const byLogicalUnit: Record<number, Question[]> = {}
-  for (const q of subjectQuestions) {
+  for (const q of eligibleQuestions) {
     const idx = unitToLogicalIndex(q.unit || '')
     if (idx === 0) continue
     if (!byLogicalUnit[idx]) byLogicalUnit[idx] = []
@@ -235,12 +243,10 @@ export function buildMetadata(blueprint: any, questionGroups?: PaperQuestionGrou
   }
 }
 
-export function downloadPaper(paper: GeneratedPaper, _format: "pdf" | "docx"): void {
-  const blob = new Blob([paperToText(paper)], { type: "text/plain;charset=utf-8" })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement("a")
-  anchor.href = url
-  anchor.download = `set-${paper.set.toLowerCase()}-paper.txt`
-  anchor.click()
-  URL.revokeObjectURL(url)
+export async function downloadPaper(paper: GeneratedPaper, format: "pdf" | "docx"): Promise<void> {
+  if (format === "pdf") {
+    downloadPDF(paper);
+  } else {
+    await downloadDOCX(paper);
+  }
 }

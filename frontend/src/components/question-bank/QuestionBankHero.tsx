@@ -37,7 +37,7 @@ export function QuestionBankHero({
       <div className="relative shrink-0">
         <span
           aria-hidden="true"
-          className="absolute inset-0 m-auto size-72 rounded-full bg-[radial-gradient(circle,rgb(109_93_246/0.16),transparent_70%)] blur-2xl sm:size-80"
+          className="absolute inset-0 m-auto size-72 rounded-full bg-[radial-gradient(circle,rgb(109_93_246/0.16),transparent_70%)] blur-2xl sm:size-80 pointer-events-none"
         />
         <img
           src={heroIllustration}

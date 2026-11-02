@@ -194,7 +194,7 @@ export function QuestionModal({
           >
             Cancel
           </Button>
-          <Button type="button" onClick={handleSave} disabled={!isValid}>
+          <Button type="button" onClick={handleSave} disabled={!isValid} data-testid="question-save-btn">
             <Sparkles className="size-4" aria-hidden="true" />
             {initial ? "Save Changes" : "Add Question"}
           </Button>
@@ -205,6 +205,7 @@ export function QuestionModal({
         <FormField label="Question" required htmlFor="qb-question">
           <Textarea
             id="qb-question"
+            data-testid="question-text"
             rows={3}
             value={draft.text}
             placeholder="Type the question exactly as it should appear in a paper…"
@@ -226,6 +227,7 @@ export function QuestionModal({
           <FormField label="Subject" required htmlFor="qb-subject">
             <Select
               id="qb-subject"
+              testId="question-subject-select"
               value={draft.subject}
               onValueChange={(next) => update("subject", next)}
               options={SUBJECT_OPTIONS}
@@ -247,6 +249,7 @@ export function QuestionModal({
           <FormField label="Bloom Level" htmlFor="qb-bloom">
             <Select
               id="qb-bloom"
+              testId="question-bloom-select"
               value={draft.bloomLevel}
               onValueChange={(next) => update("bloomLevel", next)}
               options={BLOOM_LEVEL_OPTIONS}
@@ -257,6 +260,7 @@ export function QuestionModal({
           <FormField label="Difficulty" htmlFor="qb-difficulty">
             <Select
               id="qb-difficulty"
+              testId="question-difficulty-select"
               value={draft.difficulty}
               onValueChange={(next) => update("difficulty", next)}
               options={DIFFICULTY_OPTIONS}
@@ -267,6 +271,7 @@ export function QuestionModal({
           <FormField label="Marks" htmlFor="qb-marks">
             <Input
               id="qb-marks"
+              data-testid="question-marks"
               value={draft.marks}
               inputMode="numeric"
               pattern="[0-9]*"
@@ -277,6 +282,7 @@ export function QuestionModal({
           <FormField label="Question Type" htmlFor="qb-type">
             <Select
               id="qb-type"
+              testId="question-type-select"
               value={draft.type}
               onValueChange={(next) => update("type", next)}
               options={QUESTION_TYPE_OPTIONS}

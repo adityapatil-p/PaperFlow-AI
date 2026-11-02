@@ -3,6 +3,7 @@ import {
   type AcademicSubject,
   getSubjectById as getAcademicSubjectById,
 } from "@/lib/academic-subjects"
+import type { ApiQuestion } from "@/lib/api"
 
 // Re-export academic-subjects types for convenience
 export type { AcademicSubject, SubjectCategory } from "@/lib/academic-subjects"
@@ -533,6 +534,41 @@ export function getUniqueSourceInstitutions(questions: Question[]): string[] {
     else if (q.paperSource?.institution) set.add(q.paperSource.institution)
   }
   return Array.from(set).sort()
+}
+
+export function apiQuestionToQuestion(question: ApiQuestion): Question {
+  return {
+    id: question._id,
+    text: question.questionText,
+    modelAnswer: "",
+    subject: question.subjectId,
+    subjectId: question.subjectId,
+    unit: question.unit ?? "",
+    bloomLevel: question.bloomLevel && question.bloomLevel !== "Unclassified" ? question.bloomLevel.toLowerCase() as Question["bloomLevel"] : "understand",
+    difficulty: "medium",
+    marks: Number(question.marks ?? 0),
+    type: question.questionType ? question.questionType.toLowerCase().replace(/\s+/g, "-") as Question["type"] : "short-answer",
+    status: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "ready" : question.reviewStatus === "Rejected" ? "archived" : "draft",
+    verificationStatus: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "verified" : question.reviewStatus === "Rejected" ? "needs-review" : "pending",
+    co: question.courseOutcome ?? "Unmapped",
+    keywords: [],
+    source: question.sourceInstitution ?? "Source paper",
+    sourcePaperId: question.sourcePaperId ?? undefined,
+    sourceInstitution: question.sourceInstitution ?? undefined,
+    sourceExamType: question.sourceExamType as any,
+    sourceSession: question.sourceSession as any,
+    sourceYear: question.sourceYear ?? undefined,
+    topic: question.topic ?? undefined,
+    extractionStatus: question.extractionStatus === "Verified" ? "verified" : question.extractionStatus === "Extracted" ? "pending" : "unavailable",
+    sourcePage: question.sourcePage ? Number(question.sourcePage) : undefined,
+    questionNumber: question.questionNumber ?? undefined,
+    createdAt: question.createdAt ?? new Date().toISOString(),
+    updatedAt: question.updatedAt ?? new Date().toISOString(),
+    usageCount: 0,
+    teacherNotes: "",
+    usageHistory: [],
+    recentEdits: [],
+  }
 }
 
 // ---------------------------------------------------------------------------

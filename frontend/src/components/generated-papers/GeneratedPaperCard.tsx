@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { LucideIcon } from "lucide-react"
 import {
   Award,
@@ -7,6 +8,7 @@ import {
   Copy,
   Download,
   Eye,
+  FileText,
   Trash2,
 } from "lucide-react"
 
@@ -26,17 +28,22 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { apiGetGeneratedPaper } from "@/lib/api"
+import { apiPaperToGeneratedPaper, type PaperSet } from "@/lib/generated-papers"
+import { downloadPaper } from "@/lib/generate-paper"
 
 function ActionButton({
   icon: Icon,
   label,
   onClick,
   destructive,
+  disabled,
 }: {
   icon: LucideIcon
   label: string
   onClick: (event: React.MouseEvent) => void
   destructive?: boolean
+  disabled?: boolean
 }) {
   return (
     <Tooltip>
@@ -45,9 +52,11 @@ function ActionButton({
           type="button"
           aria-label={label}
           onClick={onClick}
+          disabled={disabled}
           className={cn(
             "grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
             destructive && "hover:bg-destructive/10 hover:text-destructive",
+            disabled && "opacity-50 cursor-not-allowed",
           )}
         >
           <Icon className="size-[15px]" aria-hidden="true" />
@@ -61,16 +70,30 @@ function ActionButton({
 export function GeneratedPaperCard({
   record,
   onPreview,
-  onDownload,
   onDuplicate,
   onDelete,
 }: {
   record: GeneratedPaperRecord
   onPreview: () => void
-  onDownload: () => void
   onDuplicate: () => void
   onDelete: () => void
 }) {
+  const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null)
+
+  async function handleDownload(format: "pdf" | "docx") {
+    if (downloading || record.isDemo) return
+    setDownloading(format)
+    try {
+      const response = await apiGetGeneratedPaper(record.id)
+      const paper = apiPaperToGeneratedPaper(response.paper, "A" as PaperSet)
+      await downloadPaper(paper, format)
+    } catch (err) {
+      console.error("Failed to download paper:", err)
+    } finally {
+      setDownloading(null)
+    }
+  }
+
   return (
     <article className="group flex flex-col rounded-2xl border border-border bg-card p-5 shadow-clay-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-border/80 hover:shadow-clay sm:p-6">
       <div className="flex items-start justify-between gap-4">
@@ -123,10 +146,21 @@ export function GeneratedPaperCard({
           {record.sets.length} {record.sets.length === 1 ? "set" : "sets"} available
         </span>
         <div className="flex items-center gap-0.5">
-          <ActionButton icon={Eye} label="Preview" onClick={(event) => { event.stopPropagation(); onPreview() }} />
-          <ActionButton icon={Download} label="Download" onClick={(event) => { event.stopPropagation(); onDownload() }} />
-          <ActionButton icon={Copy} label="Duplicate" onClick={(event) => { event.stopPropagation(); onDuplicate() }} />
-          <ActionButton icon={Trash2} label="Delete" destructive onClick={(event) => { event.stopPropagation(); onDelete() }} />
+          <ActionButton icon={Eye} label="Edit" onClick={(event) => { event.stopPropagation(); onPreview() }} />
+          <ActionButton
+            icon={Download}
+            label={downloading ? `Downloading ${downloading.toUpperCase()}…` : "Download PDF"}
+            onClick={(event) => { event.stopPropagation(); handleDownload("pdf") }}
+            disabled={downloading !== null || record.isDemo}
+          />
+          <ActionButton
+            icon={FileText}
+            label={downloading ? `Downloading ${downloading.toUpperCase()}…` : "Download DOCX"}
+            onClick={(event) => { event.stopPropagation(); handleDownload("docx") }}
+            disabled={downloading !== null || record.isDemo}
+          />
+          <ActionButton icon={Copy} label="Duplicate" onClick={(event) => { event.stopPropagation(); onDuplicate() }} disabled={record.isDemo} />
+          <ActionButton icon={Trash2} label="Delete" destructive onClick={(event) => { event.stopPropagation(); onDelete() }} disabled={record.isDemo} />
         </div>
       </div>
     </article>

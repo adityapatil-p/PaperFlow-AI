@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react"
+import { useMemo, useState, useEffect, useCallback } from "react"
 import { motion, type Variants } from "framer-motion"
 import { TriangleAlert } from "lucide-react"
 
@@ -161,6 +161,19 @@ export function QuestionBankPage() {
             setSourceFilters(EMPTY_SOURCE_FILTERS)
           }
 
+  // Count questions pending extraction review
+  const pendingExtractionsCount = useMemo(() => {
+    return questions.filter(
+      (q) => q.extractionStatus === "pending" || q.verificationStatus === "pending"
+    ).length
+  }, [questions])
+
+  const handleReviewExtractions = useCallback(() => {
+    // Navigate to previous papers page to review extractions
+    // In a full implementation, this would go to a dedicated extraction review page
+    window.location.href = "/workspace/previous-papers"
+  }, [])
+
   function handleAdd() {
     setEditing(null)
     setModalOpen(true)
@@ -291,12 +304,14 @@ export function QuestionBankPage() {
           onImport={() => setImportOpen(true)}
           onExport={handleExport}
           onSearchPapers={() => setPapersOpen(true)}
+          onReviewExtractions={handleReviewExtractions}
           canExport={filtered.length > 0}
           selectedCount={selectedIds.size}
           selectedMarks={selectedMarks}
           onClearSelection={handleClearSelection}
           selectedSubjectId={selectedSubjectId}
           onBulkApproveVerify={handleBulkApproveVerify}
+          pendingExtractionsCount={pendingExtractionsCount}
         />
       </motion.div>
 
@@ -346,6 +361,16 @@ export function QuestionBankPage() {
           <QuestionDetails
             question={selected}
             onClose={isMobile && selected ? () => setSelectedId(null) : undefined}
+            onUpdate={() => {
+              // Reload questions after update
+              if (selectedSubjectId) {
+                apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
+                  .then((response) => {
+                    setQuestions(response.questions.map(apiQuestionToQuestion))
+                  })
+                  .catch(() => {})
+              }
+            }}
             className={isMobile ? undefined : "md:sticky md:top-6"}
           />
         ) : null}
