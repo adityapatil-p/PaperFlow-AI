@@ -11,10 +11,12 @@ import { GeneratePaperHero } from "@/components/generate-paper/GeneratePaperHero
 import { GenerationProgress } from "@/components/generate-paper/GenerationProgress"
 import { PaperEditor } from "@/components/generate-paper/PaperEditor"
 import { PaperSetSelector } from "@/components/generate-paper/PaperSetSelector"
+import { AIQuestionGenerator } from "@/components/generate-paper/AIQuestionGenerator"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
-import { apiGetQuestions, apiGetSharedQuestions, type ApiQuestion, ApiError, apiCreateBlueprint, apiCreateGeneratedPaper, apiUpdateGeneratedPaper } from "@/lib/api"
+import { apiGetSharedQuestions, type ApiQuestion, ApiError, apiCreateBlueprint, apiCreateGeneratedPaper, apiUpdateGeneratedPaper } from "@/lib/api"
 import type { Question } from "@/lib/question-bank"
-import { AlertCircle, ShieldCheck } from "lucide-react"
+import type { AiGeneratedQuestion } from "@/lib/api"
+import { AlertCircle, ShieldCheck, Sparkles, Brain } from "lucide-react"
 import {
   AVAILABLE_YEARS,
   getSemesterOptions,
@@ -23,6 +25,7 @@ import {
 } from "@/lib/academic-subjects"
 import { TOTAL_MARKS_PRESETS } from "@/lib/blueprint"
 import { Select } from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
 import { loadBlueprint } from "@/lib/blueprint"
 
 const container: Variants = {
@@ -87,6 +90,9 @@ export function GeneratePaperPage() {
   const [generationError, setGenerationError] = useState<string | null>(null)
   const [paperId, setPaperId] = useState<string | null>(null)
 
+  // AI Question Generator state
+  const [aiGeneratorOpen, setAiGeneratorOpen] = useState(false)
+
   const [realQuestions, setRealQuestions] = useState<Question[]>([])
   const generationQuestionsRef = useRef<Question[]>([])
 
@@ -128,36 +134,40 @@ export function GeneratePaperPage() {
     )
   }, [effectiveSubjectId, effectivePaperMarks])
 
+  const subjectQuestions = useMemo(() => {
+    if (!effectiveSubjectId) return []
+    return realQuestions.filter((q) => q.subject === effectiveSubjectId || q.subjectId === effectiveSubjectId)
+  }, [effectiveSubjectId, realQuestions])
+
+  // Load approved+verified questions when subject changes
   useEffect(() => {
     let active = true
 
-    async function loadQuestions() {
+    async function loadSharedQuestions() {
       if (!effectiveSubjectId) {
         setRealQuestions([])
         return
       }
 
       try {
-        const response = await apiGetQuestions({ subjectId: effectiveSubjectId, limit: 100 })
+        const response = await apiGetSharedQuestions({ subjectId: effectiveSubjectId, limit: 100 })
         if (!active) return
         setRealQuestions(response.questions.map(apiQuestionToQuestion))
-      } catch {
-        if (active) {
-          setRealQuestions([])
+        setGenerationError(null)
+      } catch (err) {
+        if (!active) return
+        if (err instanceof ApiError && err.status === 401) {
+          setGenerationError("Authentication required. Please log in.")
+        } else {
+          setGenerationError("Failed to load approved questions for this subject.")
         }
+        setRealQuestions([])
       }
     }
 
-    loadQuestions()
-    return () => {
-      active = false
-    }
+    loadSharedQuestions()
+    return () => { active = false }
   }, [effectiveSubjectId])
-
-  const subjectQuestions = useMemo(() => {
-    if (!effectiveSubjectId) return []
-    return realQuestions.filter((q) => q.subject === effectiveSubjectId || q.subjectId === effectiveSubjectId)
-  }, [effectiveSubjectId, realQuestions])
 
   function handleYearChange(year: number) {
     setSelectedSubject(year, 0, "")
@@ -180,40 +190,13 @@ export function GeneratePaperPage() {
     setPaperMarks(marks)
   }
 
-  async function ensureQuestionsLoaded() {
-    console.log("[GeneratePaper DEBUG] ensureQuestionsLoaded called", { effectiveSubjectId, subjectQuestionsCount: subjectQuestions.length })
-    if (subjectQuestions.length > 0) return subjectQuestions
-    if (!effectiveSubjectId) {
-      console.log("[GeneratePaper DEBUG] no effectiveSubjectId")
-      return []
-    }
-    try {
-      console.log("[GeneratePaper DEBUG] fetching questions for", effectiveSubjectId)
-      const response = await apiGetSharedQuestions({ subjectId: effectiveSubjectId, limit: 100 })
-      console.log("[GeneratePaper DEBUG] API response", response)
-      const mapped = response.questions.map(apiQuestionToQuestion)
-      console.log("[GeneratePaper DEBUG] mapped questions count", mapped.length)
-      setRealQuestions(mapped)
-      setGenerationError(null)
-      const filtered = mapped.filter((q) => q.subject === effectiveSubjectId || q.subjectId === effectiveSubjectId)
-      console.log("[GeneratePaper DEBUG] filtered count", filtered.length)
-      return filtered
-    } catch (err) {
-      console.error("[GeneratePaper DEBUG] API fetch failed", err)
-      if (err instanceof ApiError && err.status === 401) {
-        setGenerationError("Authentication required. Please log in.")
-      }
-      return []
-    }
-  }
-
   async function startGenerate() {
     console.log("[PAPER MARK DEBUG] startGenerate called", { effectiveSubjectId, effectivePaperMarks, selectedSubjectId, paperMarks })
     if (!effectiveSubjectId || !effectivePaperMarks) return
-    const questions = await ensureQuestionsLoaded()
+    const questions = subjectQuestions
     console.log("[GeneratePaper DEBUG] questions for generation", questions.length)
     if (questions.length === 0) {
-      setGenerationError("Questions are available, but none have been approved and verified for generation yet. Review and verify questions in the Question Bank.")
+      setGenerationError("No approved and verified questions available for this subject. Please add and approve questions in the Question Bank.")
       setStatus("error")
       return
     }
@@ -282,7 +265,7 @@ export function GeneratePaperPage() {
             totalMarks: currentPaper.metadata.maximumMarks,
             rows: currentPaper.questionGroups.map(g => ({
               label: g.unit,
-              questionCount: g.questions.length,
+              questionCount: g.type === "choice" ? 1 : g.questions.length,
               marksPerQuestion: g.type === "choice" ? g.questions[0]?.marks ?? 0 : g.questions.reduce((s,q)=>s+q.marks,0)/g.questions.length,
               questionType: g.type,
             })),
@@ -378,7 +361,47 @@ export function GeneratePaperPage() {
     }
   }
 
-return (
+  async function handleAiQuestionsAccepted(questions: AiGeneratedQuestion[]) {
+    if (questions.length === 0) return
+
+    // Convert AI questions to our internal format and add to the question pool
+    const newQuestions = questions.map(q => ({
+      id: crypto.randomUUID(),
+      text: q.questionText,
+      modelAnswer: "",
+      subject: effectiveSubjectId || "",
+      subjectId: effectiveSubjectId || "",
+      unit: q.unit,
+      bloomLevel: q.bloomLevel.toLowerCase() as Question["bloomLevel"],
+      difficulty: "medium" as const,
+      marks: q.marks,
+      type: q.questionType.toLowerCase().replace(/\s+/g, "-") as Question["type"],
+      status: "draft" as const,
+      verificationStatus: "pending" as const,
+      co: q.courseOutcome || "Unmapped",
+      keywords: [],
+      source: "AI Generated",
+      sourcePage: undefined,
+      questionNumber: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      usageCount: 0,
+      teacherNotes: "",
+      usageHistory: [],
+      recentEdits: [{ id: crypto.randomUUID(), action: "AI Generated", date: new Date().toISOString().slice(0, 10) }],
+    }))
+
+    setRealQuestions(prev => [...newQuestions, ...prev])
+    setRealQuestions(newQuestions)
+    // Also add to generation questions for immediate use
+    generationQuestionsRef.current = [...newQuestions, ...generationQuestionsRef.current]
+  }
+
+  async function handleAiGeneratorOpenChange(open: boolean) {
+    setAiGeneratorOpen(open)
+  }
+
+  return (
     <motion.div
       variants={container}
       initial="hidden"
@@ -422,11 +445,30 @@ return (
                 </span>
               )}
             </div>
-          </motion.div>
+</motion.div>
 
-          <motion.div variants={item}>
-            <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} hasLockedBlueprint={hasLockedBlueprint} />
-          </motion.div>
+            <motion.div variants={item}>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-medium text-foreground">AI Question Generator</p>
+                  <p className="text-sm text-muted-foreground">Fill gaps in your blueprint with AI-generated questions</p>
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={() => setAiGeneratorOpen(true)}
+                  disabled={!hasLockedBlueprint && !generationError}
+                  className="gap-2"
+                >
+                  <Sparkles className="size-4" aria-hidden="true" />
+                  <Brain className="size-4" aria-hidden="true" />
+                  Fill Gap with AI
+                </Button>
+              </div>
+            </motion.div>
+
+            <motion.div variants={item}>
+              <PaperSetSelector value={set} onChange={handleSetChange} status={status} onGenerate={startGenerate} hasLockedBlueprint={hasLockedBlueprint} />
+            </motion.div>
 
           <motion.div variants={item} className="rounded-lg border border-border/60 bg-muted/30 p-4 text-sm text-muted-foreground">
             <p className="font-medium mb-2">PaperFlow automatically prepares the paper using:</p>
@@ -537,6 +579,7 @@ return (
           )}
         </motion.div>
       )}
+      <AIQuestionGenerator open={aiGeneratorOpen} onOpenChange={handleAiGeneratorOpenChange} onQuestionsAccepted={handleAiQuestionsAccepted} />
     </motion.div>
   )
 }

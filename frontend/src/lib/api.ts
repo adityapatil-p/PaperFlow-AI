@@ -118,6 +118,21 @@ export interface ApiQuestion {
   reviewStatus?: string
   createdAt?: string
   updatedAt?: string
+  // AI suggestion fields
+  aiSuggestedBloom?: string
+  aiBloomConfidence?: number
+  aiBloomRationale?: string
+  aiSuggestedCO?: string
+  aiCOConfidence?: number
+  aiCORationale?: string
+  aiReviewStatus?: string
+  aiProcessedAt?: string
+  aiProvider?: string
+  aiModel?: string
+  aiPromptTokens?: number
+  aiCompletionTokens?: number
+  aiTotalTokens?: number
+  aiEstimatedCost?: number
 }
 
 interface QuestionListResponse {
@@ -638,4 +653,174 @@ export async function apiListGeneratedPapers(subjectId?: string) {
 
 export async function apiGetGeneratedPaper(id: string) {
   return request<{ paper: GeneratedPaperData }>(`/api/generated-papers/${id}`)
+}
+
+/* ── AI ── */
+
+export interface AiBloomSuggestion {
+  bloomLevel: string
+  rationale: string
+  confidence: number
+  detectedVerbs: string[]
+  provider: string
+  model: string
+}
+
+export interface AiCoSuggestion {
+  coCode: string
+  rationale: string
+  confidence: number
+  provider: string
+  model: string
+}
+
+export async function apiClassifyBloom(questionText: string, subjectId: string, unit?: string) {
+  return request<AiBloomSuggestion>("/api/ai/classify-bloom", {
+    method: "POST",
+    body: JSON.stringify({ questionText, subjectId, unit }),
+  })
+}
+
+export async function apiMapCourseOutcome(questionText: string, subjectId: string, courseOutcomes: Array<{ code: string; description: string }>) {
+  return request<AiCoSuggestion>("/api/ai/map-co", {
+    method: "POST",
+    body: JSON.stringify({ questionText, subjectId, courseOutcomes }),
+  })
+}
+
+export interface AiGeneratedQuestion {
+  questionText: string
+  marks: number
+  unit: string
+  bloomLevel: string
+  courseOutcome: string
+  questionType: string
+  subQuestions: Array<{ label: string; text: string; marks: number }>
+  rationale: string
+}
+
+export interface AiGenerateQuestionsResult {
+  questions: AiGeneratedQuestion[]
+  provider: string
+  model: string
+}
+
+export interface AIBatchClassifyRequest {
+  subjectId: string
+  questionIds?: string[]
+  filter?: {
+    unmappedBloom?: boolean
+    unmappedCO?: boolean
+    unprocessedAI?: boolean
+    reviewStatus?: string
+  }
+}
+
+export interface AIBatchResult {
+  questionId: string
+  success: boolean
+  bloom?: {
+    suggestedBloom: string
+    confidence: number
+    rationale: string
+    detectedVerbs: string[]
+    provider: string
+    model: string
+  }
+  co?: {
+    suggestedCO: string
+    confidence: number
+    rationale: string
+    provider: string
+    model: string
+  }
+  errors?: Array<{ type: string; message: string }>
+  tokenUsage?: {
+    promptTokens: number
+    completionTokens: number
+    totalTokens: number
+    model: string
+    provider: string
+  }
+}
+
+export interface AIBatchClassifyResponse {
+  subjectId: string
+  subjectName: string
+  totalMatched: number
+  processed: number
+  failed: number
+  results: AIBatchResult[]
+}
+
+export interface AISuggestion {
+  _id: string
+  questionText: string
+  bloomLevel: string
+  courseOutcome: string
+  aiSuggestedBloom: string
+  aiBloomConfidence: number
+  aiBloomRationale: string
+  aiSuggestedCO: string
+  aiCOConfidence: number
+  aiCORationale: string
+  aiReviewStatus: string
+  aiProcessedAt: string
+}
+
+export interface AISuggestionsResponse {
+  questions: AISuggestion[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
+export interface AIReviewRequest {
+  bloomAction?: "accept" | "reject" | "modify"
+  coAction?: "accept" | "reject" | "modify"
+  customBloom?: string
+  customCO?: string
+}
+
+export async function apiBatchClassifyQuestions(data: AIBatchClassifyRequest) {
+  return request<AIBatchClassifyResponse>("/api/ai/batch/batch-classify", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function apiGetAISuggestions(subjectId: string, params?: { status?: string; limit?: number; page?: number }) {
+  const searchParams = new URLSearchParams()
+  if (params?.status) searchParams.set("status", params.status)
+  if (params?.limit) searchParams.set("limit", String(params.limit))
+  if (params?.page) searchParams.set("page", String(params.page))
+  const query = searchParams.toString()
+  return request<AISuggestionsResponse>(`/api/ai/batch/suggestions?subjectId=${encodeURIComponent(subjectId)}${query ? `&${query}` : ""}`)
+}
+
+export async function apiReviewAISuggestion(questionId: string, data: AIReviewRequest) {
+  return request<{ question: any }>(`/api/ai/batch/suggestions/${questionId}/review`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function apiGenerateQuestions(params: {
+  subjectId: string
+  unit: string
+  questionType: string
+  marks: number
+  bloomLevel: string
+  courseOutcome?: string
+  count: number
+  syllabusContext?: string
+  coOptions?: Array<{ code: string; description: string }>
+}) {
+  return request<AiGenerateQuestionsResult>("/api/ai/generate-questions", {
+    method: "POST",
+    body: JSON.stringify(params),
+  })
 }

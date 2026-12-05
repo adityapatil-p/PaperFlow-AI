@@ -17,6 +17,8 @@ interface ExtractedQuestion {
   sourcePage: number
   createdAt: string
   questionText: string
+  subjectId?: string
+  subject?: string
   unit?: string
   bloomLevel?: string
   courseOutcome?: string
@@ -141,8 +143,8 @@ export function ExtractionReviewPage() {
       id: question._id,
       text: question.questionText,
       modelAnswer: "",
-      subject: "",
-      subjectId: "",
+      subject: question.subjectId || "",
+      subjectId: question.subjectId || "",
       unit: question.unit || "",
       bloomLevel: (question.bloomLevel?.toLowerCase() as any) || "understand",
       difficulty: "medium",
@@ -172,6 +174,15 @@ export function ExtractionReviewPage() {
     setQuestions((current) =>
       current.map((q) => (q._id === question.id ? { ...q, questionText: question.text, marks: question.marks, unit: question.unit, bloomLevel: question.bloomLevel, courseOutcome: question.co, questionType: question.type } : q))
     )
+    // Also update the question via API to persist bloomLevel and courseOutcome
+    apiUpdateQuestion(question.id, {
+      bloomLevel: question.bloomLevel,
+      courseOutcome: question.co,
+      unit: question.unit,
+      questionType: question.type,
+      marks: question.marks,
+      questionText: question.text,
+    }).catch((err) => console.error("Failed to save question:", err))
     setModalOpen(false)
     setSelectedQuestion(null)
   }

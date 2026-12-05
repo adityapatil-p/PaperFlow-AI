@@ -369,8 +369,6 @@ export async function bulkApproveVerify(req, res, next) {
       }
       filter.sourcePaperId = sourcePaperId
     }
-    // Only update questions that are not already approved/verified to avoid unnecessary writes
-    const update = { reviewStatus: "Approved", extractionStatus: "Verified" }
     const result = await Question.updateMany(
       { ...filter, $or: [{ reviewStatus: { $ne: "Approved" } }, { extractionStatus: { $ne: "Verified" } }] },
       { $set: { reviewStatus: "Approved", extractionStatus: "Verified" } }

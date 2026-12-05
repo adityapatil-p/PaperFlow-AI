@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken"
-import bcrypt from "bcryptjs"
 import { User, toPublicUser } from "../models/User.js"
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/

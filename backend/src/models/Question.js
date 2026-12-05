@@ -145,6 +145,86 @@ const questionSchema = new mongoose.Schema(
       default: "Pending",
       index: true,
     },
+    // AI Suggestion fields
+    aiSuggestedBloom: {
+      type: String,
+      enum: {
+        values: ["remember", "understand", "apply", "analyze", "evaluate", "create", ""],
+        message: "Invalid AI suggested bloom level: {VALUE}",
+      },
+      default: "",
+      trim: true,
+    },
+    aiSuggestedCO: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    aiBloomConfidence: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    aiCOConfidence: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    aiBloomRationale: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    aiCORationale: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    aiReviewStatus: {
+      type: String,
+      enum: {
+        values: ["pending", "accepted", "rejected", "modified"],
+        message: "Invalid AI review status: {VALUE}",
+      },
+      default: "pending",
+      index: true,
+    },
+    aiProcessedAt: {
+      type: Date,
+      default: null,
+    },
+    aiProvider: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    aiPromptTokens: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    aiCompletionTokens: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    aiTotalTokens: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    aiEstimatedCost: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    aiModel: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

@@ -189,7 +189,7 @@ function extractMarksFromLine(line) {
     const marks = Number(marksMatch[1])
     if (marks > 0 && marks <= 20) return marks
   }
-  const bracketMarks = line.match(/[\[\(]\s*(\d{1,2})\s*[\]\)]\s*$/)
+  const bracketMarks = line.match(/[([{]\s*(\d{1,2})\s*[)\]}\]]\s*$/)
   if (bracketMarks) {
     const marks = Number(bracketMarks[1])
     if (marks > 0 && marks <= 20) return marks

@@ -2,6 +2,8 @@ import { bloomLevelLabel, type BloomLevel } from "@/lib/question-bank"
 
 export type MappingStatus = "approved" | "pending" | "needs-review"
 
+export type AIReviewStatus = "pending" | "accepted" | "rejected" | "modified"
+
 export interface BloomMapping {
   id: string
   question: string
@@ -14,6 +16,15 @@ export interface BloomMapping {
   reason: string
   learningOutcome: string
   teacherNotes: string
+  // AI suggestion fields
+  aiSuggestedBloom?: string
+  aiBloomConfidence?: number
+  aiBloomRationale?: string
+  aiSuggestedCO?: string
+  aiCOConfidence?: number
+  aiCORationale?: string
+  aiReviewStatus?: AIReviewStatus
+  aiProcessedAt?: string
 }
 
 export const MAPPING_STATUS_LABELS: Record<MappingStatus, string> = {
@@ -31,8 +42,26 @@ export const MAPPING_STATUS_TONE: Record<
   "needs-review": "danger",
 }
 
+export const AI_REVIEW_STATUS_LABELS: Record<AIReviewStatus, string> = {
+  pending: "Pending Review",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  modified: "Modified",
+}
+
+export const AI_REVIEW_STATUS_TONE: Record<AIReviewStatus, "neutral" | "success" | "warning" | "danger"> = {
+  pending: "warning",
+  accepted: "success",
+  rejected: "danger",
+  modified: "neutral",
+}
+
 export function mappingStatusLabel(value: string) {
   return MAPPING_STATUS_LABELS[value as MappingStatus] ?? value
+}
+
+export function aiReviewStatusLabel(value: string) {
+  return AI_REVIEW_STATUS_LABELS[value as AIReviewStatus] ?? value
 }
 
 export const LEVEL_PRIORITY: BloomLevel[] = [

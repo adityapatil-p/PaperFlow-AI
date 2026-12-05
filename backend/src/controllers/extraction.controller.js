@@ -107,7 +107,7 @@ export async function getExtractionStatus(req, res, next) {
     const questions = await Question.find({
       sourcePaperId: new mongoose.Types.ObjectId(sourcePaperId),
       createdBy: req.user._id,
-    }).select("questionNumber extractionStatus reviewStatus marks sourcePage createdAt")
+    }).select("questionNumber questionText subjectId unit topic bloomLevel courseOutcome questionType extractionStatus reviewStatus marks sourcePage createdAt")
 
     const total = questions.length
     const extracted = questions.filter((q) => q.extractionStatus === "Extracted").length

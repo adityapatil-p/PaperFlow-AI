@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Sparkles } from "lucide-react"
+import { Sparkles, Brain, Target, Loader2, Check, AlertTriangle, X } from "lucide-react"
 
 import {
   BLOOM_LEVEL_OPTIONS,
@@ -13,6 +13,7 @@ import {
   type Question,
   type QuestionType,
 } from "@/lib/question-bank"
+import { apiClassifyBloom, apiMapCourseOutcome, type AiBloomSuggestion, type AiCoSuggestion } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Modal } from "@/components/ui/modal"
@@ -98,9 +99,22 @@ export function QuestionModal({
 }) {
   const [draft, setDraft] = useState<DraftQuestion>(EMPTY_DRAFT)
 
+  // AI suggestion states
+  const [bloomSuggestion, setBloomSuggestion] = useState<AiBloomSuggestion | null>(null)
+  const [coSuggestion, setCoSuggestion] = useState<AiCoSuggestion | null>(null)
+  const [isLoadingBloom, setIsLoadingBloom] = useState(false)
+  const [isLoadingCO, setIsLoadingCO] = useState(false)
+  const [bloomError, setBloomError] = useState<string | null>(null)
+  const [coError, setCoError] = useState<string | null>(null)
+
   useEffect(() => {
     if (!open) return
     setDraft(initial ? draftFromQuestion(initial) : EMPTY_DRAFT)
+    // Clear suggestions when opening/closing modal
+    setBloomSuggestion(null)
+    setCoSuggestion(null)
+    setBloomError(null)
+    setCoError(null)
   }, [open, initial])
 
   const unitOptions = useMemo(
@@ -172,6 +186,80 @@ export function QuestionModal({
 
     onSave(question)
     onOpenChange(false)
+  }
+
+  async function handleSuggestBloom() {
+    if (!draft.text.trim() || !draft.subject || isLoadingBloom) return
+
+    setIsLoadingBloom(true)
+    setBloomError(null)
+    setBloomSuggestion(null)
+
+    try {
+      const result = await apiClassifyBloom(draft.text.trim(), draft.subject, draft.unit || undefined)
+      setBloomSuggestion(result)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to get Bloom suggestion"
+      setBloomError(message)
+    } finally {
+      setIsLoadingBloom(false)
+    }
+  }
+
+  function acceptBloomSuggestion() {
+    if (bloomSuggestion) {
+      update("bloomLevel", bloomSuggestion.bloomLevel)
+      setBloomSuggestion(null)
+      setBloomError(null)
+    }
+  }
+
+  function dismissBloomSuggestion() {
+    setBloomSuggestion(null)
+    setBloomError(null)
+  }
+
+  async function handleSuggestCO() {
+    if (!draft.text.trim() || !draft.subject || isLoadingCO) return
+
+    const coOptions = getCOOptions(draft.subject)
+    if (coOptions.length === 0) {
+      setCoError("No course outcomes available for this subject")
+      return
+    }
+
+    // Convert from { value, label } to { code, description } format for API
+    const apiCoOptions = coOptions.map((opt) => ({
+      code: opt.value,
+      description: opt.label.replace(/^[A-Z]+:\s*/, ""), // Remove "CO1: " prefix from label
+    }))
+
+    setIsLoadingCO(true)
+    setCoError(null)
+    setCoSuggestion(null)
+
+    try {
+      const result = await apiMapCourseOutcome(draft.text.trim(), draft.subject, apiCoOptions)
+      setCoSuggestion(result)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to get CO suggestion"
+      setCoError(message)
+    } finally {
+      setIsLoadingCO(false)
+    }
+  }
+
+  function acceptCoSuggestion() {
+    if (coSuggestion && coSuggestion.coCode !== "NONE") {
+      update("co", coSuggestion.coCode)
+      setCoSuggestion(null)
+      setCoError(null)
+    }
+  }
+
+  function dismissCoSuggestion() {
+    setCoSuggestion(null)
+    setCoError(null)
   }
 
   return (
@@ -247,14 +335,76 @@ export function QuestionModal({
           </FormField>
 
           <FormField label="Bloom Level" htmlFor="qb-bloom">
-            <Select
-              id="qb-bloom"
-              testId="question-bloom-select"
-              value={draft.bloomLevel}
-              onValueChange={(next) => update("bloomLevel", next)}
-              options={BLOOM_LEVEL_OPTIONS}
-              placeholder="Select level"
-            />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Select
+                  id="qb-bloom"
+                  testId="question-bloom-select"
+                  value={draft.bloomLevel}
+                  onValueChange={(next) => update("bloomLevel", next)}
+                  options={BLOOM_LEVEL_OPTIONS}
+                  placeholder="Select level"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSuggestBloom}
+                  disabled={!draft.text.trim() || !draft.subject || isLoadingBloom}
+                  className="gap-1.5"
+                >
+                  <Brain className="size-3.5" aria-hidden="true" />
+                  {isLoadingBloom ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      Suggesting…
+                    </>
+                  ) : (
+                    "Suggest Bloom"
+                  )}
+                </Button>
+              </div>
+
+              {bloomError && (
+                <div className="flex items-center gap-2 text-xs text-destructive bg-destructive/5 px-2 py-1 rounded">
+                  <AlertTriangle className="size-3" aria-hidden="true" />
+                  <span>{bloomError}</span>
+                </div>
+              )}
+
+              {bloomSuggestion && (
+                <div className="flex items-center gap-2 text-xs bg-primary/5 px-2 py-1.5 rounded border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-primary">
+                    <Check className="size-3" aria-hidden="true" />
+                    <span className="font-medium">
+                      Suggested: {bloomSuggestion.bloomLevel.charAt(0).toUpperCase() + bloomSuggestion.bloomLevel.slice(1)}
+                    </span>
+                    <span className="text-muted-foreground">({bloomSuggestion.confidence}% confidence)</span>
+                  </div>
+                  <span className="text-muted-foreground hidden sm:inline">— {bloomSuggestion.rationale}</span>
+                  <div className="flex items-center gap-1 ml-auto">
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={acceptBloomSuggestion}
+                      className="gap-1"
+                    >
+                      <Check className="size-3" aria-hidden="true" />
+                      Accept
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={dismissBloomSuggestion}
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
           </FormField>
 
           <FormField label="Difficulty" htmlFor="qb-difficulty">
@@ -291,14 +441,78 @@ export function QuestionModal({
           </FormField>
 
           <FormField label="CO Mapping" htmlFor="qb-co" hint="Select from subject's course outcomes.">
-            <Select
-              id="qb-co"
-              value={draft.co}
-              onValueChange={(next) => update("co", next)}
-              options={coOptions.length > 0 ? coOptions : [{ value: draft.co, label: draft.co || "Select CO" }]}
-              placeholder={draft.subject ? "Select CO" : "Select subject first"}
-              disabled={!draft.subject}
-            />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Select
+                  id="qb-co"
+                  value={draft.co}
+                  onValueChange={(next) => update("co", next)}
+                  options={coOptions.length > 0 ? coOptions : [{ value: draft.co, label: draft.co || "Select CO" }]}
+                  placeholder={draft.subject ? "Select CO" : "Select subject first"}
+                  disabled={!draft.subject}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSuggestCO}
+                  disabled={!draft.text.trim() || !draft.subject || isLoadingCO || coOptions.length === 0}
+                  className="gap-1.5"
+                >
+                  <Target className="size-3.5" aria-hidden="true" />
+                  {isLoadingCO ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      Suggesting…
+                    </>
+                  ) : (
+                    "Suggest CO"
+                  )}
+                </Button>
+              </div>
+
+              {coError && (
+                <div className="flex items-center gap-2 text-xs text-destructive bg-destructive/5 px-2 py-1 rounded">
+                  <AlertTriangle className="size-3" aria-hidden="true" />
+                  <span>{coError}</span>
+                </div>
+              )}
+
+              {coSuggestion && (
+                <div className="flex items-center gap-2 text-xs bg-primary/5 px-2 py-1.5 rounded border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-primary">
+                    <Check className="size-3" aria-hidden="true" />
+                    <span className="font-medium">
+                      Suggested: {coSuggestion.coCode}
+                    </span>
+                    <span className="text-muted-foreground">({coSuggestion.confidence}% confidence)</span>
+                  </div>
+                  <span className="text-muted-foreground hidden sm:inline">— {coSuggestion.rationale}</span>
+                  <div className="flex items-center gap-1 ml-auto">
+                    {coSuggestion.coCode !== "NONE" && (
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={acceptCoSuggestion}
+                        className="gap-1"
+                      >
+                        <Check className="size-3" aria-hidden="true" />
+                        Accept
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={dismissCoSuggestion}
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
           </FormField>
 
           <FormField label="Source" htmlFor="qb-source" hint="Optional — where this question came from.">

@@ -5,6 +5,7 @@ import {
   Eye,
   Pencil,
   XCircle,
+  Sparkles,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -62,6 +63,7 @@ export function BloomMappingTable({
   onApprove,
   onEdit,
   onReject,
+  onAiReview,
 }: {
   mappings: BloomMapping[]
   selectedId: string | null
@@ -70,6 +72,7 @@ export function BloomMappingTable({
   onApprove: (id: string) => void
   onEdit: (id: string) => void
   onReject: (id: string) => void
+  onAiReview?: (mapping: BloomMapping) => void
 }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-clay-sm">
@@ -160,43 +163,53 @@ export function BloomMappingTable({
                       {mappingStatusLabel(mapping.status)}
                     </QuestionTag>
                   </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center justify-end gap-0.5">
-                      <ActionButton
-                        icon={Eye}
-                        label="View"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onView(mapping.id)
-                        }}
-                      />
-                      <ActionButton
-                        icon={CheckCircle2}
-                        label="Approve"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onApprove(mapping.id)
-                        }}
-                      />
-                      <ActionButton
-                        icon={Pencil}
-                        label="Edit"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onEdit(mapping.id)
-                        }}
-                      />
-                      <ActionButton
-                        icon={XCircle}
-                        label="Reject"
-                        destructive
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onReject(mapping.id)
-                        }}
-                      />
-                    </div>
-                  </td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center justify-end gap-0.5">
+                        <ActionButton
+                          icon={Eye}
+                          label="View"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onView(mapping.id)
+                          }}
+                        />
+                        <ActionButton
+                          icon={CheckCircle2}
+                          label="Approve"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onApprove(mapping.id)
+                          }}
+                        />
+                        <ActionButton
+                          icon={Pencil}
+                          label="Edit"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onEdit(mapping.id)
+                          }}
+                        />
+                        <ActionButton
+                          icon={XCircle}
+                          label="Reject"
+                          destructive
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onReject(mapping.id)
+                          }}
+                        />
+                        {onAiReview && mapping.aiSuggestedBloom && (
+                          <ActionButton
+                            icon={Sparkles}
+                          label="AI Review"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onAiReview(mapping)
+                          }}
+                          />
+                        )}
+                      </div>
+                    </td>
                 </tr>
               )
             })}
