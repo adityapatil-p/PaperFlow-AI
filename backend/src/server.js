@@ -1,8 +1,9 @@
 import "dotenv/config"
 import app from "./app.js"
 import { connectDB } from "./config/db.js"
+import { resolveJwtExpiresIn } from "./config/jwt.js"
 
-const REQUIRED_ENV = ["PORT", "MONGO_URI", "JWT_SECRET", "JWT_EXPIRES_IN"]
+const REQUIRED_ENV = ["PORT", "MONGO_URI", "JWT_SECRET"]
 
 const missing = REQUIRED_ENV.filter((key) => !process.env[key])
 
@@ -14,6 +15,7 @@ if (missing.length > 0) {
 
 async function start() {
   try {
+    resolveJwtExpiresIn()
     await connectDB()
 
     const port = process.env.PORT

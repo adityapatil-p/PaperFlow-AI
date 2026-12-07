@@ -28,7 +28,7 @@ export function BlueprintControls({
   customMode: boolean
   onToggleCustomMode: (enabled: boolean) => void
 }) {
-  const isCustom = totalMarks !== null && !TOTAL_MARKS_PRESETS.includes(totalMarks)
+  const isCustom = totalMarks === null || !TOTAL_MARKS_PRESETS.includes(totalMarks)
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm sm:p-6">

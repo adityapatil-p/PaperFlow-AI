@@ -19,9 +19,14 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
       minlength: [6, "Password must be at least 6 characters"],
       select: false,
+    },
+    googleSub: {
+      type: String,
+      trim: true,
+      unique: true,
+      sparse: true,
     },
     role: {
       type: String,
@@ -36,14 +41,14 @@ const userSchema = new mongoose.Schema(
 )
 
 userSchema.pre("save", async function hashPassword(next) {
-  if (!this.isModified("password")) return next()
+  if (!this.isModified("password") || typeof this.password !== "string") return next()
   const salt = await bcrypt.genSalt(10)
   this.password = await bcrypt.hash(this.password, salt)
   next()
 })
 
 userSchema.methods.comparePassword = function comparePassword(candidate) {
-  return bcrypt.compare(candidate, this.password)
+  return typeof this.password === "string" ? bcrypt.compare(candidate, this.password) : false
 }
 
 export function toPublicUser(user) {

@@ -3,7 +3,7 @@ import {
   type AcademicSubject,
   getSubjectById as getAcademicSubjectById,
 } from "@/lib/academic-subjects"
-import type { ApiQuestion } from "@/lib/api"
+import type { ApiQuestion, ApiQuestionInput } from "@/lib/api"
 
 // Re-export academic-subjects types for convenience
 export type { AcademicSubject, SubjectCategory } from "@/lib/academic-subjects"
@@ -127,6 +127,59 @@ export interface Question {
   teacherNotes: string
   usageHistory: UsageEntry[]
   recentEdits: EditEntry[]
+}
+
+const API_BLOOM_LEVELS: Record<BloomLevel, NonNullable<ApiQuestionInput["bloomLevel"]>> = {
+  remember: "Remember",
+  understand: "Understand",
+  apply: "Apply",
+  analyze: "Analyze",
+  evaluate: "Evaluate",
+  create: "Create",
+}
+
+const API_QUESTION_TYPES: Record<QuestionType, NonNullable<ApiQuestionInput["questionType"]>> = {
+  mcq: "MCQ",
+  "short-answer": "Short Answer",
+  "long-answer": "Long Answer",
+  "true-false": "True / False",
+  "fill-blank": "Fill in the Blank",
+  numerical: "Numerical",
+}
+
+export function questionToApiInput(question: Question, subjectId: string): ApiQuestionInput {
+  return {
+    questionText: question.text,
+    modelAnswer: question.modelAnswer,
+    subjectId,
+    marks: question.marks,
+    difficulty: question.difficulty,
+    unit: question.unit,
+    topic: question.topic,
+    bloomLevel: API_BLOOM_LEVELS[question.bloomLevel],
+    courseOutcome: question.co || "Unmapped",
+    questionType: API_QUESTION_TYPES[question.type],
+    keywords: question.keywords,
+    questionNumber: question.questionNumber,
+    sourcePaperId: question.sourcePaperId ?? null,
+    sourceInstitution: question.sourceInstitution ?? (question.source !== "Source paper" ? question.source : ""),
+    sourceExamType: question.sourceExamType,
+    sourceSession: question.sourceSession,
+    sourceYear: question.sourceYear ?? null,
+    sourcePage: question.sourcePage ? String(question.sourcePage) : "",
+    extractionStatus:
+      question.extractionStatus === "verified"
+        ? "Verified"
+        : question.extractionStatus === "pending"
+          ? "Extracted"
+          : "Manual",
+    reviewStatus:
+      question.status === "ready"
+        ? "Approved"
+        : question.status === "archived"
+          ? "Rejected"
+          : "Pending",
+  }
 }
 
 export interface SourceFiltersState {
@@ -536,27 +589,50 @@ export function getUniqueSourceInstitutions(questions: Question[]): string[] {
   return Array.from(set).sort()
 }
 
+function isExamType(value: string | undefined): value is ExamType {
+  return value !== undefined && [
+    "University Examination",
+    "MST",
+    "PUT",
+    "Internal Examination",
+  ].includes(value)
+}
+
+function mapQuestionType(value: string | undefined): QuestionType {
+  const questionTypes: Record<string, QuestionType> = {
+    MCQ: "mcq",
+    "Short Answer": "short-answer",
+    "Long Answer": "long-answer",
+    Essay: "long-answer",
+    "Problem Solving": "numerical",
+    Numerical: "numerical",
+    "True / False": "true-false",
+    "Fill in the Blank": "fill-blank",
+  }
+  return value ? questionTypes[value] ?? "short-answer" : "short-answer"
+}
+
 export function apiQuestionToQuestion(question: ApiQuestion): Question {
   return {
     id: question._id,
     text: question.questionText,
-    modelAnswer: "",
+    modelAnswer: question.modelAnswer ?? "",
     subject: question.subjectId,
     subjectId: question.subjectId,
     unit: question.unit ?? "",
     bloomLevel: question.bloomLevel && question.bloomLevel !== "Unclassified" ? question.bloomLevel.toLowerCase() as Question["bloomLevel"] : "understand",
-    difficulty: "medium",
+    difficulty: question.difficulty ?? "medium",
     marks: Number(question.marks ?? 0),
-    type: question.questionType ? question.questionType.toLowerCase().replace(/\s+/g, "-") as Question["type"] : "short-answer",
+    type: mapQuestionType(question.questionType),
     status: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "ready" : question.reviewStatus === "Rejected" ? "archived" : "draft",
     verificationStatus: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "verified" : question.reviewStatus === "Rejected" ? "needs-review" : "pending",
     co: question.courseOutcome ?? "Unmapped",
-    keywords: [],
+    keywords: question.keywords ?? [],
     source: question.sourceInstitution ?? "Source paper",
     sourcePaperId: question.sourcePaperId ?? undefined,
     sourceInstitution: question.sourceInstitution ?? undefined,
-    sourceExamType: question.sourceExamType as any,
-    sourceSession: question.sourceSession as any,
+    sourceExamType: isExamType(question.sourceExamType) ? question.sourceExamType : undefined,
+    sourceSession: question.sourceSession ?? undefined,
     sourceYear: question.sourceYear ?? undefined,
     topic: question.topic ?? undefined,
     extractionStatus: question.extractionStatus === "Verified" ? "verified" : question.extractionStatus === "Extracted" ? "pending" : "unavailable",

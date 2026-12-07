@@ -6,7 +6,7 @@ Node.js / Express / MongoDB (Mongoose) / JWT / bcryptjs.
 
 ## Requirements
 
-- Node.js >= 18 (tested on v22)
+- Node.js >= 20 (required by the Google GenAI SDK; tested on v22)
 - MongoDB >= 6 (local install, or a running container)
 
 ## Environment variables
@@ -19,8 +19,12 @@ Copy `.env.example` to `.env` and fill in real values:
 | `MONGO_URI`      | MongoDB connection string                        | `mongodb://127.0.0.1:27017/paperflow` |
 | `JWT_SECRET`     | Secret used to sign JWTs (never commit real one) | `a-long-random-secret`                |
 | `JWT_EXPIRES_IN` | Token lifetime (jsonwebtoken syntax)             | `7d`                                  |
+| `GOOGLE_CLIENT_ID` | Google OAuth Web Client ID for GIS sign-in (no client secret required) | Set locally; must match the frontend |
+| `GEMINI_API_KEY` | Server-side Google AI Studio API key              | Set locally; never expose to frontend |
+| `GEMINI_MODEL`   | Gemini model identifier                           | `gemini-4-hydrogen`                   |
 
-The server fails at startup if any required variable is missing.
+AI routes return a configuration error when `GEMINI_API_KEY` is missing. The
+model defaults to `gemini-4-hydrogen` when `GEMINI_MODEL` is unset.
 
 ## Installation
 
@@ -62,6 +66,7 @@ docker run -d --name paperflow-mongo -p 27017:27017 mongo:7
 | GET    | `/api/health`         | No   | Health check                          |
 | POST   | `/api/auth/register`  | No   | Register a teacher                    |
 | POST   | `/api/auth/login`     | No   | Login with email + password           |
+| POST   | `/api/auth/google`    | No   | Verify a Google Identity Services ID token |
 | GET    | `/api/auth/me`        | Yes  | Return the current authenticated user |
 | POST   | `/api/workspaces`     | Yes  | Create a workspace                    |
 | GET    | `/api/workspaces`     | Yes  | List current teacher's workspaces     |
@@ -163,7 +168,10 @@ Passwords are never returned by the API.
 npm run lint
 ```
 
-## Scope
+## AI provider setup
 
-Phase 1 only. Bloom Engine, question generation, PYQ search, OCR, PDF/DOCX
-export and OBE analytics are intentionally not implemented.
+Create a Gemini API key in Google AI Studio and set `GEMINI_API_KEY` in the
+backend environment. Set `GEMINI_MODEL` only when choosing a different supported
+model. These are backend-only settings; do not add them to frontend environment
+variables. AI generation requires an owned, valid, locked blueprint and uses
+only the selected subject's configured units and course outcomes.

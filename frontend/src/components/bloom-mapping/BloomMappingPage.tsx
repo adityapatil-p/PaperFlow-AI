@@ -168,7 +168,7 @@ export function BloomMappingPage() {
   }
 
   // AI Review functions
-  function handleOpenAiReview(mapping: BloomMapping) {
+  function handleAIReview(mapping: BloomMapping) {
     setAiReviewMapping(mapping)
     setAiReviewOpen(true)
     setAiReviewError(null)
@@ -337,7 +337,7 @@ export function BloomMappingPage() {
             onApprove={handleApprove}
             onEdit={setEditId}
             onReject={handleReject}
-            onAiReview={handleOpenAiReview}
+            onAiReview={handleAIReview}
           />
         </div>
 
@@ -447,7 +447,7 @@ export function BloomMappingPage() {
         <div className="space-y-3 text-sm text-muted-foreground">
           <p>This will classify questions that don't have AI suggestions yet.</p>
           <p>Maximum 20 questions per batch. Each question takes ~2-3 seconds.</p>
-          <p className="text-warning">Requires valid OpenAI API key configured on the server.</p>
+          <p className="text-warning">Requires GEMINI_API_KEY configured on the backend.</p>
         </div>
       </Modal>
 

@@ -42,6 +42,22 @@ const item: Variants = {
 
 const GENERATION_DURATION = 3600
 
+function blueprintRowQuestionType(questionType?: Question["type"]): string {
+  switch (questionType) {
+    case "mcq":
+      return "mcq"
+    case "long-answer":
+      return "long-answer"
+    case "true-false":
+    case "fill-blank":
+      return "very-short-answer"
+    case "short-answer":
+    case "numerical":
+    default:
+      return "short-answer"
+  }
+}
+
 function apiQuestionToQuestion(question: ApiQuestion): Question {
   return {
     id: question._id,
@@ -78,7 +94,7 @@ function apiQuestionToQuestion(question: ApiQuestion): Question {
 }
 
 export function GeneratePaperPage() {
-  const { selectedSubjectId, activeSubject, paperMarks, setSelectedSubject, setPaperMarks, selectedYear, selectedSemester } = useWorkspace()
+  const { selectedSubjectId, activeSubject, activeWorkspace, paperMarks, setSelectedSubject, setPaperMarks, selectedYear, selectedSemester } = useWorkspace()
   const [set, setSet] = useState<PaperSet>("A")
   const [status, setStatus] = useState<"idle" | "generating" | "ready" | "error">("idle")
   const [stage, setStage] = useState(0)
@@ -88,6 +104,7 @@ export function GeneratePaperPage() {
   const [runId, setRunId] = useState(0)
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null)
   const [generationError, setGenerationError] = useState<string | null>(null)
+  const [persistenceError, setPersistenceError] = useState<string | null>(null)
   const [paperId, setPaperId] = useState<string | null>(null)
 
   // AI Question Generator state
@@ -117,13 +134,13 @@ export function GeneratePaperPage() {
 
   const selectedSubject = useMemo(() => {
     if (!effectiveSubjectId) return null
-    return getSubjectById(effectiveSubjectId) ?? null
-  }, [effectiveSubjectId])
+    return activeSubject ?? getSubjectById(effectiveSubjectId) ?? null
+  }, [activeSubject, effectiveSubjectId])
 
   // Check if a locked blueprint is available for the current subject and marks
   const hasLockedBlueprint = useMemo(() => {
     if (!effectiveSubjectId || !effectivePaperMarks) return false
-    const bp = loadBlueprint()
+    const bp = loadBlueprint(effectiveSubjectId)
     return !!(
       bp &&
       bp.locked &&
@@ -202,6 +219,8 @@ export function GeneratePaperPage() {
     }
     // No longer require source marks; blueprint will provide slot marks
     setGenerationError(null)
+    setPersistenceError(null)
+    setPaperId(null)
     generationQuestionsRef.current = questions
     setRealQuestions(questions)
     setStatus("generating")
@@ -223,7 +242,13 @@ export function GeneratePaperPage() {
         window.clearInterval(interval)
         try {
           console.log("[PAPER MARK DEBUG] Calling generatePaper with", { effectiveSubjectId, effectivePaperMarks, set, questionCount: generationQuestionsRef.current.length })
-          const generated = generatePaper(effectiveSubjectId, effectivePaperMarks, set, generationQuestionsRef.current)
+          const generated = generatePaper(
+            effectiveSubjectId,
+            effectivePaperMarks,
+            set,
+            generationQuestionsRef.current,
+            selectedSubject?.units ?? [],
+          )
           console.log("[PAPER MARK DEBUG] Generated paper result", {
             set: generated.set,
             metadataMaxMarks: generated.metadata.maximumMarks,
@@ -267,7 +292,7 @@ export function GeneratePaperPage() {
               label: g.unit,
               questionCount: g.type === "choice" ? 1 : g.questions.length,
               marksPerQuestion: g.type === "choice" ? g.questions[0]?.marks ?? 0 : g.questions.reduce((s,q)=>s+q.marks,0)/g.questions.length,
-              questionType: g.type,
+              questionType: blueprintRowQuestionType(g.questions[0]?.subQuestions[0]?.questionType),
             })),
             // extended fields
             patternId: currentPaper.blueprint?.patternId,
@@ -277,7 +302,7 @@ export function GeneratePaperPage() {
             duration: currentPaper.blueprint?.duration,
             totalUnits: currentPaper.blueprint?.totalUnits,
             instructions: currentPaper.metadata.instructions,
-            questionGroups: currentPaper.questionGroups,
+            questionGroups: currentPaper.blueprint?.questionGroups ?? [],
             totalQuestions: currentPaper.questionGroups.reduce((s,g)=>s+g.questions.length,0),
             choiceQuestions: currentPaper.questionGroups.filter(g=>g.type==="choice").length,
             locked: true,
@@ -291,7 +316,9 @@ export function GeneratePaperPage() {
           const questionsPayload = currentPaper.questionGroups.flatMap(g =>
             g.questions.flatMap(q =>
               q.subQuestions.map(sq => ({
-                questionId: q.label,
+                ...(sq.sourceQuestionId && /^[a-f\d]{24}$/i.test(sq.sourceQuestionId)
+                  ? { questionId: sq.sourceQuestionId }
+                  : {}),
                 text: sq.text,
                 marks: sq.marks,
                 unit: g.unit,
@@ -307,12 +334,19 @@ export function GeneratePaperPage() {
             blueprintId,
             totalMarks: currentPaper.metadata.maximumMarks,
             questions: questionsPayload,
+            questionGroups: currentPaper.questionGroups,
           }
 
           const paperRes = await apiCreateGeneratedPaper(paperPayload)
-          if (!cancelled) setPaperId(paperRes.paper._id)
+          if (!cancelled) {
+            setPaperId(paperRes.paper._id)
+            setPersistenceError(null)
+          }
         } catch (err) {
           console.error("Failed to persist generated paper", err)
+          if (!cancelled) {
+            setPersistenceError(err instanceof Error ? err.message : "The generated paper could not be saved.")
+          }
         }
       }
       persist()
@@ -373,7 +407,7 @@ export function GeneratePaperPage() {
       subjectId: effectiveSubjectId || "",
       unit: q.unit,
       bloomLevel: q.bloomLevel.toLowerCase() as Question["bloomLevel"],
-      difficulty: "medium" as const,
+      difficulty: q.difficulty ?? "medium" as const,
       marks: q.marks,
       type: q.questionType.toLowerCase().replace(/\s+/g, "-") as Question["type"],
       status: "draft" as const,
@@ -392,7 +426,6 @@ export function GeneratePaperPage() {
     }))
 
     setRealQuestions(prev => [...newQuestions, ...prev])
-    setRealQuestions(newQuestions)
     // Also add to generation questions for immediate use
     generationQuestionsRef.current = [...newQuestions, ...generationQuestionsRef.current]
   }
@@ -414,6 +447,20 @@ export function GeneratePaperPage() {
           <div>
             <p className="font-medium">Unable to generate paper</p>
             <p className="mt-1">{generationError}</p>
+          </div>
+        </motion.div>
+      )}
+
+      {persistenceError && (
+        <motion.div
+          role="alert"
+          variants={item}
+          className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 flex items-start gap-3 text-sm text-destructive"
+        >
+          <AlertCircle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <p className="font-medium">Generated paper was not saved</p>
+            <p className="mt-1">{persistenceError}</p>
           </div>
         </motion.div>
       )}
@@ -518,38 +565,49 @@ export function GeneratePaperPage() {
               Choose your academic subject and paper marks to generate a question paper automatically.
             </p>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Academic Year</label>
-                <Select
-                  value={effectiveYear?.toString() || ""}
-                  onValueChange={(v) => handleYearChange(Number(v))}
-                  options={AVAILABLE_YEARS.map((y) => ({ value: y.value.toString(), label: y.label }))}
-                  placeholder="Select year"
-                />
-              </div>
+            <div className={`grid gap-4 sm:grid-cols-2 ${activeWorkspace ? "lg:grid-cols-2" : "lg:grid-cols-4"}`}>
+              {activeWorkspace ? (
+                <div className="rounded-lg border border-border bg-muted/30 p-3 sm:col-span-2">
+                  <p className="text-xs font-medium text-muted-foreground">Active workspace subject</p>
+                  <p className="mt-1 text-sm font-semibold text-foreground">
+                    {activeSubject?.name ?? activeWorkspace.subject ?? activeWorkspace.name}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Academic Year</label>
+                    <Select
+                      value={effectiveYear?.toString() || ""}
+                      onValueChange={(v) => handleYearChange(Number(v))}
+                      options={AVAILABLE_YEARS.map((y) => ({ value: y.value.toString(), label: y.label }))}
+                      placeholder="Select year"
+                    />
+                  </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Semester</label>
-                <Select
-                  value={effectiveSemester?.toString() || ""}
-                  onValueChange={(v) => handleSemesterChange(Number(v))}
-                  disabled={!effectiveYear}
-                  options={availableSemesters.map((s) => ({ value: s.value.toString(), label: s.label }))}
-                  placeholder="Select semester"
-                />
-              </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Semester</label>
+                    <Select
+                      value={effectiveSemester?.toString() || ""}
+                      onValueChange={(v) => handleSemesterChange(Number(v))}
+                      disabled={!effectiveYear}
+                      options={availableSemesters.map((s) => ({ value: s.value.toString(), label: s.label }))}
+                      placeholder="Select semester"
+                    />
+                  </div>
 
-              <div className="space-y-2 sm:col-span-2">
-                <label className="text-sm font-medium text-foreground">Subject</label>
-                <Select
-                  value={effectiveSubjectId}
-                  onValueChange={handleSubjectChange}
-                  disabled={!effectiveYear || !effectiveSemester}
-                  options={availableSubjects.map((s) => ({ value: s.value, label: s.label }))}
-                  placeholder="Select subject"
-                />
-              </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <label className="text-sm font-medium text-foreground">Subject</label>
+                    <Select
+                      value={effectiveSubjectId}
+                      onValueChange={handleSubjectChange}
+                      disabled={!effectiveYear || !effectiveSemester}
+                      options={availableSubjects.map((s) => ({ value: s.value, label: s.label }))}
+                      placeholder="Select subject"
+                    />
+                  </div>
+                </>
+              )}
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Paper Marks</label>

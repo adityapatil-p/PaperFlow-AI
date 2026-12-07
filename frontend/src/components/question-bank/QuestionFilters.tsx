@@ -21,21 +21,28 @@ export function QuestionFilters({
   resultCount,
   totalCount,
   isFiltering,
+  subjectOptions = SUBJECT_OPTIONS,
+  activeSubjectId,
+  activeSubjectUnits,
 }: {
   filters: QuestionFiltersState
   onChange: (next: QuestionFiltersState) => void
   resultCount: number
   totalCount: number
   isFiltering: boolean
+  subjectOptions?: { value: string; label: string }[]
+  activeSubjectId?: string
+  activeSubjectUnits?: string[]
 }) {
   function update(key: keyof QuestionFiltersState, next: string) {
     onChange({ ...filters, [key]: next })
   }
 
-  const unitOptions = getUnitsForSubject(filters.subject).map((unit) => ({
-    value: unit,
-    label: unit,
-  }))
+  const unitOptions = (
+    filters.subject === activeSubjectId && activeSubjectUnits
+      ? activeSubjectUnits
+      : getUnitsForSubject(filters.subject)
+  ).map((unit) => ({ value: unit, label: unit }))
 
   return (
     <section className="rounded-[20px] border border-border bg-card p-4 shadow-clay-sm sm:p-5">
@@ -68,7 +75,7 @@ export function QuestionFilters({
           aria-label="Filter by subject"
           value={filters.subject}
           onValueChange={(next) => onChange({ ...filters, subject: next, unit: "" })}
-          options={SUBJECT_OPTIONS}
+          options={subjectOptions}
           placeholder="Subject"
         />
         <Select

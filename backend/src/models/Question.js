@@ -14,6 +14,9 @@ const QUESTION_TYPES = [
   "MCQ",
   "Short Answer",
   "Long Answer",
+  "True / False",
+  "Fill in the Blank",
+  "Numerical",
   "Essay",
   "Problem Solving",
   "Case Study",
@@ -44,6 +47,12 @@ const questionSchema = new mongoose.Schema(
       required: [true, "Question text is required"],
       trim: true,
       maxlength: [5000, "Question text cannot exceed 5000 characters"],
+    },
+    modelAnswer: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: [10000, "Model answer cannot exceed 10000 characters"],
     },
     subjectId: {
       type: String,
@@ -88,6 +97,11 @@ const questionSchema = new mongoose.Schema(
       required: [true, "Marks is required"],
       min: [1, "Marks must be at least 1"],
     },
+    difficulty: {
+      type: String,
+      enum: ["easy", "medium", "hard"],
+      default: "medium",
+    },
     unit: {
       type: String,
       default: "",
@@ -122,6 +136,10 @@ const questionSchema = new mongoose.Schema(
         message: "Invalid question type: {VALUE}",
       },
       default: "Short Answer",
+    },
+    keywords: {
+      type: [{ type: String, trim: true }],
+      default: [],
     },
     questionNumber: {
       type: String,
@@ -217,7 +235,7 @@ const questionSchema = new mongoose.Schema(
     },
     aiEstimatedCost: {
       type: Number,
-      default: 0,
+      default: null,
       min: 0,
     },
     aiModel: {

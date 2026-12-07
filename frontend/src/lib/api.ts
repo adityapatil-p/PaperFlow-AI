@@ -1,3 +1,6 @@
+import type { Blueprint } from "@/lib/blueprint"
+import type { PaperQuestionGroup } from "@/lib/generate-paper"
+
 const API_BASE = import.meta.env.VITE_API_URL ?? ""
 
 let _token: string | null = null
@@ -77,6 +80,13 @@ export async function apiLogin(email: string, password: string) {
   })
 }
 
+export async function apiGoogleLogin(credential: string) {
+  return request<AuthResponse>("/api/auth/google", {
+    method: "POST",
+    body: JSON.stringify({ credential }),
+  })
+}
+
 export async function apiGetMe() {
   return request<MeResponse>("/api/auth/me")
 }
@@ -101,12 +111,15 @@ export interface ApiQuestion {
   _id: string
   questionText: string
   subjectId: string
+  modelAnswer?: string
   marks: number
+  difficulty?: "easy" | "medium" | "hard"
   unit?: string
   topic?: string
   bloomLevel?: string
   courseOutcome?: string
   questionType?: string
+  keywords?: string[]
   questionNumber?: string
   sourcePaperId?: string | null
   sourceInstitution?: string
@@ -132,7 +145,30 @@ export interface ApiQuestion {
   aiPromptTokens?: number
   aiCompletionTokens?: number
   aiTotalTokens?: number
-  aiEstimatedCost?: number
+  aiEstimatedCost?: number | null
+}
+
+export interface ApiQuestionInput {
+  questionText: string
+  modelAnswer?: string
+  subjectId: string
+  marks: number
+  difficulty?: "easy" | "medium" | "hard"
+  unit?: string
+  topic?: string
+  bloomLevel?: "Unclassified" | "Remember" | "Understand" | "Apply" | "Analyze" | "Evaluate" | "Create"
+  courseOutcome?: string
+  questionType?: "MCQ" | "Short Answer" | "Long Answer" | "Essay" | "Problem Solving" | "Numerical" | "True / False" | "Fill in the Blank" | "Case Study" | "Diagram" | "Derivation" | "Proof" | "Programming" | "Other"
+  keywords?: string[]
+  questionNumber?: string
+  sourcePaperId?: string | null
+  sourceInstitution?: string
+  sourceExamType?: string
+  sourceSession?: string
+  sourceYear?: number | null
+  sourcePage?: string
+  extractionStatus?: "Manual" | "Extracted" | "Verified"
+  reviewStatus?: "Pending" | "Reviewed" | "Approved" | "Rejected"
 }
 
 interface QuestionListResponse {
@@ -164,8 +200,15 @@ export async function apiGetSharedQuestions(params?: { subjectId?: string; page?
   return request<QuestionListResponse>(`/api/questions/shared${query ? `?${query}` : ""}`)
 }
 
-export async function apiUpdateQuestion(id: string, data: Partial<ApiQuestion>) {
-  return request<{ success: boolean; data: { question: ApiQuestion } }>(`/api/questions/${id}`, {
+export async function apiCreateQuestion(data: ApiQuestionInput) {
+  return request<{ question: ApiQuestion }>("/api/questions", {
+    method: "POST",
+    body: JSON.stringify(data),
+  })
+}
+
+export async function apiUpdateQuestion(id: string, data: Partial<ApiQuestionInput>) {
+  return request<{ question: ApiQuestion }>(`/api/questions/${id}`, {
     method: "PUT",
     body: JSON.stringify(data),
   })
@@ -291,45 +334,18 @@ export interface ApiBlueprint {
   duration?: string
   totalUnits?: number
   instructions?: string[]
-  questionGroups?: any[]
+  questionGroups?: Blueprint["questionGroups"]
   totalQuestions?: number
   choiceQuestions?: number
   validationErrors?: string[]
   locked?: boolean
   lockedPatternValue?: string
   lockedTotalMarks?: number
-  sections?: Array<{
-    id: string
-    label: string
-    questionType: string
-    questionCount: number
-    marksPerQuestion: number
-    totalMarks: number
-  }>
-  unitDistribution?: Array<{
-    unitId: string
-    unitLabel: string
-    marks: number
-  }>
-  bloomDistribution?: Array<{
-    bloomLevel: string
-    marks: number
-  }>
-  coDistribution?: Array<{
-    coCode: string
-    coDescription: string
-    marks: number
-  }>
-  feasibility?: {
-    items: Array<{
-      requirement: string
-      required: number
-      available: number
-      status: "ok" | "warning" | "insufficient"
-    }>
-    overall: "ok" | "warning" | "insufficient"
-    message: string
-  }
+  sections?: Blueprint["sections"]
+  unitDistribution?: Blueprint["unitDistribution"]
+  bloomDistribution?: Blueprint["bloomDistribution"]
+  coDistribution?: Blueprint["coDistribution"]
+  feasibility?: Blueprint["feasibility"]
   unitDistributionEnabled?: boolean
   bloomDistributionEnabled?: boolean
   coDistributionEnabled?: boolean
@@ -340,9 +356,12 @@ export interface ApiBlueprint {
 
 interface BlueprintListResponse {
   blueprints: ApiBlueprint[]
-  total: number
-  page: number
-  limit: number
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
 }
 
 interface BlueprintSingleResponse {
@@ -351,6 +370,13 @@ interface BlueprintSingleResponse {
 
 interface BlueprintDeleteResponse {
   message: string
+}
+
+export type ApiBlueprintInput = Omit<
+  ApiBlueprint,
+  "_id" | "rows" | "calculatedTotal" | "isValid" | "createdBy" | "createdAt" | "updatedAt"
+> & {
+  rows: Array<Pick<ApiBlueprint["rows"][number], "label" | "questionCount" | "marksPerQuestion" | "questionType">>
 }
 
 export async function apiGetBlueprints(params?: { subjectId?: string; page?: number; limit?: number }) {
@@ -366,68 +392,7 @@ export async function apiGetBlueprint(id: string) {
   return request<BlueprintSingleResponse>(`/api/blueprints/${id}`)
 }
 
-export async function apiCreateBlueprint(data: {
-  name: string
-  description?: string
-  subjectId: string
-  totalMarks: number
-  rows: Array<{
-    label: string
-    questionCount: number
-    marksPerQuestion: number
-    questionType?: string
-  }>
-  // Extended fields
-  patternId?: string
-  patternLabel?: string
-  university?: string
-  maximumMarks?: number
-  duration?: string
-  totalUnits?: number
-  instructions?: string[]
-  questionGroups?: any[]
-  totalQuestions?: number
-  choiceQuestions?: number
-  validationErrors?: string[]
-  locked?: boolean
-  lockedPatternValue?: string
-  lockedTotalMarks?: number
-  sections?: Array<{
-    id: string
-    label: string
-    questionType: string
-    questionCount: number
-    marksPerQuestion: number
-    totalMarks: number
-  }>
-  unitDistribution?: Array<{
-    unitId: string
-    unitLabel: string
-    marks: number
-  }>
-  bloomDistribution?: Array<{
-    bloomLevel: string
-    marks: number
-  }>
-  coDistribution?: Array<{
-    coCode: string
-    coDescription: string
-    marks: number
-  }>
-  feasibility?: {
-    items: Array<{
-      requirement: string
-      required: number
-      available: number
-      status: "ok" | "warning" | "insufficient"
-    }>
-    overall: "ok" | "warning" | "insufficient"
-    message: string
-  }
-  unitDistributionEnabled?: boolean
-  bloomDistributionEnabled?: boolean
-  coDistributionEnabled?: boolean
-}) {
+export async function apiCreateBlueprint(data: ApiBlueprintInput) {
   return request<BlueprintSingleResponse>("/api/blueprints", {
     method: "POST",
     body: JSON.stringify(data),
@@ -436,17 +401,7 @@ export async function apiCreateBlueprint(data: {
 
 export async function apiUpdateBlueprint(
   id: string,
-  data: Partial<{
-    name: string
-    description: string
-    subjectId: string
-    totalMarks: number
-    rows: Array<{
-      label: string
-      questionCount: number
-      marksPerQuestion: number
-    }>
-  }>,
+  data: Partial<ApiBlueprintInput>,
 ) {
   return request<BlueprintSingleResponse>(`/api/blueprints/${id}`, {
     method: "PUT",
@@ -603,7 +558,7 @@ export async function apiGetObeGeneratedPapers(subjectId: string): Promise<ObeGe
 /* ── Generated Papers ── */
 
 export interface GeneratedPaperQuestion {
-  questionId: string
+  questionId?: string
   text: string
   marks: number
   unit: string
@@ -618,6 +573,7 @@ export interface GeneratedPaperData {
   blueprintId: string
   totalMarks: number
   questions: GeneratedPaperQuestion[]
+  questionGroups?: PaperQuestionGroup[]
   generatedBy: string
   generatedAt: string
   createdAt: string
@@ -630,6 +586,7 @@ export interface GeneratedPaperCreatePayload {
   blueprintId: string
   totalMarks: number
   questions: GeneratedPaperQuestion[]
+  questionGroups?: PaperQuestionGroup[]
 }
 
 export async function apiCreateGeneratedPaper(payload: GeneratedPaperCreatePayload) {
@@ -693,6 +650,7 @@ export interface AiGeneratedQuestion {
   marks: number
   unit: string
   bloomLevel: string
+  difficulty?: "easy" | "medium" | "hard"
   courseOutcome: string
   questionType: string
   subQuestions: Array<{ label: string; text: string; marks: number }>
@@ -703,6 +661,11 @@ export interface AiGenerateQuestionsResult {
   questions: AiGeneratedQuestion[]
   provider: string
   model: string
+  tokenUsage?: {
+    promptTokens: number
+    completionTokens: number
+    totalTokens: number
+  }
 }
 
 export interface AIBatchClassifyRequest {
@@ -810,10 +773,12 @@ export async function apiReviewAISuggestion(questionId: string, data: AIReviewRe
 
 export async function apiGenerateQuestions(params: {
   subjectId: string
+  blueprintId: string
   unit: string
   questionType: string
   marks: number
   bloomLevel: string
+  difficulty: "easy" | "medium" | "hard"
   courseOutcome?: string
   count: number
   syllabusContext?: string

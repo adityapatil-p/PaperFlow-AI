@@ -147,6 +147,25 @@ function writeActivePaperMarks(marks: number | null) {
   }
 }
 
+function workspaceSubject(workspace: ApiWorkspace): AcademicSubject {
+  const semester = Number(workspace.semester.match(/\d+/)?.[0] ?? 0)
+  const totalMarks = workspace.totalMarks > 0 ? workspace.totalMarks : undefined
+
+  return {
+    id: workspace._id,
+    name: workspace.subject.trim() || workspace.name,
+    code: workspace.course.trim() || workspace.branch.trim(),
+    category: "core",
+    year: semester > 0 ? Math.ceil(semester / 2) : 1,
+    semester: semester > 0 ? semester : 1,
+    units: workspace.units ?? [],
+    branch: workspace.branch || undefined,
+    marks: totalMarks
+      ? { total: totalMarks, internal: 0, university: totalMarks }
+      : undefined,
+  }
+}
+
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
   const [workspaces, setWorkspaces] = useState<ApiWorkspace[]>([])
@@ -158,18 +177,38 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [deleting, setDeleting] = useState(false)
 
   // Academic subject selection state
-  const storedSubject = readActiveSubject()
-  const [selectedYear, setSelectedYear] = useState<number | null>(storedSubject?.year ?? null)
-  const [selectedSemester, setSelectedSemester] = useState<number | null>(storedSubject?.semester ?? null)
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(storedSubject?.subjectId ?? "")
+  const [selectedYear, setSelectedYear] = useState<number | null>(null)
+  const [selectedSemester, setSelectedSemester] = useState<number | null>(null)
+  const [selectedSubjectId, setSelectedSubjectId] = useState("")
 
   const storedPaperMarks = readActivePaperMarks()
   const [paperMarks, setPaperMarksState] = useState<number>(storedPaperMarks ?? 70)
 
+  const syncWorkspaceSubject = useCallback((workspace: ApiWorkspace | null) => {
+    if (!workspace) {
+      setSelectedYear(null)
+      setSelectedSemester(null)
+      setSelectedSubjectId("")
+      writeActiveSubject(null, null, null)
+      return
+    }
+
+    const subject = workspaceSubject(workspace)
+    setSelectedYear(subject.year)
+    setSelectedSemester(subject.semester)
+    setSelectedSubjectId(subject.id)
+    writeActiveSubject(subject.year, subject.semester, subject.id)
+  }, [])
+
   const activeSubject = useMemo(() => {
     if (!selectedSubjectId) return null
+    if (activeWorkspace) {
+      return selectedSubjectId === activeWorkspace._id
+        ? workspaceSubject(activeWorkspace)
+        : null
+    }
     return getSubjectById(selectedSubjectId) ?? null
-  }, [selectedSubjectId])
+  }, [activeWorkspace, selectedSubjectId])
 
   const refreshWorkspaces = useCallback(async () => {
     if (!user) {
@@ -186,25 +225,45 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
       const storedId = readActiveId()
       const found = storedId ? list.find((w) => w._id === storedId) ?? null : null
-      setActiveWorkspace(found ?? list[0] ?? null)
+      const nextWorkspace = found ?? list[0] ?? null
+      setActiveWorkspace(nextWorkspace)
 
-      if (found ?? list[0]) {
-        writeActiveId((found ?? list[0])!._id)
+      if (nextWorkspace) {
+        writeActiveId(nextWorkspace._id)
+        syncWorkspaceSubject(nextWorkspace)
+      } else {
+        writeActiveId(null)
+        if (storedId) {
+          syncWorkspaceSubject(null)
+        } else {
+          const storedSubject = readActiveSubject()
+          if (storedSubject && getSubjectById(storedSubject.subjectId)) {
+            setSelectedYear(storedSubject.year)
+            setSelectedSemester(storedSubject.semester)
+            setSelectedSubjectId(storedSubject.subjectId)
+          } else {
+            syncWorkspaceSubject(null)
+          }
+        }
       }
     } catch {
       setError("Failed to load workspaces")
     } finally {
       setLoading(false)
     }
-  }, [user])
+  }, [syncWorkspaceSubject, user])
 
   useEffect(() => {
     refreshWorkspaces()
   }, [refreshWorkspaces])
 
   const selectWorkspace = useCallback((id: string) => {
+    const workspace = workspaces.find((candidate) => candidate._id === id)
+    if (!workspace) return
+    setActiveWorkspace(workspace)
     writeActiveId(id)
-  }, [])
+    syncWorkspaceSubject(workspace)
+  }, [syncWorkspaceSubject, workspaces])
 
   const createWorkspace = useCallback(
     async (data: Parameters<typeof apiCreateWorkspace>[0]) => {
@@ -215,6 +274,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         setWorkspaces((prev) => [workspace, ...prev])
         setActiveWorkspace(workspace)
         writeActiveId(workspace._id)
+        syncWorkspaceSubject(workspace)
         return workspace
       } catch (err) {
         const message =
@@ -225,7 +285,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         setCreating(false)
       }
     },
-    [],
+    [syncWorkspaceSubject],
   )
 
   const updateWorkspace = useCallback(
@@ -240,9 +300,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         setWorkspaces((prev) =>
           prev.map((w) => (w._id === id ? workspace : w)),
         )
-        setActiveWorkspace((prev) =>
-          prev?._id === id ? workspace : prev,
-        )
+        if (activeWorkspace?._id === id) {
+          setActiveWorkspace(workspace)
+          syncWorkspaceSubject(workspace)
+        }
         return workspace
       } catch (err) {
         const message =
@@ -253,7 +314,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         setUpdating(false)
       }
     },
-    [],
+    [activeWorkspace, syncWorkspaceSubject],
   )
 
   const deleteWorkspaceFn = useCallback(
@@ -262,16 +323,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setError(null)
       try {
         await apiDeleteWorkspace(id)
-        setWorkspaces((prev) => prev.filter((w) => w._id !== id))
-        setActiveWorkspace((prev) => {
-          if (prev?._id === id) {
-            const remaining = workspaces.filter((w) => w._id !== id)
-            const next = remaining[0] ?? null
-            writeActiveId(next?._id ?? null)
-            return next
-          }
-          return prev
-        })
+        const remaining = workspaces.filter((w) => w._id !== id)
+        setWorkspaces(remaining)
+        if (activeWorkspace?._id === id) {
+          const nextWorkspace = remaining[0] ?? null
+          setActiveWorkspace(nextWorkspace)
+          writeActiveId(nextWorkspace?._id ?? null)
+          syncWorkspaceSubject(nextWorkspace)
+        }
       } catch (err) {
         const message =
           err instanceof ApiError ? err.message : "Failed to delete workspace"
@@ -281,7 +340,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         setDeleting(false)
       }
     },
-    [workspaces],
+    [activeWorkspace, syncWorkspaceSubject, workspaces],
   )
 
   const clearError = useCallback(() => setError(null), [])

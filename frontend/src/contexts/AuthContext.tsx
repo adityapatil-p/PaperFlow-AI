@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { AuthUser } from "@/lib/api"
 import {
   apiGetMe,
+  apiGoogleLogin,
   apiLogin,
   apiRegister,
   ApiError,
@@ -15,6 +16,7 @@ interface AuthState {
   loading: boolean
   error: string | null
   login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: (credential: string) => Promise<void>
   register: (name: string, email: string, password: string) => Promise<void>
   logout: () => void
   clearError: () => void
@@ -78,6 +80,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    setError(null)
+    try {
+      const { user: u, token } = await apiGoogleLogin(credential)
+      setToken(token)
+      writeToken(token)
+      setUser(u)
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? err.message : "Unable to connect to server"
+      setError(message)
+      throw err
+    }
+  }, [])
+
   const register = useCallback(async (name: string, email: string, password: string) => {
     setError(null)
     try {
@@ -102,8 +119,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const clearError = useCallback(() => setError(null), [])
 
   const value = useMemo(
-    () => ({ user, loading, error, login, register, logout, clearError }),
-    [user, loading, error, login, register, logout, clearError],
+    () => ({ user, loading, error, login, loginWithGoogle, register, logout, clearError }),
+    [user, loading, error, login, loginWithGoogle, register, logout, clearError],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

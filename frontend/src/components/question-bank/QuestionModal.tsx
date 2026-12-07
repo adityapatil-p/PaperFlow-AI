@@ -91,13 +91,23 @@ export function QuestionModal({
   onOpenChange,
   initial,
   onSave,
+  defaultSubjectId = "",
+  subjectOptions = SUBJECT_OPTIONS,
+  subjectUnits,
+  subjectCourseOutcomes,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   initial: Question | null
-  onSave: (question: Question) => void
+  onSave: (question: Question) => Promise<Question>
+  defaultSubjectId?: string
+  subjectOptions?: { value: string; label: string }[]
+  subjectUnits?: string[]
+  subjectCourseOutcomes?: { value: string; label: string }[]
 }) {
   const [draft, setDraft] = useState<DraftQuestion>(EMPTY_DRAFT)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   // AI suggestion states
   const [bloomSuggestion, setBloomSuggestion] = useState<AiBloomSuggestion | null>(null)
@@ -109,32 +119,46 @@ export function QuestionModal({
 
   useEffect(() => {
     if (!open) return
-    setDraft(initial ? draftFromQuestion(initial) : EMPTY_DRAFT)
+    setDraft(initial ? draftFromQuestion(initial) : { ...EMPTY_DRAFT, subject: defaultSubjectId })
+    setSaving(false)
+    setSaveError(null)
     // Clear suggestions when opening/closing modal
     setBloomSuggestion(null)
     setCoSuggestion(null)
     setBloomError(null)
     setCoError(null)
-  }, [open, initial])
+  }, [open, initial, defaultSubjectId])
 
   const unitOptions = useMemo(
-    () => getUnitsForSubject(draft.subject).map((unit) => ({ value: unit, label: unit })),
-    [draft.subject],
+    () =>
+      (draft.subject === defaultSubjectId && subjectUnits
+        ? subjectUnits
+        : getUnitsForSubject(draft.subject)
+      ).map((unit) => ({ value: unit, label: unit })),
+    [defaultSubjectId, draft.subject, subjectUnits],
   )
 
   const coOptions = useMemo(
-    () => getCOOptions(draft.subject),
-    [draft.subject],
+    () =>
+      draft.subject === defaultSubjectId && subjectCourseOutcomes
+        ? subjectCourseOutcomes
+        : getCOOptions(draft.subject),
+    [defaultSubjectId, draft.subject, subjectCourseOutcomes],
   )
 
-  const isValid = draft.text.trim().length > 0 && draft.subject.length > 0
+  const marks = Number(draft.marks)
+  const isValid =
+    draft.text.trim().length > 0 &&
+    draft.subject.length > 0 &&
+    Number.isInteger(marks) &&
+    marks > 0
 
   function update(key: keyof DraftQuestion, next: string) {
     setDraft((current) => ({ ...current, [key]: next }))
   }
 
-  function handleSave() {
-    if (!isValid) return
+  async function handleSave() {
+    if (!isValid || saving) return
     const date = today()
 
     const question: Question = initial
@@ -143,6 +167,7 @@ export function QuestionModal({
           text: draft.text.trim(),
           modelAnswer: draft.modelAnswer.trim(),
           subject: draft.subject,
+          subjectId: draft.subject,
           unit: draft.unit,
           bloomLevel: draft.bloomLevel as BloomLevel,
           difficulty: draft.difficulty as Difficulty,
@@ -164,6 +189,7 @@ export function QuestionModal({
           text: draft.text.trim(),
           modelAnswer: draft.modelAnswer.trim(),
           subject: draft.subject,
+          subjectId: draft.subject,
           unit: draft.unit,
           bloomLevel: draft.bloomLevel as BloomLevel,
           difficulty: draft.difficulty as Difficulty,
@@ -184,8 +210,16 @@ export function QuestionModal({
           recentEdits: [{ id: crypto.randomUUID(), action: "Question created", date }],
         }
 
-    onSave(question)
-    onOpenChange(false)
+    setSaving(true)
+    setSaveError(null)
+    try {
+      await onSave(question)
+      onOpenChange(false)
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Failed to save question")
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function handleSuggestBloom() {
@@ -279,17 +313,24 @@ export function QuestionModal({
             type="button"
             variant="secondary"
             onClick={() => onOpenChange(false)}
+            disabled={saving}
           >
             Cancel
           </Button>
-          <Button type="button" onClick={handleSave} disabled={!isValid} data-testid="question-save-btn">
-            <Sparkles className="size-4" aria-hidden="true" />
-            {initial ? "Save Changes" : "Add Question"}
+          <Button type="button" onClick={handleSave} disabled={!isValid || saving} data-testid="question-save-btn">
+            {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
+            {saving ? "Saving…" : initial ? "Save Changes" : "Add Question"}
           </Button>
         </>
       }
     >
       <div className="space-y-5">
+        {saveError ? (
+          <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2.5 text-[13px] text-destructive">
+            {saveError}
+          </div>
+        ) : null}
+
         <FormField label="Question" required htmlFor="qb-question">
           <Textarea
             id="qb-question"
@@ -318,7 +359,7 @@ export function QuestionModal({
               testId="question-subject-select"
               value={draft.subject}
               onValueChange={(next) => update("subject", next)}
-              options={SUBJECT_OPTIONS}
+              options={subjectOptions}
               placeholder="Select subject"
             />
           </FormField>

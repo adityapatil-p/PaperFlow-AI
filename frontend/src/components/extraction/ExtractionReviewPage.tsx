@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom"
 import { Loader2, AlertTriangle, ArrowLeft, CheckCircle2, ShieldCheck, Edit, Loader } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { apiGetExtractionStatus, apiUpdateQuestion, type ExtractionStatusData } from "@/lib/api"
-import { type Question } from "@/lib/question-bank"
+import { questionToApiInput, type Question } from "@/lib/question-bank"
 import { QuestionModal } from "@/components/question-bank/QuestionModal"
 import { QuestionTag } from "@/components/question-bank/QuestionTag"
 import { verificationLabel, extractionStatusLabel } from "@/lib/question-bank"
@@ -170,21 +170,29 @@ export function ExtractionReviewPage() {
     setModalOpen(true)
   }
 
-  function handleSave(question: Question) {
-    setQuestions((current) =>
-      current.map((q) => (q._id === question.id ? { ...q, questionText: question.text, marks: question.marks, unit: question.unit, bloomLevel: question.bloomLevel, courseOutcome: question.co, questionType: question.type } : q))
+  async function handleSave(question: Question): Promise<Question> {
+    const subjectId = question.subjectId || question.subject
+    const { question: saved } = await apiUpdateQuestion(
+      question.id,
+      questionToApiInput(question, subjectId),
     )
-    // Also update the question via API to persist bloomLevel and courseOutcome
-    apiUpdateQuestion(question.id, {
-      bloomLevel: question.bloomLevel,
-      courseOutcome: question.co,
-      unit: question.unit,
-      questionType: question.type,
-      marks: question.marks,
-      questionText: question.text,
-    }).catch((err) => console.error("Failed to save question:", err))
-    setModalOpen(false)
-    setSelectedQuestion(null)
+    setQuestions((current) =>
+      current.map((item) =>
+        item._id === saved._id
+          ? {
+              ...item,
+              questionText: saved.questionText,
+              marks: saved.marks,
+              unit: saved.unit ?? "",
+              bloomLevel: saved.bloomLevel ?? "Unclassified",
+              courseOutcome: saved.courseOutcome ?? "Unmapped",
+              questionType: saved.questionType ?? "Short Answer",
+              reviewStatus: saved.reviewStatus ?? "Pending",
+            }
+          : item,
+      ),
+    )
+    return question
   }
 
   function handleClose() {

@@ -14,6 +14,7 @@ interface SubjectSelectorProps {
   year: number | null
   semester: number | null
   subjectId: string
+  workspaceSubject?: AcademicSubject | null
   onYearChange: (year: number) => void
   onSemesterChange: (semester: number) => void
   onSubjectChange: (subjectId: string) => void
@@ -223,6 +224,7 @@ export function SubjectSelector({
   year,
   semester,
   subjectId,
+  workspaceSubject = null,
   onYearChange,
   onSemesterChange,
   onSubjectChange,
@@ -245,38 +247,50 @@ export function SubjectSelector({
       <div className="mb-4">
         <h2 className="text-sm font-semibold tracking-tight text-foreground">Choose Your Subject</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Select your academic year, semester and subject to access your course resources.
+          {workspaceSubject
+            ? "This subject is linked to the active workspace."
+            : "Select your academic year, semester and subject to access your course resources."}
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StepButton
-          label="Year"
-          value={year !== null ? String(year) : ""}
-          options={yearOptions}
-          onChange={(v) => {
-            onYearChange(v as number)
-            onSemesterChange(0)
-            onSubjectChange("")
-          }}
-          placeholder="Select year"
-        />
-        <StepButton
-          label="Semester"
-          value={semester !== null ? String(semester) : ""}
-          options={semOptions}
-          onChange={(v) => {
-            onSemesterChange(v as number)
-            onSubjectChange("")
-          }}
-          disabled={!year}
-          placeholder={year ? "Select semester" : "Select year first"}
-        />
-        <SubjectDropdown
-          subjects={subjects}
-          value={subjectId}
-          onChange={onSubjectChange}
-        />
-      </div>
+      {workspaceSubject ? (
+        <div className="max-w-md">
+          <SubjectDropdown
+            subjects={[workspaceSubject]}
+            value={subjectId}
+            onChange={onSubjectChange}
+          />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StepButton
+            label="Year"
+            value={year !== null ? String(year) : ""}
+            options={yearOptions}
+            onChange={(v) => {
+              onYearChange(v as number)
+              onSemesterChange(0)
+              onSubjectChange("")
+            }}
+            placeholder="Select year"
+          />
+          <StepButton
+            label="Semester"
+            value={semester !== null ? String(semester) : ""}
+            options={semOptions}
+            onChange={(v) => {
+              onSemesterChange(v as number)
+              onSubjectChange("")
+            }}
+            disabled={!year}
+            placeholder={year ? "Select semester" : "Select year first"}
+          />
+          <SubjectDropdown
+            subjects={subjects}
+            value={subjectId}
+            onChange={onSubjectChange}
+          />
+        </div>
+      )}
     </section>
   )
 }

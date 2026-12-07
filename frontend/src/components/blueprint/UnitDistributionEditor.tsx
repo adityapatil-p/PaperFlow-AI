@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 
 export function UnitDistributionEditor({
   subjectId,
+  subjectUnits,
   distribution,
   onChange,
   enabled,
@@ -17,6 +18,7 @@ export function UnitDistributionEditor({
   locked,
 }: {
   subjectId: string | undefined
+  subjectUnits?: string[]
   distribution: UnitDistribution[]
   onChange: (distribution: UnitDistribution[]) => void
   enabled: boolean
@@ -25,7 +27,8 @@ export function UnitDistributionEditor({
   locked: boolean
 }) {
   const subject = subjectId ? getSubjectById(subjectId) : undefined
-  const units = subject?.units ?? []
+  const units = subjectUnits ?? subject?.units ?? []
+  const hasSubject = Boolean(subjectId)
 
   const currentTotal = useMemo(
     () => distribution.reduce((sum, d) => sum + d.marks, 0),
@@ -45,7 +48,7 @@ export function UnitDistributionEditor({
   }
 
   function handleEnableAll() {
-    if (locked) return
+    if (locked || units.length === 0) return
     // Auto-distribute evenly
     const perUnit = Math.floor(totalMarks / units.length)
     const remainder = totalMarks % units.length
@@ -57,7 +60,7 @@ export function UnitDistributionEditor({
     onChange(newDist)
   }
 
-  if (!subject) {
+  if (!hasSubject) {
     return (
       <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm">
         <div className="flex items-center justify-between gap-4 mb-4">
@@ -115,28 +118,34 @@ export function UnitDistributionEditor({
       </div>
 
       {enabled ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {units.map((unit) => {
-            const existing = distribution.find((d) => d.unitLabel === unit)
-            return (
-              <div
-                key={unit}
-                className="flex items-center gap-3 p-3 rounded-xl border border-border bg-background"
-              >
-                <span className="text-sm font-medium w-24">{unit}</span>
-                <Input
-                  type="number"
-                  min={0}
-                  value={existing?.marks ?? 0}
-                  onChange={(e) => handleMarksChange(unit, e.target.value)}
-                  disabled={locked}
-                  className="w-24"
-                />
-                <span className="text-sm text-muted-foreground">marks</span>
-              </div>
-            )
-          })}
-        </div>
+        units.length > 0 ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {units.map((unit) => {
+              const existing = distribution.find((d) => d.unitLabel === unit)
+              return (
+                <div
+                  key={unit}
+                  className="flex items-center gap-3 p-3 rounded-xl border border-border bg-background"
+                >
+                  <span className="text-sm font-medium w-24">{unit}</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={existing?.marks ?? 0}
+                    onChange={(e) => handleMarksChange(unit, e.target.value)}
+                    disabled={locked}
+                    className="w-24"
+                  />
+                  <span className="text-sm text-muted-foreground">marks</span>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No units are configured for this workspace subject.
+          </p>
+        )
       ) : (
         <p className="text-sm text-muted-foreground">
           Enable to assign marks to each unit. Total must equal {totalMarks} marks.

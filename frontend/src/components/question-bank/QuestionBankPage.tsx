@@ -5,13 +5,20 @@ import { TriangleAlert } from "lucide-react"
 import {
   EMPTY_FILTERS,
   EMPTY_SOURCE_FILTERS,
+  apiQuestionToQuestion,
   exportQuestionsCsv,
   getSourceFilteredQuestions,
+  questionToApiInput,
   type Question,
   type QuestionFiltersState,
   type SourceFiltersState,
 } from "@/lib/question-bank"
-import { apiGetQuestions, apiBulkApproveVerify, type ApiQuestion } from "@/lib/api"
+import {
+  apiCreateQuestion,
+  apiGetQuestions,
+  apiUpdateQuestion,
+  apiBulkApproveVerify,
+} from "@/lib/api"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { Button } from "@/components/ui/button"
@@ -26,6 +33,7 @@ import { QuestionList } from "@/components/question-bank/QuestionList"
 import { QuestionModal } from "@/components/question-bank/QuestionModal"
 import { QuestionToolbar } from "@/components/question-bank/QuestionToolbar"
 import { PreviousPapersSearch } from "@/components/question-bank/PreviousPapersSearch"
+import { getCOOptions, SUBJECT_OPTIONS, subjectLabel } from "@/lib/question-bank"
 
 const container: Variants = {
   hidden: {},
@@ -43,44 +51,9 @@ function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
-function apiQuestionToQuestion(question: ApiQuestion): Question {
-  return {
-    id: question._id,
-    text: question.questionText,
-    modelAnswer: "",
-    subject: question.subjectId,
-    subjectId: question.subjectId,
-    unit: question.unit ?? "",
-    bloomLevel: question.bloomLevel && question.bloomLevel !== "Unclassified" ? question.bloomLevel.toLowerCase() as Question["bloomLevel"] : "understand",
-    difficulty: "medium",
-    marks: Number(question.marks ?? 0),
-    type: question.questionType ? question.questionType.toLowerCase().replace(/\s+/g, "-") as Question["type"] : "short-answer",
-    status: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "ready" : question.reviewStatus === "Rejected" ? "archived" : "draft",
-    verificationStatus: question.reviewStatus === "Approved" || question.reviewStatus === "Reviewed" ? "verified" : question.reviewStatus === "Rejected" ? "needs-review" : "pending",
-    co: question.courseOutcome ?? "Unmapped",
-    keywords: [],
-    source: question.sourceInstitution ?? "Source paper",
-    sourcePaperId: question.sourcePaperId ?? undefined,
-    sourceInstitution: question.sourceInstitution ?? undefined,
-    sourceExamType: question.sourceExamType as any,
-    sourceSession: question.sourceSession as any,
-    sourceYear: question.sourceYear ?? undefined,
-    topic: question.topic ?? undefined,
-    extractionStatus: question.extractionStatus === "Verified" ? "verified" : question.extractionStatus === "Extracted" ? "pending" : "unavailable",
-    sourcePage: question.sourcePage ? Number(question.sourcePage) : undefined,
-    questionNumber: question.questionNumber ?? undefined,
-    createdAt: question.createdAt ?? new Date().toISOString(),
-    updatedAt: question.updatedAt ?? new Date().toISOString(),
-    usageCount: 0,
-    teacherNotes: "",
-    usageHistory: [],
-    recentEdits: [],
-  }
-}
-
 export function QuestionBankPage() {
   const isMobile = useMediaQuery("(max-width: 767px)")
-  const { selectedSubjectId } = useWorkspace()
+  const { selectedSubjectId, activeSubject } = useWorkspace()
 
   const [questions, setQuestions] = useState<Question[]>([])
   const [filters, setFilters] = useState<QuestionFiltersState>(EMPTY_FILTERS)
@@ -92,6 +65,21 @@ export function QuestionBankPage() {
   const [importOpen, setImportOpen] = useState(false)
   const [papersOpen, setPapersOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState<Question | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [saveNotice, setSaveNotice] = useState<string | null>(null)
+
+  const subjectOptions = useMemo(
+    () =>
+      selectedSubjectId
+        ? [{ value: selectedSubjectId, label: activeSubject?.name ?? subjectLabel(selectedSubjectId) }]
+        : SUBJECT_OPTIONS,
+    [activeSubject?.name, selectedSubjectId],
+  )
+
+  const subjectCourseOutcomes = useMemo(
+    () => (activeSubject ? getCOOptions(selectedSubjectId) : undefined),
+    [activeSubject, selectedSubjectId],
+  )
 
   // Sync subject filter with selected subject
   useEffect(() => {
@@ -108,16 +96,19 @@ export function QuestionBankPage() {
     async function loadQuestions() {
       if (!selectedSubjectId) {
         setQuestions([])
+        setLoadError(null)
         return
       }
 
+      setLoadError(null)
       try {
         const response = await apiGetQuestions({ subjectId: selectedSubjectId, limit: 100 })
         if (!active) return
         setQuestions(response.questions.map(apiQuestionToQuestion))
-      } catch {
+      } catch (error) {
         if (active) {
           setQuestions([])
+          setLoadError(error instanceof Error ? error.message : "Failed to load questions")
         }
       }
     }
@@ -184,13 +175,26 @@ export function QuestionBankPage() {
     setModalOpen(true)
   }
 
-  function handleSave(question: Question) {
+  async function handleSave(question: Question): Promise<Question> {
+    const subjectId = selectedSubjectId || question.subjectId || question.subject
+    if (!subjectId) {
+      throw new Error("Select a subject before saving a question")
+    }
+
+    const input = questionToApiInput(question, subjectId)
+    const response = editing
+      ? await apiUpdateQuestion(editing.id, input)
+      : await apiCreateQuestion(input)
+    const savedQuestion = apiQuestionToQuestion(response.question)
+
     setQuestions((current) =>
-      current.some((entry) => entry.id === question.id)
-        ? current.map((entry) => (entry.id === question.id ? question : entry))
-        : [question, ...current],
+      current.some((entry) => entry.id === savedQuestion.id)
+        ? current.map((entry) => (entry.id === savedQuestion.id ? savedQuestion : entry))
+        : [savedQuestion, ...current],
     )
-    setSelectedId(question.id)
+    setSelectedId(savedQuestion.id)
+    setSaveNotice(editing ? "Question updated successfully." : "Question saved successfully.")
+    return savedQuestion
   }
 
   function handleDuplicate(question: Question) {
@@ -315,6 +319,17 @@ export function QuestionBankPage() {
         />
       </motion.div>
 
+      {saveNotice ? (
+        <div role="status" className="rounded-lg border border-success/30 bg-success/[0.06] px-3 py-2.5 text-[13px] text-success">
+          {saveNotice}
+        </div>
+      ) : null}
+      {loadError ? (
+        <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/[0.06] px-3 py-2.5 text-[13px] text-destructive">
+          Failed to load questions: {loadError}
+        </div>
+      ) : null}
+
       <motion.div variants={item}>
         <PaperSourceFilter
           questions={questions}
@@ -331,6 +346,9 @@ export function QuestionBankPage() {
           resultCount={filtered.length}
           totalCount={questions.length}
           isFiltering={isFiltering}
+          subjectOptions={subjectOptions}
+          activeSubjectId={selectedSubjectId}
+          activeSubjectUnits={activeSubject?.units}
         />
       </motion.div>
 
@@ -385,6 +403,10 @@ export function QuestionBankPage() {
         onOpenChange={setModalOpen}
         initial={editing}
         onSave={handleSave}
+        defaultSubjectId={selectedSubjectId}
+        subjectOptions={subjectOptions}
+        subjectUnits={activeSubject?.units}
+        subjectCourseOutcomes={subjectCourseOutcomes}
       />
 
       <QuestionImport

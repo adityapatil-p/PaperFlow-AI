@@ -57,9 +57,15 @@ function QuestionGroupPreview({ group }: { group: BlueprintQuestionGroup }) {
   )
 }
 
-export function BlueprintPreview({ blueprint }: { blueprint: Blueprint }) {
+export function BlueprintPreview({
+  blueprint,
+  subjectName,
+}: {
+  blueprint: Blueprint
+  subjectName?: string
+}) {
   const subject = blueprint.subjectId ? getSubjectById(blueprint.subjectId) : null
-  const subjectDisplayName = subject?.name ?? blueprint.subjectId ?? "Subject not selected"
+  const subjectDisplayName = subjectName ?? subject?.name ?? blueprint.subjectId ?? "Subject not selected"
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-clay-sm">

@@ -27,6 +27,7 @@ const item: Variants = {
 export function WorkspaceHome() {
   const navigate = useNavigate()
   const {
+    activeWorkspace,
     activeSubject,
     selectedYear,
     selectedSemester,
@@ -72,6 +73,7 @@ export function WorkspaceHome() {
           year={selectedYear}
           semester={selectedSemester}
           subjectId={selectedSubjectId}
+          workspaceSubject={activeWorkspace ? activeSubject : null}
           onYearChange={handleYearChange}
           onSemesterChange={handleSemesterChange}
           onSubjectChange={handleSubjectChange}

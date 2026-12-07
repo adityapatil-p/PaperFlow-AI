@@ -1,33 +1,12 @@
 import mongoose from "mongoose"
 import * as aiService from "../services/ai.service.js"
-import { getSubjectById, getCourseOutcomes } from "../lib/academic-subjects.js"
+import { resolveAISubjectContext } from "../services/ai.subject.js"
+import { getPublicAIErrorMessage, handleAIServiceError } from "../services/ai.errors.js"
+import { estimateAIUsageCost } from "../services/ai.usage.js"
 import { Question } from "../models/Question.js"
 
 const BATCH_MAX_SIZE = 20
 const BATCH_MIN_DELAY_MS = 100
-
-// Model pricing per 1K tokens (USD) - configurable via environment
-const MODEL_PRICING = {
-  "gpt-4o-mini": {
-    input: 0.00015,  // $0.15 per 1M input tokens
-    output: 0.0006,  // $0.60 per 1M output tokens
-  },
-  "gpt-4o": {
-    input: 0.005,
-    output: 0.015,
-  },
-  "gpt-3.5-turbo": {
-    input: 0.0005,
-    output: 0.0015,
-  },
-}
-
-function calculateEstimatedCost(promptTokens, completionTokens, model) {
-  const pricing = MODEL_PRICING[model] || MODEL_PRICING["gpt-4o-mini"]
-  const inputCost = (promptTokens / 1000) * pricing.input
-  const outputCost = (completionTokens / 1000) * pricing.output
-  return Number((inputCost + outputCost).toFixed(6))
-}
 
 function isValidObjectId(id) {
   return mongoose.isValidObjectId(id)
@@ -62,7 +41,7 @@ async function processQuestionAI(question, subject, courseOutcomes) {
     }
     bloomTokens = bloomResult.tokensUsed || { promptTokens: 0, completionTokens: 0, totalTokens: 0 }
   } catch (error) {
-    results.errors.push({ type: "bloom", message: error.message })
+    results.errors.push({ type: "bloom", message: getPublicAIErrorMessage(error) })
   }
 
   try {
@@ -92,7 +71,7 @@ async function processQuestionAI(question, subject, courseOutcomes) {
       }
     }
   } catch (error) {
-    results.errors.push({ type: "co", message: error.message })
+    results.errors.push({ type: "co", message: getPublicAIErrorMessage(error) })
   }
 
   // Calculate total tokens
@@ -104,8 +83,8 @@ async function processQuestionAI(question, subject, courseOutcomes) {
     promptTokens: totalPromptTokens,
     completionTokens: totalCompletionTokens,
     totalTokens,
-    model: "gpt-4o-mini",
-    provider: "openai",
+    model: results.bloom?.model || results.co?.model || "",
+    provider: results.bloom?.provider || results.co?.provider || "",
   }
 
   return results
@@ -119,12 +98,12 @@ export async function batchClassifyQuestions(req, res, next) {
       return res.status(400).json({ success: false, message: "subjectId is required" })
     }
 
-    const subject = getSubjectById(subjectId)
+    const subject = await resolveAISubjectContext(subjectId, req.user._id)
     if (!subject) {
       return res.status(404).json({ success: false, message: "Subject not found" })
     }
 
-    const courseOutcomes = getCourseOutcomes(subjectId)
+    const courseOutcomes = subject.courseOutcomes
 
     let query = { subjectId, createdBy: req.user._id }
     if (questionIds && Array.isArray(questionIds) && questionIds.length > 0) {
@@ -159,29 +138,34 @@ export async function batchClassifyQuestions(req, res, next) {
     for (const question of questions) {
       const aiResults = await processQuestionAI(question, subject, courseOutcomes)
 
-      const model = aiResults.bloom?.model || aiResults.co?.model || "gpt-4o-mini"
+      const model = aiResults.bloom?.model || aiResults.co?.model || ""
       const promptTokens = aiResults.tokenUsage?.promptTokens || 0
       const completionTokens = aiResults.tokenUsage?.completionTokens || 0
-      const estimatedCost = calculateEstimatedCost(promptTokens, completionTokens, model)
+      const estimatedCost = estimateAIUsageCost(promptTokens, completionTokens, model)
 
-      const updateData = {
-        aiSuggestedBloom: aiResults.bloom?.suggestedBloom || "",
-        aiBloomConfidence: aiResults.bloom?.confidence || 0,
-        aiBloomRationale: aiResults.bloom?.rationale || "",
-        aiSuggestedCO: aiResults.co?.suggestedCO || "",
-        aiCOConfidence: aiResults.co?.confidence || 0,
-        aiCORationale: aiResults.co?.rationale || "",
-        aiProvider: aiResults.bloom?.provider || aiResults.co?.provider || "openai",
-        aiModel: model,
-        aiProcessedAt: new Date(),
-        aiReviewStatus: "pending",
-        aiPromptTokens: promptTokens,
-        aiCompletionTokens: completionTokens,
-        aiTotalTokens: aiResults.tokenUsage?.totalTokens || 0,
-        aiEstimatedCost: estimatedCost,
+      if (aiResults.bloom || aiResults.co) {
+        const updateData = {
+          aiProvider: aiResults.bloom?.provider || aiResults.co?.provider,
+          aiModel: model,
+          aiProcessedAt: new Date(),
+          aiReviewStatus: "pending",
+          aiPromptTokens: promptTokens,
+          aiCompletionTokens: completionTokens,
+          aiTotalTokens: aiResults.tokenUsage?.totalTokens || 0,
+          aiEstimatedCost: estimatedCost,
+        }
+        if (aiResults.bloom) {
+          updateData.aiSuggestedBloom = aiResults.bloom.suggestedBloom
+          updateData.aiBloomConfidence = aiResults.bloom.confidence
+          updateData.aiBloomRationale = aiResults.bloom.rationale
+        }
+        if (aiResults.co) {
+          updateData.aiSuggestedCO = aiResults.co.suggestedCO
+          updateData.aiCOConfidence = aiResults.co.confidence
+          updateData.aiCORationale = aiResults.co.rationale
+        }
+        await Question.updateOne({ _id: question._id }, { $set: updateData })
       }
-
-      await Question.updateOne({ _id: question._id }, { $set: updateData })
 
       results.push({
         questionId: question._id,
@@ -214,25 +198,7 @@ export async function batchClassifyQuestions(req, res, next) {
       },
     })
   } catch (error) {
-    if (error.message?.includes("OPENAI_API_KEY")) {
-      return res.status(503).json({
-        success: false,
-        message: "AI service not configured. Please configure OPENAI_API_KEY.",
-      })
-    }
-    if (error.message?.includes("API key")) {
-      return res.status(503).json({
-        success: false,
-        message: "AI service authentication failed. Check API key configuration.",
-      })
-    }
-    if (error.message?.includes("rate limit") || error.message?.includes("429")) {
-      return res.status(429).json({
-        success: false,
-        message: "AI service rate limited. Please try again later.",
-      })
-    }
-    return next(error)
+    return handleAIServiceError(error, res, next)
   }
 }
 

@@ -247,7 +247,29 @@ export function filterGeneratedPapers(
 export function apiPaperToGeneratedPaper(paper: GeneratedPaperData, set: PaperSet): GeneratedPaper {
   const subject = getSubjectById(paper.subjectId)
   const subjectId = subject?.id ?? paper.subjectId
-  
+
+  const savedQuestionGroups = paper.questionGroups?.length
+    ? paper.questionGroups
+    : paper.questions.map((q, idx) => ({
+        number: idx + 1,
+        unit: q.unit || `Question ${idx + 1}`,
+        type: "compulsory" as const,
+        questions: [{
+          label: `Q.${idx + 1}`,
+          marks: q.marks,
+          subQuestions: [{
+            label: "a",
+            text: q.text,
+            marks: q.marks,
+            bloomLevel: q.bloomLevel?.toLowerCase() as any,
+            difficulty: "medium" as const,
+            co: q.courseOutcome,
+            sourceQuestionId: q.questionId,
+          }],
+        }],
+        totalMarks: q.marks,
+      }))
+
   // Convert blueprint data
   const blueprint = {
     patternId: paper.blueprintId,
@@ -258,34 +280,22 @@ export function apiPaperToGeneratedPaper(paper: GeneratedPaperData, set: PaperSe
     duration: "3 Hours",
     totalUnits: 0,
     instructions: [],
-    questionGroups: [],
-    totalQuestions: paper.questions.length,
-    choiceQuestions: 0,
+    questionGroups: savedQuestionGroups,
+    totalQuestions: savedQuestionGroups.reduce(
+      (sum, group) => sum + group.questions.reduce((questionSum, question) => questionSum + question.subQuestions.length, 0),
+      0,
+    ),
+    choiceQuestions: savedQuestionGroups.reduce(
+      (sum, group) => sum + (group.type === "choice"
+        ? group.questions.reduce((questionSum, question) => questionSum + question.subQuestions.length, 0)
+        : 0),
+      0,
+    ),
     validationErrors: [],
     subjectId,
   }
 
-  // Convert questions to questionGroups format
-  const questionGroups: PaperQuestionGroup[] = paper.questions.map((q, idx) => ({
-    number: idx + 1,
-    unit: q.unit || `Question ${idx + 1}`,
-    type: "compulsory" as const,
-    questions: [{
-      label: `Q.${idx + 1}`,
-      marks: q.marks,
-      subQuestions: [{
-        label: "a",
-        text: q.text,
-        marks: q.marks,
-        bloomLevel: q.bloomLevel?.toLowerCase() as any,
-        difficulty: "medium",
-        co: q.courseOutcome,
-      }],
-    }],
-    totalMarks: q.marks,
-  }))
-
-  const normalizedGroups = normalizeQuestionNumbers(questionGroups)
+  const normalizedGroups = normalizeQuestionNumbers(savedQuestionGroups)
 
   return {
     set,

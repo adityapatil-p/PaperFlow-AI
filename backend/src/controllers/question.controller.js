@@ -82,9 +82,25 @@ function validateQuestionPayload(body, requireText = true) {
   if (body.questionText !== undefined && typeof body.questionText === "string" && body.questionText.trim().length > 5000) {
     errors.push("Question text cannot exceed 5000 characters")
   }
+  if (body.modelAnswer !== undefined && typeof body.modelAnswer !== "string") {
+    errors.push("Model answer must be a string")
+  }
+  if (typeof body.modelAnswer === "string" && body.modelAnswer.trim().length > 10000) {
+    errors.push("Model answer cannot exceed 10000 characters")
+  }
 
   if (requireText && (typeof body.subjectId !== "string" || !body.subjectId.trim())) {
     errors.push("Subject ID is required")
+  }
+
+  if (body.difficulty !== undefined && !["easy", "medium", "hard"].includes(body.difficulty)) {
+    errors.push("Invalid difficulty. Valid values: easy, medium, hard")
+  }
+  if (body.keywords !== undefined && (
+    !Array.isArray(body.keywords) ||
+    body.keywords.some((keyword) => typeof keyword !== "string")
+  )) {
+    errors.push("Keywords must be an array of strings")
   }
 
   if (body.marks !== undefined) {
@@ -138,6 +154,7 @@ export async function createQuestion(req, res, next) {
 
     const payload = {
       questionText: req.body.questionText.trim(),
+      modelAnswer: req.body.modelAnswer?.trim() || "",
       subjectId: req.body.subjectId.trim(),
       sourcePaperId: req.body.sourcePaperId || null,
       sourceInstitution: req.body.sourceInstitution?.trim() || "",
@@ -146,11 +163,15 @@ export async function createQuestion(req, res, next) {
       sourceYear: req.body.sourceYear ? Number(req.body.sourceYear) : null,
       sourcePage: req.body.sourcePage?.trim() || "",
       marks: Number(req.body.marks),
+      difficulty: req.body.difficulty || "medium",
       unit: req.body.unit?.trim() || "",
       topic: req.body.topic?.trim() || "",
       bloomLevel: req.body.bloomLevel || "Unclassified",
       courseOutcome: req.body.courseOutcome?.trim() || "Unmapped",
       questionType: req.body.questionType || "Short Answer",
+      keywords: Array.isArray(req.body.keywords)
+        ? req.body.keywords.map((keyword) => keyword.trim()).filter(Boolean)
+        : [],
       questionNumber: req.body.questionNumber?.trim() || "",
       extractionStatus: req.body.extractionStatus || "Manual",
       reviewStatus: req.body.reviewStatus || "Pending",
@@ -240,6 +261,7 @@ export async function updateQuestion(req, res, next) {
     const updateData = {}
     const allowedFields = [
       "questionText",
+      "modelAnswer",
       "subjectId",
       "sourcePaperId",
       "sourceInstitution",
@@ -248,11 +270,13 @@ export async function updateQuestion(req, res, next) {
       "sourceYear",
       "sourcePage",
       "marks",
+      "difficulty",
       "unit",
       "topic",
       "bloomLevel",
       "courseOutcome",
       "questionType",
+      "keywords",
       "questionNumber",
       "extractionStatus",
       "reviewStatus",
@@ -260,7 +284,9 @@ export async function updateQuestion(req, res, next) {
 
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
-        if (typeof req.body[field] === "string") {
+        if (field === "keywords" && Array.isArray(req.body[field])) {
+          updateData[field] = req.body[field].map((keyword) => keyword.trim()).filter(Boolean)
+        } else if (typeof req.body[field] === "string") {
           updateData[field] = req.body[field].trim()
         } else if (field === "sourceYear" && (req.body[field] === null || req.body[field] === "")) {
           updateData[field] = null

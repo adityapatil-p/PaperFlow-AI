@@ -22,6 +22,11 @@ npm run lint      # Lint with oxlint
 npm run preview   # Preview the production build
 ```
 
+For Google sign-in in local development, set `VITE_GOOGLE_CLIENT_ID` in the
+frontend environment and the same public Web Client ID as `GOOGLE_CLIENT_ID`
+in the backend environment. Add `http://127.0.0.1:5173` to the OAuth client's
+authorized JavaScript origins. A Google Client Secret is not used.
+
 ## Documentation
 
 See `project-docs/README.md` for the documentation reading order.

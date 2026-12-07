@@ -103,21 +103,21 @@ function validateBlueprintPayload(body, requireName = true) {
     }
   }
 
-  if (body.unitDistribution && Array.isArray(body.unitDistribution)) {
+  if (body.unitDistributionEnabled !== false && Array.isArray(body.unitDistribution)) {
     const sum = body.unitDistribution.reduce((acc, d) => acc + Number(d.marks || 0), 0)
     if (body.totalMarks !== undefined && sum !== Number(body.totalMarks)) {
       errors.push(`Unit distribution total (${sum}) must equal blueprint total marks (${body.totalMarks})`)
     }
   }
 
-  if (body.bloomDistribution && Array.isArray(body.bloomDistribution)) {
+  if (body.bloomDistributionEnabled !== false && Array.isArray(body.bloomDistribution)) {
     const sum = body.bloomDistribution.reduce((acc, d) => acc + Number(d.marks || 0), 0)
     if (body.totalMarks !== undefined && sum !== Number(body.totalMarks)) {
       errors.push(`Bloom distribution total (${sum}) must equal blueprint total marks (${body.totalMarks})`)
     }
   }
 
-  if (body.coDistribution && Array.isArray(body.coDistribution)) {
+  if (body.coDistributionEnabled !== false && Array.isArray(body.coDistribution)) {
     const sum = body.coDistribution.reduce((acc, d) => acc + Number(d.marks || 0), 0)
     if (body.totalMarks !== undefined && sum !== Number(body.totalMarks)) {
       errors.push(`CO distribution total (${sum}) must equal blueprint total marks (${body.totalMarks})`)

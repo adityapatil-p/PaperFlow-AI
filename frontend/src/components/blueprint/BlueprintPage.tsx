@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, type Variants } from "framer-motion"
 
@@ -8,6 +8,7 @@ import {
   loadBlueprint,
   saveBlueprint,
   validateTotalMarks,
+  type Blueprint,
   type BlueprintSection,
   type UnitDistribution,
   type BloomDistribution,
@@ -32,7 +33,11 @@ import { BlueprintSummary } from "@/components/blueprint/BlueprintSummary"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 import {
   apiCreateBlueprint,
+  apiGetBlueprints,
   apiGetQuestions,
+  apiUpdateBlueprint,
+  type ApiBlueprint,
+  type ApiBlueprintInput,
 } from "@/lib/api"
 import type { Question } from "@/lib/question-bank"
 
@@ -48,25 +53,67 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
 }
 
+function blueprintFromApi(saved: ApiBlueprint): Blueprint {
+  const savedPattern = findPattern(saved.patternId ?? saved.lockedPatternValue ?? "")
+  const fallback = buildBlueprint(
+    savedPattern?.value ?? "rtmnu-btech-70",
+    saved.totalMarks,
+    saved.subjectId,
+    [],
+  )
+
+  return {
+    ...fallback,
+    patternId: saved.patternId ?? fallback.patternId,
+    patternLabel: saved.patternLabel ?? saved.name,
+    university: saved.university ?? fallback.university,
+    maximumMarks: saved.maximumMarks ?? saved.totalMarks,
+    totalMarks: saved.totalMarks,
+    duration: saved.duration ?? fallback.duration,
+    totalUnits: saved.totalUnits ?? fallback.totalUnits,
+    instructions: saved.instructions ?? [],
+    questionGroups: saved.questionGroups ?? fallback.questionGroups,
+    totalQuestions: saved.totalQuestions ?? fallback.totalQuestions,
+    choiceQuestions: saved.choiceQuestions ?? fallback.choiceQuestions,
+    validationErrors: saved.validationErrors ?? [],
+    subjectId: saved.subjectId,
+    locked: saved.locked,
+    lockedPatternValue: saved.lockedPatternValue,
+    lockedTotalMarks: saved.lockedTotalMarks,
+    sections: saved.sections,
+    unitDistribution: saved.unitDistribution ?? [],
+    bloomDistribution: saved.bloomDistribution ?? [],
+    coDistribution: saved.coDistribution ?? [],
+    feasibility: saved.feasibility ?? fallback.feasibility,
+    unitDistributionEnabled: saved.unitDistributionEnabled,
+    bloomDistributionEnabled: saved.bloomDistributionEnabled,
+    coDistributionEnabled: saved.coDistributionEnabled,
+  }
+}
+
 export function BlueprintPage() {
   const navigate = useNavigate()
-  const { selectedSubjectId, activeSubject, paperMarks } = useWorkspace()
+  const { selectedSubjectId, activeSubject, paperMarks, setPaperMarks } = useWorkspace()
 
   // Use paper marks from WorkspaceContext (synced via localStorage)
   const initialMarks = paperMarks ?? 70
   const initialPattern = hasCompatiblePattern(initialMarks)
     ? findCompatiblePattern(initialMarks)!.value
     : "rtmnu-btech-70"
+  const defaultBlueprintSettings = useRef({ marks: initialMarks, pattern: initialPattern })
 
   const [patternValue, setPatternValue] = useState(initialPattern)
   const [totalMarks, setTotalMarks] = useState<number | null>(initialMarks)
   const [marksError, setMarksError] = useState("")
-  const [locked, setLocked] = useState(() => {
-    const pb = loadBlueprint()
-    return pb?.locked ?? false
-  })
+  const [locked, setLocked] = useState(false)
   const [subjectMismatch, setSubjectMismatch] = useState(false)
   const [noCompatiblePattern, setNoCompatiblePattern] = useState(false)
+  const [persistedBlueprint, setPersistedBlueprint] = useState<Blueprint | null>(null)
+  const [persistedBlueprintId, setPersistedBlueprintId] = useState<string | null>(null)
+  const [blueprintLoaded, setBlueprintLoaded] = useState(false)
+  const [blueprintLoadError, setBlueprintLoadError] = useState<string | null>(null)
+  const [persistenceError, setPersistenceError] = useState<string | null>(null)
+  const [isPersisting, setIsPersisting] = useState(false)
 
   // Custom blueprint state
   const [customMode, setCustomMode] = useState(false)
@@ -84,26 +131,101 @@ export function BlueprintPage() {
     return null
   }, [totalMarks])
 
-  // Load persisted blueprint and verify subject match
-  const persistedBlueprint = useMemo(() => loadBlueprint(), [])
+  const restoreBlueprint = useCallback((saved: Blueprint) => {
+    setPersistedBlueprint(saved)
+    setLocked(saved.locked ?? false)
+    setTotalMarks(saved.lockedTotalMarks ?? saved.totalMarks)
+    setPaperMarks(saved.lockedTotalMarks ?? saved.totalMarks)
+
+    const savedPattern = findPattern(saved.lockedPatternValue ?? saved.patternId)
+    if (savedPattern) setPatternValue(savedPattern.value)
+
+    const isCustom = saved.patternId === "custom" || Boolean(saved.sections?.length)
+    setCustomMode(isCustom)
+    setSections(saved.sections ?? [])
+    setUnitDistribution(saved.unitDistribution ?? [])
+    setBloomDistribution(saved.bloomDistribution ?? [])
+    setCoDistribution(saved.coDistribution ?? [])
+    setUnitDistEnabled(saved.unitDistributionEnabled ?? true)
+    setBloomDistEnabled(saved.bloomDistributionEnabled ?? false)
+    setCoDistEnabled(saved.coDistributionEnabled ?? false)
+  }, [setPaperMarks])
+
   useEffect(() => {
-    if (persistedBlueprint && selectedSubjectId && persistedBlueprint.subjectId && persistedBlueprint.subjectId !== selectedSubjectId) {
-      setSubjectMismatch(true)
-    } else {
-      setSubjectMismatch(false)
+    defaultBlueprintSettings.current = { marks: initialMarks, pattern: initialPattern }
+  }, [initialMarks, initialPattern])
+
+  useEffect(() => {
+    const defaults = defaultBlueprintSettings.current
+    let active = true
+    setBlueprintLoaded(false)
+    setBlueprintLoadError(null)
+    setPersistenceError(null)
+    setPersistedBlueprint(null)
+    setPersistedBlueprintId(null)
+    setSubjectMismatch(false)
+    setLocked(false)
+    setCustomMode(false)
+    setSections([])
+    setUnitDistribution([])
+    setBloomDistribution([])
+    setCoDistribution([])
+    setTotalMarks(defaults.marks)
+    setPatternValue(defaults.pattern)
+
+    if (!selectedSubjectId) {
+      setBlueprintLoaded(true)
+      return () => {
+        active = false
+      }
     }
-    // Restore custom blueprint state if present
-    if (persistedBlueprint && persistedBlueprint.sections) {
-      setCustomMode(true)
-      setSections(persistedBlueprint.sections)
-      setUnitDistribution(persistedBlueprint.unitDistribution ?? [])
-      setBloomDistribution(persistedBlueprint.bloomDistribution ?? [])
-      setCoDistribution(persistedBlueprint.coDistribution ?? [])
-      setUnitDistEnabled(persistedBlueprint.unitDistributionEnabled ?? false)
-      setBloomDistEnabled(persistedBlueprint.bloomDistributionEnabled ?? false)
-      setCoDistEnabled(persistedBlueprint.coDistributionEnabled ?? false)
+
+    async function loadSavedBlueprint() {
+      try {
+        const { blueprints } = await apiGetBlueprints({ subjectId: selectedSubjectId, limit: 100 })
+        if (!active) return
+
+        const savedApiBlueprint = blueprints[0]
+        const saved = savedApiBlueprint
+          ? blueprintFromApi(savedApiBlueprint)
+          : loadBlueprint(selectedSubjectId)
+
+        if (saved) {
+          restoreBlueprint(saved)
+          if (savedApiBlueprint) {
+            setPersistedBlueprintId(savedApiBlueprint._id)
+            saveBlueprint(saved)
+          }
+        } else {
+          setLocked(false)
+          setCustomMode(false)
+          setSections([])
+          setUnitDistribution([])
+          setBloomDistribution([])
+          setCoDistribution([])
+          setTotalMarks(defaults.marks)
+          setPatternValue(defaults.pattern)
+        }
+        setBlueprintLoaded(true)
+      } catch (error) {
+        if (!active) return
+        setBlueprintLoadError(
+          error instanceof Error ? error.message : "Failed to load saved blueprint",
+        )
+        const localDraft = loadBlueprint(selectedSubjectId)
+        if (localDraft) {
+          restoreBlueprint({ ...localDraft, locked: false })
+        }
+        setLocked(false)
+        setBlueprintLoaded(true)
+      }
     }
-  }, [persistedBlueprint, selectedSubjectId])
+
+    loadSavedBlueprint()
+    return () => {
+      active = false
+    }
+  }, [restoreBlueprint, selectedSubjectId])
 
   // Auto-select compatible pattern when totalMarks changes (only in pattern mode)
   useEffect(() => {
@@ -128,25 +250,14 @@ export function BlueprintPage() {
     if (locked && effectiveTotalMarks !== null && persistedBlueprint?.locked && persistedBlueprint.lockedTotalMarks !== effectiveTotalMarks) {
       setLocked(false)
     }
-    if (locked && persistedBlueprint?.locked && patternValue !== persistedBlueprint.lockedPatternValue) {
+    if (
+      locked &&
+      persistedBlueprint?.locked &&
+      (customMode
+        ? persistedBlueprint.lockedPatternValue !== "custom"
+        : patternValue !== persistedBlueprint.lockedPatternValue)
+    ) {
       setLocked(false)
-    }
-    // Also invalidate if custom blueprint validation errors exist
-    if (locked && customMode) {
-      const customBlueprint = buildTeacherBlueprint({
-        subjectId: selectedSubjectId ?? "",
-        totalMarks: effectiveTotalMarks ?? 0,
-        sections,
-        unitDistribution,
-        bloomDistribution,
-        coDistribution,
-        unitDistributionEnabled: unitDistEnabled,
-        bloomDistributionEnabled: bloomDistEnabled,
-        coDistributionEnabled: coDistEnabled,
-      })
-      if (customBlueprint.validationErrors.length > 0) {
-        setLocked(false)
-      }
     }
   }, [
     locked,
@@ -156,28 +267,7 @@ export function BlueprintPage() {
     patternValue,
     persistedBlueprint,
     customMode,
-    sections,
-    unitDistribution,
-    bloomDistribution,
-    coDistribution,
-    unitDistEnabled,
-    bloomDistEnabled,
-    coDistEnabled,
   ])
-
-  // Clear stale blueprint from sessionStorage when pattern or totalMarks changes incompatibly
-  useEffect(() => {
-    if (persistedBlueprint && effectiveTotalMarks !== null) {
-      const pattern = findPattern(patternValue)
-      if (pattern && pattern.maximumMarks !== effectiveTotalMarks) {
-        try {
-          sessionStorage.removeItem("paperflow.blueprint.latest")
-        } catch {
-          // storage unavailable
-        }
-      }
-    }
-  }, [persistedBlueprint, patternValue, effectiveTotalMarks])
 
   useEffect(() => {
     let active = true
@@ -252,62 +342,123 @@ export function BlueprintPage() {
     liveQuestions,
   ])
 
-  // Save blueprint with lock state (both sessionStorage and backend)
-  const saveToBackend = useCallback(async (bp: typeof blueprint) => {
-    if (!selectedSubjectId || !effectiveTotalMarks) return
-    try {
-      // Convert blueprint sections to API rows format
-      const rows = bp.sections?.map((s) => ({
-        label: s.label,
-        questionCount: s.questionCount,
-        marksPerQuestion: s.marksPerQuestion,
-        questionType: s.questionType,
-      })) ?? bp.questionGroups.map((group) => {
-        const questionCount = Math.max(1, group.questions[0]?.subQuestions.length ?? 1)
-        return {
-          label: group.unit || `Group ${group.number}`,
-          questionCount,
-          marksPerQuestion: group.questions[0]?.subQuestions[0]?.marks ?? Math.max(1, Math.round(group.totalMarks / questionCount)),
-          questionType: "short-answer",
-        }
-      })
-
-      await apiCreateBlueprint({
-        name: customMode ? "Custom Blueprint" : `${bp.patternLabel} Blueprint`,
-        description: "",
-        subjectId: selectedSubjectId,
-        totalMarks: effectiveTotalMarks,
-        rows,
-        // Extended fields for full blueprint persistence
-        patternId: bp.patternId,
-        patternLabel: bp.patternLabel,
-        university: bp.university,
-        maximumMarks: bp.maximumMarks,
-        duration: bp.duration,
-        totalUnits: bp.totalUnits,
-        instructions: bp.instructions,
-        questionGroups: bp.questionGroups,
-        totalQuestions: bp.totalQuestions,
-        choiceQuestions: bp.choiceQuestions,
-        validationErrors: bp.validationErrors,
-        locked: bp.locked,
-        lockedPatternValue: bp.lockedPatternValue,
-        lockedTotalMarks: bp.lockedTotalMarks,
-        sections: bp.sections,
-        unitDistribution: bp.unitDistribution,
-        bloomDistribution: bp.bloomDistribution,
-        coDistribution: bp.coDistribution,
-        feasibility: bp.feasibility,
-        unitDistributionEnabled: bp.unitDistributionEnabled,
-        bloomDistributionEnabled: bp.bloomDistributionEnabled,
-        coDistributionEnabled: bp.coDistributionEnabled,
-      })
-    } catch (err) {
-      console.error("Failed to save blueprint to backend:", err)
+  const saveToBackend = useCallback(async (bp: Blueprint): Promise<ApiBlueprint> => {
+    if (!selectedSubjectId || !effectiveTotalMarks) {
+      throw new Error("Select a subject and total marks before saving the blueprint")
     }
-  }, [selectedSubjectId, effectiveTotalMarks, customMode])
+
+    const rows = bp.sections?.map((section) => ({
+      label: section.label,
+      questionCount: section.questionCount,
+      marksPerQuestion: section.marksPerQuestion,
+      questionType: section.questionType,
+    })) ?? bp.questionGroups.map((group) => {
+      const questionCount = Math.max(1, group.questions[0]?.subQuestions.length ?? 1)
+      return {
+        label: group.unit || `Group ${group.number}`,
+        questionCount,
+        marksPerQuestion:
+          group.questions[0]?.subQuestions[0]?.marks ??
+          Math.max(1, Math.round(group.totalMarks / questionCount)),
+        questionType: "short-answer",
+      }
+    })
+
+    const data: ApiBlueprintInput = {
+      name: customMode ? "Custom Blueprint" : `${bp.patternLabel} Blueprint`,
+      description: "",
+      subjectId: selectedSubjectId,
+      totalMarks: effectiveTotalMarks,
+      rows,
+      patternId: bp.patternId,
+      patternLabel: bp.patternLabel,
+      university: bp.university,
+      maximumMarks: bp.maximumMarks,
+      duration: bp.duration,
+      totalUnits: bp.totalUnits,
+      instructions: bp.instructions,
+      questionGroups: bp.questionGroups,
+      totalQuestions: bp.totalQuestions,
+      choiceQuestions: bp.choiceQuestions,
+      validationErrors: bp.validationErrors,
+      locked: true,
+      lockedPatternValue: customMode ? "custom" : patternValue,
+      lockedTotalMarks: effectiveTotalMarks,
+      sections: bp.sections,
+      unitDistribution: bp.unitDistribution,
+      bloomDistribution: bp.bloomDistribution,
+      coDistribution: bp.coDistribution,
+      feasibility: bp.feasibility,
+      unitDistributionEnabled: bp.unitDistributionEnabled,
+      bloomDistributionEnabled: bp.bloomDistributionEnabled,
+      coDistributionEnabled: bp.coDistributionEnabled,
+    }
+
+    const response = persistedBlueprintId
+      ? await apiUpdateBlueprint(persistedBlueprintId, data)
+      : await apiCreateBlueprint(data)
+
+    return response.blueprint
+  }, [customMode, effectiveTotalMarks, patternValue, persistedBlueprintId, selectedSubjectId])
+
+  const handleLock = useCallback(async () => {
+    if (!selectedSubjectId || !effectiveTotalMarks || blueprintLoadError || isPersisting) return
+
+    const blueprintToSave: Blueprint = {
+      ...blueprint,
+      locked: true,
+      lockedPatternValue: customMode ? "custom" : patternValue,
+      lockedTotalMarks: effectiveTotalMarks,
+    }
+
+    setIsPersisting(true)
+    setPersistenceError(null)
+    try {
+      const saved = await saveToBackend(blueprintToSave)
+      const restored = blueprintFromApi(saved)
+      setPersistedBlueprintId(saved._id)
+      setPersistedBlueprint(restored)
+      setLocked(true)
+      setPaperMarks(saved.lockedTotalMarks ?? saved.totalMarks)
+      saveBlueprint(restored)
+    } catch (error) {
+      setPersistenceError(error instanceof Error ? error.message : "Failed to save blueprint")
+    } finally {
+      setIsPersisting(false)
+    }
+  }, [
+    blueprint,
+    blueprintLoadError,
+    customMode,
+    effectiveTotalMarks,
+    isPersisting,
+    patternValue,
+    saveToBackend,
+    selectedSubjectId,
+    setPaperMarks,
+  ])
+
+  const handleEdit = useCallback(async () => {
+    if (persistedBlueprintId) {
+      setIsPersisting(true)
+      setPersistenceError(null)
+      try {
+        const { blueprint: saved } = await apiUpdateBlueprint(persistedBlueprintId, { locked: false })
+        const restored = blueprintFromApi(saved)
+        setPersistedBlueprint(restored)
+        saveBlueprint(restored)
+      } catch (error) {
+        setPersistenceError(error instanceof Error ? error.message : "Failed to unlock blueprint")
+        return
+      } finally {
+        setIsPersisting(false)
+      }
+    }
+    setLocked(false)
+  }, [persistedBlueprintId])
 
   useEffect(() => {
+    if (!blueprintLoaded || !selectedSubjectId) return
     const blueprintWithLock = {
       ...blueprint,
       locked,
@@ -315,10 +466,15 @@ export function BlueprintPage() {
       lockedTotalMarks: locked ? effectiveTotalMarks ?? undefined : undefined,
     }
     saveBlueprint(blueprintWithLock)
-    if (locked && selectedSubjectId && effectiveTotalMarks) {
-      saveToBackend(blueprintWithLock)
-    }
-  }, [blueprint, locked, customMode, patternValue, effectiveTotalMarks, selectedSubjectId, saveToBackend])
+  }, [
+    blueprint,
+    blueprintLoaded,
+    customMode,
+    effectiveTotalMarks,
+    locked,
+    patternValue,
+    selectedSubjectId,
+  ])
 
   const handleTotalMarksChange = useCallback(
     (marks: number) => {
@@ -377,6 +533,22 @@ export function BlueprintPage() {
       animate="show"
       className="mx-auto w-full max-w-[1120px] space-y-7 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
     >
+      {blueprintLoadError ? (
+        <motion.div variants={item} role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          Could not verify the saved blueprint with the server: {blueprintLoadError}
+        </motion.div>
+      ) : null}
+      {persistenceError ? (
+        <motion.div variants={item} role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          {persistenceError}
+        </motion.div>
+      ) : null}
+      {isPersisting ? (
+        <motion.div variants={item} role="status" className="text-sm text-muted-foreground">
+          Saving blueprint…
+        </motion.div>
+      ) : null}
+
       {subjectMismatch && (
         <motion.div variants={item} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           Blueprint subject (<strong>{persistedBlueprint?.subjectId}</strong>) does not match the currently selected subject (<strong>{selectedSubjectId}</strong>). Please review or create a new blueprint for this subject.
@@ -453,6 +625,7 @@ export function BlueprintPage() {
           <motion.div variants={item}>
             <UnitDistributionEditor
               subjectId={selectedSubjectId}
+              subjectUnits={activeSubject?.units}
               distribution={unitDistribution}
               onChange={setUnitDistribution}
               enabled={unitDistEnabled}
@@ -476,6 +649,9 @@ export function BlueprintPage() {
           <motion.div variants={item}>
             <CoDistributionEditor
               subjectId={selectedSubjectId}
+              courseOutcomes={
+                activeSubject?.courseOutcomes ?? activeSubject?.syllabus?.courseOutcomes
+              }
               distribution={coDistribution}
               onChange={setCoDistribution}
               enabled={coDistEnabled}
@@ -517,7 +693,7 @@ export function BlueprintPage() {
           </motion.div>
 
           <motion.div variants={item}>
-            <BlueprintPreview blueprint={blueprint} />
+            <BlueprintPreview blueprint={blueprint} subjectName={activeSubject?.name} />
           </motion.div>
 
           <motion.div variants={item}>
@@ -530,10 +706,13 @@ export function BlueprintPage() {
         <BlueprintFooter
           locked={locked}
           maximumMarks={effectiveTotalMarks ?? blueprint.maximumMarks}
-          onEdit={() => setLocked(false)}
-          onLock={() => setLocked(true)}
+          onEdit={handleEdit}
+          onLock={handleLock}
           onGenerate={handleGenerate}
           disabled={
+            !blueprintLoaded ||
+            isPersisting ||
+            Boolean(blueprintLoadError) ||
             blueprint.validationErrors.length > 0 ||
             (unitDistEnabled && blueprint.unitDistribution && blueprint.unitDistribution.reduce((sum, d) => sum + d.marks, 0) !== effectiveTotalMarks) ||
             (bloomDistEnabled && blueprint.bloomDistribution && blueprint.bloomDistribution.reduce((sum, d) => sum + d.marks, 0) !== effectiveTotalMarks) ||

@@ -24,7 +24,6 @@ export function PaperSetSelector({
   hasLockedBlueprint?: boolean
 }) {
   const disabled = status === "generating"
-  const blueprintDisabled = disabled || !hasLockedBlueprint
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-clay-sm sm:p-6">
@@ -56,7 +55,7 @@ export function PaperSetSelector({
             <button
               key={set.value}
               type="button"
-              disabled={blueprintDisabled}
+              disabled={disabled}
               onClick={() => onChange(set.value)}
               aria-pressed={isSelected}
               className={cn(
@@ -96,7 +95,7 @@ export function PaperSetSelector({
             ? "Lock a blueprint for consistent structure, or generate with system defaults."
             : "Select a set and generate the paper."}
         </p>
-        <Button type="button" size="lg" onClick={onGenerate} disabled={blueprintDisabled}>
+        <Button type="button" size="lg" onClick={onGenerate} disabled={disabled}>
           {disabled ? (
             <>
               <Sparkles className="size-4 animate-pulse" aria-hidden="true" />

@@ -84,10 +84,13 @@ export function GeneratedPaperEditorPage() {
     try {
       await apiUpdateGeneratedPaper(id, {
         totalMarks: paper.metadata.maximumMarks,
+        questionGroups: paper.questionGroups,
         questions: paper.questionGroups.flatMap((g: any) =>
           g.questions.flatMap((q: any) =>
             q.subQuestions.map((sq: any) => ({
-              questionId: q.label,
+              ...(sq.sourceQuestionId && /^[a-f\d]{24}$/i.test(sq.sourceQuestionId)
+                ? { questionId: sq.sourceQuestionId }
+                : {}),
               text: sq.text,
               marks: sq.marks,
               unit: g.unit,

@@ -3,7 +3,7 @@ import {
   type Difficulty,
   type Question,
 } from "@/lib/question-bank"
-import { unitToLogicalIndex } from "@/lib/generate-paper"
+import { unitToLogicalIndex } from "@/lib/unit-index"
 import {
   findPattern,
   patternValidationErrors,
@@ -533,17 +533,23 @@ export function buildTeacherBlueprint(params: {
 
 const BLUEPRINT_STORAGE_KEY = "paperflow.blueprint.latest"
 
+function blueprintStorageKey(subjectId?: string) {
+  return subjectId
+    ? `${BLUEPRINT_STORAGE_KEY}.${encodeURIComponent(subjectId)}`
+    : BLUEPRINT_STORAGE_KEY
+}
+
 export function saveBlueprint(blueprint: Blueprint): void {
   try {
-    sessionStorage.setItem(BLUEPRINT_STORAGE_KEY, JSON.stringify(blueprint))
+    sessionStorage.setItem(blueprintStorageKey(blueprint.subjectId), JSON.stringify(blueprint))
   } catch {
     // storage unavailable
   }
 }
 
-export function loadBlueprint(): Blueprint | null {
+export function loadBlueprint(subjectId?: string): Blueprint | null {
   try {
-    const raw = sessionStorage.getItem(BLUEPRINT_STORAGE_KEY)
+    const raw = sessionStorage.getItem(blueprintStorageKey(subjectId))
     return raw ? (JSON.parse(raw) as Blueprint) : null
   } catch {
     return null
@@ -639,7 +645,7 @@ export function resolveGenerationBlueprint({
   targetMarks,
   questions,
 }: ResolveBlueprintOptions): Blueprint {
-  const persisted = loadBlueprint()
+  const persisted = loadBlueprint(subjectId)
   const subjectQuestions = questions.filter(
     (q) => q.subjectId === subjectId || q.subject === subjectId
   )
@@ -669,7 +675,8 @@ export function patternTotalMarksFromBlueprint(blueprint: Blueprint): number {
  */
 export function validateGenerationReadiness(
   blueprint: Blueprint,
-  questions: Array<{ unit?: string; bloomLevel?: string; courseOutcome?: string; marks?: number; verificationStatus?: string; extractionStatus?: string }>
+  questions: Array<{ unit?: string; bloomLevel?: string; courseOutcome?: string; marks?: number; verificationStatus?: string; extractionStatus?: string }>,
+  subjectUnits: string[] = [],
 ): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
 
@@ -681,7 +688,7 @@ export function validateGenerationReadiness(
   // Unit coverage (match by logical index to tolerate "Unit I" vs "I" etc.)
   const unitNeeds: Record<number, { need: number; label: string }> = {};
   for (const group of blueprint.questionGroups) {
-    const idx = unitToLogicalIndex(group.unit);
+    const idx = unitToLogicalIndex(group.unit, subjectUnits);
     if (idx === 0) continue;
     const need = group.questions[0]?.subQuestions.length * group.questions.length; // per set
     if (!unitNeeds[idx]) unitNeeds[idx] = { need: 0, label: group.unit };
@@ -689,7 +696,7 @@ export function validateGenerationReadiness(
   }
   for (const [idxStr, { need, label }] of Object.entries(unitNeeds)) {
     const idx = Number(idxStr);
-    const have = eligible.filter(q => unitToLogicalIndex(q.unit || '') === idx).length;
+    const have = eligible.filter(q => unitToLogicalIndex(q.unit || '', subjectUnits) === idx).length;
     if (have < need) {
       errors.push(`Unit ${label} needs ${need} eligible questions, only ${have} available.`);
     }

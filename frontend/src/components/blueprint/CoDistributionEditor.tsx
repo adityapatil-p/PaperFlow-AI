@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 
 export function CoDistributionEditor({
   subjectId,
+  courseOutcomes,
   distribution,
   onChange,
   enabled,
@@ -17,6 +18,7 @@ export function CoDistributionEditor({
   locked,
 }: {
   subjectId: string | undefined
+  courseOutcomes?: Array<{ code: string; description: string }>
   distribution: CoDistribution[]
   onChange: (distribution: CoDistribution[]) => void
   enabled: boolean
@@ -24,7 +26,7 @@ export function CoDistributionEditor({
   totalMarks: number
   locked: boolean
 }) {
-  const cos = subjectId ? getCourseOutcomes(subjectId) : []
+  const cos = courseOutcomes ?? (subjectId ? getCourseOutcomes(subjectId) : [])
   const currentTotal = useMemo(
     () => distribution.reduce((sum, d) => sum + d.marks, 0),
     [distribution],

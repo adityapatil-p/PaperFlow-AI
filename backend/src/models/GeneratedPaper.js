@@ -23,7 +23,7 @@ const generatedPaperSchema = new mongoose.Schema(
     },
     questions: [
       {
-        questionId: { type: mongoose.Schema.Types.ObjectId, ref: "Question", required: true },
+        questionId: { type: mongoose.Schema.Types.ObjectId, ref: "Question" },
         text: String,
         marks: Number,
         unit: String,
@@ -31,6 +31,10 @@ const generatedPaperSchema = new mongoose.Schema(
         courseOutcome: String,
       },
     ],
+    questionGroups: {
+      type: mongoose.Schema.Types.Mixed,
+      default: [],
+    },
     generatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

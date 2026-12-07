@@ -2,6 +2,9 @@ import { getSubjectById } from "@/lib/academic-subjects"
 import type { Question } from "@/lib/question-bank"
 import { resolveGenerationBlueprint, validateGenerationReadiness } from "@/lib/blueprint"
 import { downloadPDF, downloadDOCX } from "@/lib/export"
+import { unitToLogicalIndex } from "@/lib/unit-index"
+
+export { unitToLogicalIndex } from "@/lib/unit-index"
 
 export type PaperSet = "A" | "B" | "C"
 
@@ -12,6 +15,8 @@ export interface PaperSubQuestion {
   bloomLevel?: string
   difficulty?: string
   co?: string
+  sourceQuestionId?: string
+  questionType?: Question["type"]
 }
 
 export interface PaperQuestion {
@@ -56,18 +61,6 @@ export interface GeneratedPaper {
   generatedAt: string
 }
 
-export function unitToLogicalIndex(unit: string): number {
-  if (!unit) return 0
-  const u = unit.trim().toUpperCase()
-  // Try to capture roman numeral I-V or digit 1-5 after optional UNIT/UNIT-/
-  const match = u.match(/(?:UNIT[\s-]*)?(I{1,3}V?|IV|V|[1-5])/)
-  if (!match) return 0
-  const val = match[1]
-  if (/^\d+$/.test(val)) return parseInt(val, 10)
-  const romanMap: Record<string, number> = { I:1, II:2, III:3, IV:4, V:5 }
-  return romanMap[val] ?? 0
-}
-
 export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQuestionGroup[] {
   let nextNumber = 1
   return groups.map((group) => {
@@ -83,9 +76,18 @@ export function normalizeQuestionNumbers(groups: PaperQuestionGroup[]): PaperQue
   })
 }
 
-export function generatePaper(subjectId: string, targetMarks: number, set: PaperSet, questions: Question[] = []): GeneratedPaper {
+export function generatePaper(
+  subjectId: string,
+  targetMarks: number,
+  set: PaperSet,
+  questions: Question[] = [],
+  configuredSubjectUnits: string[] = [],
+): GeneratedPaper {
   console.log("[PAPER MARK DEBUG] generatePaper called", { subjectId, targetMarks, set, questionCount: questions.length })
   const subjectQuestions = questions.filter((q) => q.subject === subjectId || q.subjectId === subjectId)
+  const subjectUnits = configuredSubjectUnits.length > 0
+    ? configuredSubjectUnits
+    : getSubjectById(subjectId)?.units ?? []
 
   if (subjectQuestions.length === 0) {
     throw new Error(`No questions available for subject ${subjectId}`)
@@ -101,7 +103,7 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
   }
 
   // Pre‑generation validation
-  const validation = validateGenerationReadiness(blueprint, subjectQuestions)
+  const validation = validateGenerationReadiness(blueprint, subjectQuestions, subjectUnits)
   if (!validation.ok) {
     throw new Error(validation.errors.join('; '))
   }
@@ -114,14 +116,14 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
   // Group eligible questions by logical unit index (1-5)
   const byLogicalUnit: Record<number, Question[]> = {}
   for (const q of eligibleQuestions) {
-    const idx = unitToLogicalIndex(q.unit || '')
+    const idx = unitToLogicalIndex(q.unit || '', subjectUnits)
     if (idx === 0) continue
     if (!byLogicalUnit[idx]) byLogicalUnit[idx] = []
     byLogicalUnit[idx].push(q)
   }
 
   const questionGroups = blueprint.questionGroups.map((group, idx) => {
-    const logicalIdx = unitToLogicalIndex(group.unit)
+    const logicalIdx = unitToLogicalIndex(group.unit, subjectUnits)
     const unitQuestions = byLogicalUnit[logicalIdx] || []
     const subQCount = group.questions[0]?.subQuestions.length || 2
     const neededPerAlt = subQCount
@@ -144,6 +146,8 @@ export function generatePaper(subjectId: string, targetMarks: number, set: Paper
         bloomLevel: q.bloomLevel,
         difficulty: q.difficulty,
         co: q.co,
+        sourceQuestionId: q.id,
+        questionType: q.type,
       }))
       return {
         label: alt.label,

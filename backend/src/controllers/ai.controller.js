@@ -1,5 +1,6 @@
 import * as aiService from "../services/ai.service.js"
-import { getSubjectById } from "../lib/academic-subjects.js"
+import { resolveAISubjectContext } from "../services/ai.subject.js"
+import { handleAIServiceError } from "../services/ai.errors.js"
 
 export async function classifyBloom(req, res, next) {
   try {
@@ -19,12 +20,15 @@ export async function classifyBloom(req, res, next) {
       })
     }
 
-    const subject = getSubjectById(subjectId)
+    const subject = await resolveAISubjectContext(subjectId, req.user._id)
     if (!subject) {
       return res.status(404).json({
         success: false,
         message: "Subject not found",
       })
+    }
+    if (unit && subject.units.length > 0 && !subject.units.includes(unit)) {
+      return res.status(400).json({ success: false, message: "Unit does not belong to the selected subject" })
     }
 
     const result = await aiService.classifyBloomLevel(questionText, subject.name, unit)
@@ -34,25 +38,7 @@ export async function classifyBloom(req, res, next) {
       data: result,
     })
   } catch (error) {
-    if (error.message?.includes("OPENAI_API_KEY")) {
-      return res.status(503).json({
-        success: false,
-        message: "AI service not configured. Please configure OPENAI_API_KEY.",
-      })
-    }
-    if (error.message?.includes("API key")) {
-      return res.status(503).json({
-        success: false,
-        message: "AI service authentication failed. Check API key configuration.",
-      })
-    }
-    if (error.message?.includes("rate limit") || error.message?.includes("429")) {
-      return res.status(429).json({
-        success: false,
-        message: "AI service rate limited. Please try again later.",
-      })
-    }
-    return next(error)
+    return handleAIServiceError(error, res, next)
   }
 }
 
@@ -81,7 +67,7 @@ export async function mapCourseOutcome(req, res, next) {
       })
     }
 
-    const subject = getSubjectById(subjectId)
+    const subject = await resolveAISubjectContext(subjectId, req.user._id)
     if (!subject) {
       return res.status(404).json({
         success: false,
@@ -89,41 +75,39 @@ export async function mapCourseOutcome(req, res, next) {
       })
     }
 
-    // Validate course outcomes format
+    const availableByCode = new Map(subject.courseOutcomes.map((co) => [co.code, co]))
+    if (availableByCode.size === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No course outcomes are configured for this subject.",
+      })
+    }
+
+    const requestedCodes = new Set()
     for (const co of courseOutcomes) {
-      if (!co.code || !co.description) {
+      if (!co || typeof co.code !== "string" || typeof co.description !== "string") {
         return res.status(400).json({
           success: false,
           message: "Each course outcome must have 'code' and 'description'",
         })
       }
+      if (!availableByCode.has(co.code) || requestedCodes.has(co.code)) {
+        return res.status(400).json({
+          success: false,
+          message: "Course outcomes must match unique outcomes configured for this subject.",
+        })
+      }
+      requestedCodes.add(co.code)
     }
 
-    const result = await aiService.mapCourseOutcome(questionText, subject.name, courseOutcomes)
+    const authoritativeOutcomes = [...requestedCodes].map((code) => availableByCode.get(code))
+    const result = await aiService.mapCourseOutcome(questionText, subject.name, authoritativeOutcomes)
 
     return res.status(200).json({
       success: true,
       data: result,
     })
   } catch (error) {
-    if (error.message?.includes("OPENAI_API_KEY")) {
-      return res.status(503).json({
-        success: false,
-        message: "AI service not configured. Please configure OPENAI_API_KEY.",
-      })
-    }
-    if (error.message?.includes("API key")) {
-      return res.status(503).json({
-        success: false,
-        message: "AI service authentication failed. Check API key configuration.",
-      })
-    }
-    if (error.message?.includes("rate limit") || error.message?.includes("429")) {
-      return res.status(429).json({
-        success: false,
-        message: "AI service rate limited. Please try again later.",
-      })
-    }
-    return next(error)
+    return handleAIServiceError(error, res, next)
   }
 }

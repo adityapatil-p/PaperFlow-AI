@@ -1,11 +1,13 @@
 import jwt from "jsonwebtoken"
 import { User, toPublicUser } from "../models/User.js"
+import { resolveJwtExpiresIn } from "../config/jwt.js"
+import { GoogleAuthError, verifyGoogleCredential } from "../services/google-auth.service.js"
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/
 
 function signToken(userId) {
   return jwt.sign({ id: String(userId) }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN,
+    expiresIn: resolveJwtExpiresIn(),
   })
 }
 
@@ -70,6 +72,69 @@ export async function login(req, res, next) {
 
     return res.status(200).json({ success: true, data: { user: toPublicUser(user), token } })
   } catch (error) {
+    return next(error)
+  }
+}
+
+export async function googleLogin(req, res, next) {
+  const credential = req.body?.credential
+  if (typeof credential !== "string" || !credential.trim()) {
+    return res.status(400).json({ success: false, message: "A Google credential is required" })
+  }
+
+  let identity
+  try {
+    identity = await verifyGoogleCredential(credential)
+  } catch (error) {
+    if (error instanceof GoogleAuthError) {
+      return res.status(error.status).json({ success: false, message: error.message })
+    }
+    return next(error)
+  }
+
+  try {
+    let user = await User.findOne({ googleSub: identity.subject })
+
+    if (!user) {
+      user = await User.findOne({ email: identity.email })
+
+      if (user) {
+        if (user.googleSub && user.googleSub !== identity.subject) {
+          return res.status(409).json({
+            success: false,
+            message: "This email is already linked to another Google account",
+          })
+        }
+
+        const domain = identity.email.split("@").pop()
+        if (domain !== "gmail.com" && identity.hostedDomain !== domain) {
+          return res.status(409).json({
+            success: false,
+            message: "An account with this email already exists. Sign in with email and password.",
+          })
+        }
+
+        user.googleSub = identity.subject
+        if (!user.name) user.name = identity.name
+        await user.save()
+      } else {
+        user = await User.create({
+          name: identity.name,
+          email: identity.email,
+          googleSub: identity.subject,
+        })
+      }
+    }
+
+    const token = signToken(user._id)
+    return res.status(200).json({ success: true, data: { user: toPublicUser(user), token } })
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "An account with this Google identity already exists",
+      })
+    }
     return next(error)
   }
 }

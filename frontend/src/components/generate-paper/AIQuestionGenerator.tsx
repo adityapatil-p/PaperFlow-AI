@@ -1,10 +1,15 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Loader2, Sparkles, X, Check, AlertTriangle } from "lucide-react"
 
-import { type AiGeneratedQuestion } from "@/lib/api"
+import {
+  apiGenerateQuestions,
+  apiGetBlueprints,
+  ApiError,
+  type AiGeneratedQuestion,
+  type ApiBlueprint,
+} from "@/lib/api"
 import { getSubjectById } from "@/lib/academic-subjects"
 import { getCOOptions } from "@/lib/question-bank"
-import { loadBlueprint } from "@/lib/blueprint"
 import { useWorkspace } from "@/contexts/WorkspaceContext"
 import { Button } from "@/components/ui/button"
 import { Select } from "@/components/ui/select"
@@ -18,11 +23,15 @@ interface AiQuestionGeneratorProps {
   onQuestionsAccepted: (questions: AiGeneratedQuestion[]) => void
 }
 
+const BLOOM_LEVELS = ["remember", "understand", "apply", "analyze", "evaluate", "create"]
+
 export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }: AiQuestionGeneratorProps) {
-  const { selectedSubjectId, paperMarks } = useWorkspace()
+  const { selectedSubjectId, activeSubject, activeWorkspace } = useWorkspace()
 
   const [step, setStep] = useState<"select-gap" | "generating" | "review">("select-gap")
-  const [loading] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [loadingBlueprint, setLoadingBlueprint] = useState(false)
+  const [blueprint, setBlueprint] = useState<ApiBlueprint | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [generatedQuestions, setGeneratedQuestions] = useState<AiGeneratedQuestion[]>([])
   const [acceptedQuestions, setAcceptedQuestions] = useState<Set<number>>(new Set())
@@ -33,14 +42,114 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
     questionType: string
     marks: number
     count: number
+    difficulty: "easy" | "medium" | "hard"
     syllabusContext: string
   } | null>(null)
 
-  const subject = useMemo(() => getSubjectById(selectedSubjectId || ""), [selectedSubjectId])
+  const subject = useMemo(
+    () => activeSubject ?? getSubjectById(selectedSubjectId || ""),
+    [activeSubject, selectedSubjectId],
+  )
   const units = subject?.units || []
-  const coOptions = useMemo(() => getCOOptions(selectedSubjectId || ""), [selectedSubjectId])
+  const blueprintUnits = [...new Set(
+    (blueprint?.questionGroups ?? [])
+      .map((group) => group.unit)
+      .filter((unit) => units.includes(unit)),
+  )]
+  const generationUnits = blueprint?.questionGroups?.length ? blueprintUnits : units
+  const coOptions = useMemo(() => {
+    if (activeWorkspace) return []
+    if (!activeSubject) return getCOOptions(selectedSubjectId || "")
+    const outcomes = activeSubject.courseOutcomes ?? activeSubject.syllabus?.courseOutcomes ?? []
+    return outcomes.map((co) => ({ value: co.code, label: `${co.code}: ${co.description.slice(0, 60)}…` }))
+  }, [activeSubject, activeWorkspace, selectedSubjectId])
+  const hasBlueprint = Boolean(
+    blueprint?.locked
+    && blueprint.isValid
+    && blueprint.subjectId === selectedSubjectId
+    && blueprint.totalMarks === blueprint.lockedTotalMarks,
+  )
+  const availableMarks = useMemo(() => {
+    const sectionMarks = blueprint?.sections?.map((section) => section.marksPerQuestion) ?? []
+    const groupMarks = blueprint?.questionGroups?.flatMap((group) =>
+      group.questions.map((question) => question.marks),
+    ) ?? []
+    const marks = [...new Set([...sectionMarks, ...groupMarks].filter((value) => Number.isInteger(value) && value > 0))]
+    return marks.length > 0 ? marks : [2, 3, 4, 5, 7, 10, 15]
+  }, [blueprint])
+  const bloomLevels = blueprint?.bloomDistributionEnabled
+    ? (blueprint.bloomDistribution ?? [])
+      .filter((allocation) => allocation.marks > 0)
+      .map((allocation) => allocation.bloomLevel)
+    : BLOOM_LEVELS
+  const firstSection = blueprint?.sections?.[0]
+  const firstQuestion = blueprint?.questionGroups?.[0]?.questions?.[0]
+  const defaultQuestionType = firstSection?.questionType === "mcq"
+    ? "MCQ"
+    : firstSection?.questionType === "long-answer"
+      ? "Long Answer"
+      : firstSection?.questionType === "case-study"
+        ? "Case Study"
+        : firstSection?.questionType === "descriptive"
+          ? "Descriptive"
+          : "Short Answer"
+  const defaultMarks = firstSection?.marksPerQuestion ?? firstQuestion?.marks ?? availableMarks[0]
+  const defaultUnit = generationUnits[0] ?? ""
+  const defaultBloomLevel = bloomLevels.includes("understand") ? "understand" : bloomLevels[0] ?? "understand"
+  const workspaceDifficulty = activeWorkspace?.difficulty
+  const defaultDifficulty = workspaceDifficulty === "easy" || workspaceDifficulty === "hard"
+    ? workspaceDifficulty
+    : "medium"
 
-  const blueprint = useMemo(() => loadBlueprint(), [selectedSubjectId, paperMarks])
+  useEffect(() => {
+    if (!open || !selectedSubjectId) {
+      setBlueprint(null)
+      setLoadingBlueprint(false)
+      return
+    }
+
+    let active = true
+    setLoadingBlueprint(true)
+    apiGetBlueprints({ subjectId: selectedSubjectId, limit: 100 })
+      .then(({ blueprints }) => {
+        if (!active) return
+        const saved = blueprints
+          .filter((entry) =>
+            entry.subjectId === selectedSubjectId
+            && entry.locked
+            && entry.isValid
+            && entry.totalMarks === entry.lockedTotalMarks,
+          )
+          .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))[0] ?? null
+        setBlueprint(saved)
+      })
+      .catch((err) => {
+        if (!active) return
+        setBlueprint(null)
+        setError(err instanceof Error ? err.message : "Failed to load the saved blueprint.")
+      })
+      .finally(() => {
+        if (active) setLoadingBlueprint(false)
+      })
+
+    return () => { active = false }
+  }, [open, selectedSubjectId])
+
+  useEffect(() => {
+    if (!open) return
+    setGenerationParams({
+      unit: defaultUnit,
+      bloomLevel: defaultBloomLevel,
+      courseOutcome: "Unmapped",
+      questionType: defaultQuestionType,
+      marks: defaultMarks,
+      count: 1,
+      difficulty: defaultDifficulty,
+      syllabusContext: "",
+    })
+    setStep("select-gap")
+    setError(null)
+  }, [open, selectedSubjectId, blueprint, defaultQuestionType, defaultMarks, defaultDifficulty, defaultUnit, defaultBloomLevel])
 
   function handleClose() {
     setStep("select-gap")
@@ -49,6 +158,64 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
     setGenerationParams(null)
     setError(null)
     onOpenChange(false)
+  }
+
+  function updateGenerationParams(patch: Partial<NonNullable<typeof generationParams>>) {
+    setGenerationParams((current) => current ? { ...current, ...patch } : current)
+  }
+
+  async function handleGenerate() {
+    if (!generationParams || !selectedSubjectId || !hasBlueprint || !blueprint) {
+      setError("Select a subject, complete the generation parameters, and lock a valid saved blueprint.")
+      return
+    }
+    if (!hasBlueprint) {
+      setError("Create and lock a valid blueprint for this subject before generating questions.")
+      return
+    }
+    if (!blueprint?._id) {
+      setError("The saved blueprint could not be identified. Reload the blueprint and try again.")
+      return
+    }
+    if (!generationParams.unit) {
+      setError("The selected subject has no configured units.")
+      return
+    }
+
+    setLoading(true)
+    setError(null)
+    setStep("generating")
+    try {
+      const outcomes = activeWorkspace
+        ? []
+        : subject?.courseOutcomes ?? subject?.syllabus?.courseOutcomes ?? []
+      const response = await apiGenerateQuestions({
+        subjectId: selectedSubjectId,
+        blueprintId: blueprint._id,
+        unit: generationParams.unit,
+        questionType: generationParams.questionType,
+        marks: generationParams.marks,
+        bloomLevel: generationParams.bloomLevel,
+        difficulty: generationParams.difficulty,
+        courseOutcome: generationParams.courseOutcome,
+        count: generationParams.count,
+        syllabusContext: generationParams.syllabusContext,
+        coOptions: outcomes.map((co) => ({ code: co.code, description: co.description })),
+      })
+      if (response.questions.length !== generationParams.count) {
+        throw new Error("The AI provider returned an unexpected number of questions.")
+      }
+      setGeneratedQuestions(response.questions)
+      setAcceptedQuestions(new Set())
+      setStep("review")
+    } catch (err) {
+      setError(err instanceof ApiError || err instanceof Error
+        ? err.message
+        : "Question generation failed. Please try again.")
+      setStep("select-gap")
+    } finally {
+      setLoading(false)
+    }
   }
 
   function toggleAccept(index: number) {
@@ -85,9 +252,6 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
 
   if (!open) return null
 
-  const totalMarks = paperMarks || 70
-  const hasBlueprint = blueprint && blueprint.locked
-
   return (
     <Modal
       open={open}
@@ -104,18 +268,20 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
               <p className="text-sm text-muted-foreground mb-4">
                 Review the blueprint requirements and select which gap to fill with AI-generated questions.
               </p>
-              
-              {hasBlueprint ? (
+
+              {loadingBlueprint ? (
+                <p className="text-sm text-muted-foreground">Loading saved blueprint…</p>
+              ) : hasBlueprint ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm">
                     <span className="px-2 py-1 rounded bg-success/10 text-success font-medium">Locked Blueprint Active</span>
                     <span className="text-muted-foreground">Using your locked blueprint for gap analysis</span>
                   </div>
-                  
+
                   <div className="rounded-lg border border-border/60 bg-card p-4">
                     <h4 className="font-medium text-foreground mb-3">Blueprint Structure</h4>
                     <div className="space-y-2">
-                      {blueprint.questionGroups?.map((group, gi) => (
+                      {blueprint?.questionGroups?.map((group, gi) => (
                         <div key={gi} className="rounded border border-border/60 bg-muted/30 p-3">
                           <div className="flex items-center justify-between text-sm">
                             <span className="font-medium text-foreground">Group {group.number}: {group.unit}</span>
@@ -136,11 +302,11 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
               ) : (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="px-2 py-1 rounded bg-warning/10 text-warning font-medium">Using System Blueprint</span>
-                    <span className="text-muted-foreground">Create and lock a blueprint for more accurate gap analysis</span>
+                    <span className="px-2 py-1 rounded bg-warning/10 text-warning font-medium">Blueprint Required</span>
+                    <span className="text-muted-foreground">Create and lock a valid blueprint for this subject before generating</span>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    The AI will generate questions based on the system blueprint for {totalMarks} marks.
+                    Seed and example blueprints are not used for AI generation.
                   </p>
                 </div>
               )}
@@ -148,16 +314,16 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
 
             <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
               <h3 className="font-semibold text-foreground mb-4">Select Gap to Fill</h3>
-              
+
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground">Unit</label>
                   <Select
                     value={generationParams?.unit || ""}
-                    onValueChange={(v) => setGenerationParams(prev => prev ? { ...prev, unit: v } : null)}
-                    options={units.map(u => ({ value: u, label: u }))}
+                    onValueChange={(v) => updateGenerationParams({ unit: v })}
+                    options={generationUnits.map((unit) => ({ value: unit, label: unit }))}
                     placeholder="Select unit"
-                    disabled={units.length === 0}
+                    disabled={generationUnits.length === 0}
                   />
                 </div>
 
@@ -165,24 +331,22 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                   <label className="text-sm font-medium text-foreground">Bloom Level</label>
                   <Select
                     value={generationParams?.bloomLevel || ""}
-                    onValueChange={(v) => setGenerationParams(prev => prev ? { ...prev, bloomLevel: v } : null)}
-                    options={[
-                      { value: "remember", label: "Remember" },
-                      { value: "understand", label: "Understand" },
-                      { value: "apply", label: "Apply" },
-                      { value: "analyze", label: "Analyze" },
-                      { value: "evaluate", label: "Evaluate" },
-                      { value: "create", label: "Create" },
-                    ]}
+                    onValueChange={(v) => updateGenerationParams({ bloomLevel: v })}
+                    options={bloomLevels.map((level) => ({ value: level, label: getBloomLabel(level) }))}
                     placeholder="Select Bloom level"
                   />
                 </div>
+                {blueprint?.questionGroups?.length && generationUnits.length === 0 && (
+                  <p className="mt-3 text-sm text-destructive">
+                    The locked blueprint units do not match the selected subject&apos;s configured units.
+                  </p>
+                )}
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground">Question Type</label>
                   <Select
                     value={generationParams?.questionType || ""}
-                    onValueChange={(v) => setGenerationParams(prev => prev ? { ...prev, questionType: v } : null)}
+                    onValueChange={(v) => updateGenerationParams({ questionType: v })}
                     options={[
                       { value: "Short Answer", label: "Short Answer" },
                       { value: "Long Answer", label: "Long Answer" },
@@ -199,17 +363,25 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                   <label className="text-sm font-medium text-foreground">Marks</label>
                   <Select
                     value={generationParams?.marks?.toString() || ""}
-                    onValueChange={(v) => setGenerationParams(prev => prev ? { ...prev, marks: Number(v) } : null)}
-                    options={[
-                      { value: "2", label: "2 Marks" },
-                      { value: "3", label: "3 Marks" },
-                      { value: "4", label: "4 Marks" },
-                      { value: "5", label: "5 Marks" },
-                      { value: "7", label: "7 Marks" },
-                      { value: "10", label: "10 Marks" },
-                      { value: "15", label: "15 Marks" },
-                    ]}
+                    onValueChange={(v) => updateGenerationParams({ marks: Number(v) })}
+                    options={availableMarks.map((value) => ({ value: String(value), label: `${value} Marks` }))}
                     placeholder="Select marks"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">Difficulty</label>
+                  <Select
+                    value={generationParams?.difficulty || ""}
+                    onValueChange={(v) => updateGenerationParams({ difficulty: v as "easy" | "medium" | "hard" })}
+                    options={[
+                      { value: "easy", label: "Easy" },
+                      { value: "medium", label: "Medium" },
+                      { value: "hard", label: "Hard" },
+                    ]}
+                    placeholder="Select difficulty"
                   />
                 </div>
               </div>
@@ -219,7 +391,7 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                   <label className="text-sm font-medium text-foreground">Course Outcome</label>
                   <Select
                     value={generationParams?.courseOutcome || ""}
-                    onValueChange={(v) => setGenerationParams(prev => prev ? { ...prev, courseOutcome: v } : null)}
+                    onValueChange={(v) => updateGenerationParams({ courseOutcome: v })}
                     options={[
                       { value: "Unmapped", label: "Unmapped" },
                       ...coOptions.map(co => ({ value: co.value, label: co.label }))
@@ -232,7 +404,7 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                   <label className="text-sm font-medium text-foreground">Number of Questions</label>
                   <Select
                     value={generationParams?.count?.toString() || ""}
-                    onValueChange={(v) => setGenerationParams(prev => prev ? { ...prev, count: Number(v) } : null)}
+                    onValueChange={(v) => updateGenerationParams({ count: Number(v) })}
                     options={[
                       { value: "1", label: "1 Question" },
                       { value: "2", label: "2 Questions" },
@@ -247,7 +419,7 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                 <label className="text-sm font-medium text-foreground">Syllabus Context (Optional)</label>
                 <Textarea
                   value={generationParams?.syllabusContext || ""}
-                  onChange={(e) => setGenerationParams(prev => prev ? { ...prev, syllabusContext: e.target.value } : null)}
+                  onChange={(e) => updateGenerationParams({ syllabusContext: e.target.value })}
                   rows={3}
                   placeholder="Paste relevant syllabus excerpt or topic description to guide question generation..."
                 />
@@ -255,11 +427,11 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
             </div>
 
             {generationParams && (
-              <Button 
-                size="lg" 
-                className="w-full gap-2" 
-                onClick={() => setStep("generating")}
-                disabled={loading}
+              <Button
+                size="lg"
+                className="w-full gap-2"
+                onClick={handleGenerate}
+                disabled={loading || loadingBlueprint || !hasBlueprint || !selectedSubjectId || !generationParams.unit}
               >
                 <Sparkles className="size-4" aria-hidden="true" />
                 Generate {generationParams?.count || 1} Question{generationParams?.count > 1 ? "s" : ""}
@@ -322,8 +494,8 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                 <span className="text-sm text-muted-foreground">
                   {acceptedQuestions.size} of {generatedQuestions.length} selected
                 </span>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => setStep("select-gap")}
                   disabled={loading}
                 >
@@ -371,15 +543,15 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            acceptedQuestions.has(index) 
-                              ? "bg-success/10 text-success" 
+                            acceptedQuestions.has(index)
+                              ? "bg-success/10 text-success"
                               : "bg-muted/50 text-muted-foreground"
                           }`}>
                             {acceptedQuestions.has(index) ? "Accepted" : "Pending"}
                           </span>
                         </div>
                       </div>
-                    
+
                     {isAccepted && (
                       <div className="space-y-4">
                         {question.subQuestions.length > 0 ? (
@@ -435,8 +607,8 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
                   <X className="size-4" aria-hidden="true" />
                   Back to Gap Selection
                 </Button>
-                <Button 
-                  onClick={handleAcceptSelected} 
+                <Button
+                  onClick={handleAcceptSelected}
                   disabled={loading}
                   className="gap-2"
                 >
@@ -458,4 +630,3 @@ export function AIQuestionGenerator({ open, onOpenChange, onQuestionsAccepted }:
     </Modal>
   )
 }
-
