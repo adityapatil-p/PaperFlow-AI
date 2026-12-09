@@ -25,8 +25,18 @@ const VALID_EXTRACTION_STATUSES = [
   "Verified",
 ]
 
+const CNS_SUBJECT_ID = "cryptography-network-security"
+
 function isValidObjectId(id) {
   return mongoose.isValidObjectId(id)
+}
+
+function buildSharedQuestionFilter(subjectId) {
+  return {
+    subjectId,
+    reviewStatus: "Approved",
+    extractionStatus: "Verified",
+  }
 }
 
 function buildFilter(query, userId) {
@@ -349,11 +359,7 @@ export async function getSharedQuestions(req, res, next) {
     if (!subjectId) {
       return res.status(400).json({ success: false, message: "subjectId is required" })
     }
-    const filter = {
-      subjectId,
-      reviewStatus: "Approved",
-      extractionStatus: "Verified",
-    }
+    const filter = buildSharedQuestionFilter(subjectId)
     const pageNum = Math.max(1, Number(page) || 1)
     const limitNum = Math.min(100, Math.max(1, Number(limit) || 100))
     const skip = (pageNum - 1) * limitNum
@@ -375,6 +381,60 @@ export async function getSharedQuestions(req, res, next) {
           total,
           totalPages,
         },
+      },
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function getCnsQuestionDiagnostics(req, res, next) {
+  try {
+    const sharedQuestionFilter = buildSharedQuestionFilter(CNS_SUBJECT_ID)
+    const [diagnostics] = await Question.aggregate([
+      { $match: { subjectId: CNS_SUBJECT_ID } },
+      {
+        $facet: {
+          total: [{ $count: "count" }],
+          approved: [{ $match: { reviewStatus: "Approved" } }, { $count: "count" }],
+          verified: [{ $match: { extractionStatus: "Verified" } }, { $count: "count" }],
+          approvedAndVerified: [
+            { $match: sharedQuestionFilter },
+            { $count: "count" },
+          ],
+          eligibleByUnit: [
+            { $match: sharedQuestionFilter },
+            {
+              $group: {
+                _id: { $ifNull: ["$unit", ""] },
+                count: { $sum: 1 },
+              },
+            },
+            { $sort: { _id: 1 } },
+          ],
+        },
+      },
+    ])
+
+    if (!diagnostics) {
+      throw new Error("Question diagnostics aggregation returned no result")
+    }
+
+    const count = (facet) => facet[0]?.count ?? 0
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        counts: {
+          total: count(diagnostics.total),
+          approved: count(diagnostics.approved),
+          verified: count(diagnostics.verified),
+          approvedAndVerified: count(diagnostics.approvedAndVerified),
+        },
+        eligibleByUnit: diagnostics.eligibleByUnit.map(({ _id, count: unitCount }) => ({
+          unit: typeof _id === "string" && _id.trim() ? _id.trim() : "(unspecified)",
+          count: unitCount,
+        })),
       },
     })
   } catch (error) {

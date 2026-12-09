@@ -73,6 +73,14 @@ docker run -d --name paperflow-mongo -p 27017:27017 mongo:7
 | GET    | `/api/workspaces/:id` | Yes  | Get one workspace (owner only)        |
 | PUT    | `/api/workspaces/:id` | Yes  | Update a workspace (owner only)       |
 | DELETE | `/api/workspaces/:id` | Yes  | Delete a workspace (owner only)       |
+| GET    | `/api/questions/diagnostics/cns` | Yes + allow-listed email | Temporary CNS status/unit counts only |
+
+The temporary CNS diagnostic requires the caller's authenticated JWT and an
+exact email match in the backend-only `QUESTION_DIAGNOSTICS_ALLOWED_EMAILS`
+comma-separated environment variable. It returns counts and unit labels only;
+it never returns question text, credentials, user records, or database settings.
+Remove the route, controller, authorization middleware, and environment setting
+after the production diagnosis is complete.
 
 ### Authentication format
 
