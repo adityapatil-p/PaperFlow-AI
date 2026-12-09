@@ -85,9 +85,10 @@ export function generatePaper(
 ): GeneratedPaper {
   console.log("[PAPER MARK DEBUG] generatePaper called", { subjectId, targetMarks, set, questionCount: questions.length })
   const subjectQuestions = questions.filter((q) => q.subject === subjectId || q.subjectId === subjectId)
-  const subjectUnits = configuredSubjectUnits.length > 0
-    ? configuredSubjectUnits
-    : getSubjectById(subjectId)?.units ?? []
+  const canonicalSubjectUnits = getSubjectById(subjectId)?.units ?? []
+  const subjectUnits = canonicalSubjectUnits.length > 0
+    ? canonicalSubjectUnits
+    : configuredSubjectUnits
 
   if (subjectQuestions.length === 0) {
     throw new Error(`No questions available for subject ${subjectId}`)
